@@ -4,27 +4,41 @@ using UnityEngine;
 
 namespace CelestialFarm.Editor
 {
+    // Import settings follow from the folder and the name, so a new picture never needs manual setup.
     public sealed class ArtImporter : AssetPostprocessor
     {
-        public override uint GetVersion() => 2;
+        public const string Props = "Assets/Art/Props/";
+        public const float PropScale = 104;
+
+        public override uint GetVersion() => 3;
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
+            bool prop = assetPath.StartsWith(Props, StringComparison.Ordinal);
+            if (!prop && !assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
-            bool backdrop = assetPath.EndsWith("/Dawn.png") || assetPath.EndsWith("/Garden.png");
-            texture.textureType = backdrop ? TextureImporterType.Sprite : TextureImporterType.Default;
-            if (backdrop)
+            bool garden = assetPath.EndsWith("/Garden.png"), backdrop = garden || assetPath.EndsWith("/Dawn.png");
+            bool sheet = assetPath.Contains("/Herbs") || assetPath.EndsWith("/Icons.png");
+            texture.textureType = backdrop || prop ? TextureImporterType.Sprite : TextureImporterType.Default;
+            if (backdrop || prop)
             {
                 texture.spriteImportMode = SpriteImportMode.Single;
-                texture.spritePixelsPerUnit = 104.5f;
+                texture.spritePixelsPerUnit = prop ? PropScale : 104.5f;
+                var settings = new TextureImporterSettings();
+                texture.ReadTextureSettings(settings);
+                settings.spriteMeshType = SpriteMeshType.FullRect;
+                // Scenery is placed by the point where it touches the ground.
+                settings.spriteAlignment = (int)(prop ? SpriteAlignment.BottomCenter : SpriteAlignment.Center);
+                texture.SetTextureSettings(settings);
             }
+            texture.maxTextureSize = 4096;
             texture.npotScale = TextureImporterNPOTScale.None;
-            texture.mipmapEnabled = false;
+            // The valley is also drawn as the small map, and herbs from field size down to a button.
+            texture.mipmapEnabled = garden || sheet;
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             texture.alphaIsTransparency = true;
-            texture.textureCompression = TextureImporterCompression.Uncompressed;
+            texture.textureCompression = garden || sheet ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
 
         // The lettering came with a faint haze that stops in a hard line at the top of the picture.
