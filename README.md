@@ -2,12 +2,15 @@
 
 Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.85f2. Trồng ba loại linh dược, giao dịch ở Dược Các, tu luyện và bảo vệ vườn trước yêu linh.
 
+![Vườn linh dược trong bản chạy Windows](Docs/Images/Garden.png)
+
 ## Mở và chạy
 
 - **Chơi bản Windows** · Giải nén cả thư mục, mở `CelestialRealmFarm.exe` và giữ thư mục `CelestialRealmFarm_Data` cùng các DLL cạnh tệp chạy.
 - **Mở mã nguồn** · Trong Unity Hub, chọn **Add project from disk**, trỏ đến thư mục chứa `Assets`, `Packages`, `ProjectSettings`. Mở [MainMenu](Assets/Scenes/MainMenu.unity) rồi nhấn Play. Phiên bản khớp trong [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
 - **Vào vườn** · Chọn Chơi khách hoặc Đăng ký. Tên có 3–20 ký tự, dùng chữ Latin không dấu, số và dấu gạch dưới. Mật khẩu dài 8–64 ký tự. Chỉ dùng mật khẩu dành riêng cho game thử nghiệm này.
 - **Mục tiêu** · Bán ít nhất 12 cây, trong đó có cả 3 loại, và mở thêm ít nhất một luống 3 ô. Mất 5 tim sẽ kết thúc vụ. Chơi lại giữ điểm cao nhất.
+- **Giao dịch** · Phím M mở Dược Các. Có thể mua hạt, bán hạt dư với nửa giá mua, mua đan và mở đất. Nút Bán hết cây chỉ bán dược liệu đã hái. Hạt bán lại không tính vào đơn hàng.
 
 ## Điều khiển
 
@@ -56,7 +59,8 @@ Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial R
 ## Hồ sơ và công cụ
 
 - [GDD ngắn](Docs/GDD.md) · [Kế hoạch 4 tuần](Docs/Ke-hoach-4-tuan.md)
-- [Kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [Công cụ Unity](Tools/Unity.ps1)
+- [30 tình huống thử](Docs/TestCases.md) · [Kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [Kiểm thử cảnh và vật lý](Assets/Tests/PlayMode)
+- [Màn hình chợ](Docs/Images/Market.png) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
 
 Đóng cửa sổ Editor đang mở dự án này và để Unity Hub chạy với giấy phép hợp lệ. Dùng PowerShell từ thư mục dự án để chạy kiểm thử và build Windows.
 
@@ -67,3 +71,17 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Unity.ps1 -Action Build
 ```
 
 Có thể thêm `-Editor "đường dẫn tới Unity.exe"` nếu cài ở nơi khác. Xem kết quả trong `Logs` và `Builds`. Các thư mục tạm, bản chạy và dữ liệu cá nhân nằm ngoài Git.
+
+### Đóng gói và quay demo
+
+Sau khi Build thành công, chạy [Package-Windows.ps1](Tools/Package-Windows.ps1) để tạo ZIP, kiểm tra tệp giải nén và xuất SHA-256. Bản chạy trong `Builds/Windows` sử dụng hồ sơ thật. Bản quay trong `Builds/Capture` có kịch bản [Showcase](Assets/Scripts/QA/Showcase.cs), dùng thư mục thử nghiệm riêng và bấm các nút của game. Mã này chỉ được biên dịch khi có ký hiệu `CELESTIAL_CAPTURE`.
+
+```powershell
+powershell.exe -ExecutionPolicy Bypass -File .\Tools\Package-Windows.ps1
+powershell.exe -ExecutionPolicy Bypass -File .\Tools\Unity.ps1 -Action Capture
+powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Gallery
+powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Tour
+powershell.exe -ExecutionPolicy Bypass -File .\Tools\Encode.ps1 -FFmpeg "ffmpeg.exe"
+```
+
+Gallery xuất ảnh các trạng thái của game. Tour ghi khung hình và âm thanh của một lượt chơi từ đăng ký tới khi thắng, gồm lưu rồi đăng nhập lại. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
