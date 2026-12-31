@@ -10,7 +10,13 @@ namespace CelestialFarm.Editor
         {
             if (!assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
-            texture.textureType = TextureImporterType.Default;
+            bool backdrop = assetPath.EndsWith("/Dawn.png") || assetPath.EndsWith("/Garden.png");
+            texture.textureType = backdrop ? TextureImporterType.Sprite : TextureImporterType.Default;
+            if (backdrop)
+            {
+                texture.spriteImportMode = SpriteImportMode.Single;
+                texture.spritePixelsPerUnit = 104.5f;
+            }
             texture.npotScale = TextureImporterNPOTScale.None;
             texture.mipmapEnabled = false;
             texture.filterMode = FilterMode.Bilinear;

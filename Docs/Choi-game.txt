@@ -1,0 +1,28 @@
+LINH DƯỢC CỐC  |  CELESTIAL REALM FARM
+Unity 6 · Windows x64 · Chơi đơn, ngoại tuyến
+
+Giải nén toàn bộ trước khi mở CelestialRealmFarm.exe. Giữ thư mục dữ liệu và các DLL cạnh tệp chạy. Máy chơi không cần cài Unity.
+
+BẮT ĐẦU
+Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. Tên tài khoản gồm 3–20 ký tự a–z, A–Z, số hoặc dấu gạch dưới. Mật khẩu 8–64 ký tự. Chỉ dùng mật khẩu riêng cho game này.
+
+1. Nhấp cây hoa trắng đã chín để hái.
+2. Chọn 1, 2 hoặc 3 rồi nhấp một ô trống để gieo. Nhấp lại để tưới.
+3. Chờ thanh tiến độ đầy. Nhấp cây để lấy dược liệu, tu vi và điểm.
+4. Nhấn M để bán, mua hạt, mua đan hoặc mở rộng đất. B mở giỏ đồ.
+5. Khi yêu linh tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Dùng F để hồi hai tim.
+
+Bạn cũng có thể đi bằng WASD hoặc phím mũi tên rồi nhấn E để tương tác. Nhấn H để xem cẩm nang, Esc để tạm dừng, lưu hoặc trở về trình đơn.
+Cấp 2 mở Q để thu hoạch đồng loạt. Cấp 3 mở R để tưới cả vườn.
+Mục tiêu là bán 12 cây có đủ 3 loại và mở ít nhất 3 ô mới. Hết 5 tim sẽ thua. Chơi lại giữ kỷ lục.
+
+VỊ TRÍ LƯU
+Dán đường dẫn này vào thanh địa chỉ của File Explorer
+%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles
+
+Vườn được lưu bằng JSON trên máy. Khi chuyển máy hãy sao lưu cả thư mục Profiles. Không có đồng bộ trực tuyến. Mỗi tài khoản có vườn riêng. Chế độ khách dùng cùng một vườn cho người chơi chung hồ sơ Windows.
+
+TÀI NGUYÊN
+Tranh, biểu tượng, logo, nhân vật và nhạc được tạo riêng bằng OpenAI Image Generation và Sound. Hiệu ứng âm thanh và ô đất được tạo bằng C#. Bản quyền Be Vietnam Pro và Lora thuộc các tác giả được ghi trong thư mục Licenses.
+Xem thông tin nguồn và điều khoản trong README của dự án tại
+https://github.com/NgocCuu9999/gameprogramming-Celestial.Realm.Farm
