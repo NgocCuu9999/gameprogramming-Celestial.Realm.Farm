@@ -11,6 +11,7 @@ namespace CelestialFarm
         static SoundBus instance;
         readonly Dictionary<Cue, AudioClip> clips = new Dictionary<Cue, AudioClip>();
         readonly AudioClip[] loops = new AudioClip[3];
+        readonly float[] played = new float[System.Enum.GetValues(typeof(Cue)).Length];
         AudioSource music, combat, effects, ambience;
         bool fighting;
         float mix, release;
@@ -100,7 +101,10 @@ namespace CelestialFarm
 
         public static void Play(Cue cue)
         {
-            if (instance && EffectsOn) instance.effects.PlayOneShot(instance.clips[cue]);
+            // Monsters that fall in the same moment sound once, not four times as loud.
+            if (!instance || !EffectsOn || Time.unscaledTime - instance.played[(int)cue] < .05f) return;
+            instance.played[(int)cue] = Time.unscaledTime;
+            instance.effects.PlayOneShot(instance.clips[cue]);
         }
 
         public static void Surround(Ambience sound)

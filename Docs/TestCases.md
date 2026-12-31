@@ -82,7 +82,7 @@ Các ca có ghi *vườn mẫu* thử được ngay bằng nút Thử vườn m�
 | TC67 | Vườn mẫu cấp 20, nhổ cây giữa của Nam Uyển để tắt Hộ Sơn Trận, độ kiếp rồi đứng yên. | Mỗi tia sét lấy khoảng 40% sinh lực. Khi hết máu vẫn ở cấp 20, còn một phần ba sinh lực, mất đúng một viên đan và có thể thử lại. |
 | TC68 | Trong tài khoản đã tới cấp 20, bắt đầu độ kiếp, thoát game giữa chừng rồi mở lại. | Trận độ kiếp tiếp tục ở đúng đợt, vòng sét ở đúng chỗ cũ. Không mất thêm đan. |
 | TC69 | Vườn mẫu cấp 61, chọn một đạo, học gốc, một nhánh rồi tuyệt kỹ. Nhấn K giữa vườn, sau đó đổi đạo. | Chưa có nhánh thì không học được tuyệt kỹ. K có hiệu lực 20 giây và hồi 55 giây. Đổi đạo trừ một Chuyển Đạo Đan và trả lại điểm. |
-| TC70 | Vườn mẫu cấp 201, nhấn lần lượt 6 7 8 9 0 - = [ ]. Ở vườn cấp thấp, nhấn phím 6. | Mỗi phím dùng đúng thần thông, ô tương ứng đếm ngược. Phím 9 mở bảng chọn thời tiết, phím = cần một cây vừa nhổ, phím [ cần có yêu quái. Cấp thấp thì có lời nhắc cảnh giới cần đạt. |
+| TC70 | Vườn mẫu cấp 201, bật loa, nhấn lần lượt 6 7 8 9 0 - = [ ]. Ở vườn cấp thấp, nhấn phím 6. | Mỗi phím dùng đúng thần thông, ô tương ứng đếm ngược. Phím 9 mở bảng chọn thời tiết, phím = cần một cây vừa nhổ, phím [ cần có yêu quái. Nhiều tiếng cùng lúc không bị rè. Cấp thấp thì có lời nhắc cảnh giới cần đạt. |
 | TC71 | Tới gần Đan sư Liễu, Lão thợ rèn, Kiếm khách Vân và nhấn E hoặc nhấp chuột. | Tên và phím E hiện trên đầu người gần nhất. Bảng trò chuyện có nút mở lò đan, rèn pháp bảo hoặc chọn đạo tu. |
 | TC72 | Vườn mẫu cấp 201, vào Tông môn, khai tông, nhận ba đệ tử, giao ba việc khác nhau và chờ 30 giây. | Đệ tử tới đứng ở chỗ làm. Sau mỗi đợt có hạt được gieo, cây lớn thêm, đan tăng 3 khi đủ 2 Bạch Linh Thảo. Hạt cuối cùng luôn được giữ. |
 | TC73 | Chơi vườn mẫu, bấm Đặt lại vườn mẫu, rời đi rồi vào Chơi khách. | Vườn mẫu trở về ban đầu và không lưu. Vườn khách và các tài khoản không đổi. |
@@ -90,6 +90,6 @@ Các ca có ghi *vườn mẫu* thử được ngay bằng nút Thử vườn m�
 
 ## Chạy tự động
 
-- [EditMode](../Assets/Tests/EditMode) có 102 bài kiểm tra luật chơi, 227 loài, cấp độ, thuộc tính, yêu quái, lịch và thời tiết, trận pháp, lai tạo, luyện đan, thiên kiếp, đạo tu, linh thú, kỳ ngộ, tông môn, giao dịch, tên tài khoản, xác thực, nâng cấp vườn cũ và phục hồi dữ liệu hỏng bằng thư mục tạm.
+- [EditMode](../Assets/Tests/EditMode) có 103 bài kiểm tra luật chơi, 227 loài, cấp độ, thuộc tính, yêu quái, lịch và thời tiết, trận pháp, lai tạo, luyện đan, thiên kiếp, đạo tu, linh thú, kỳ ngộ, tông môn, giao dịch, mức âm, tên tài khoản, xác thực, nâng cấp vườn cũ và phục hồi dữ liệu hỏng bằng thư mục tạm.
 - [PlayMode](../Assets/Tests/PlayMode) có 35 bài nạp Scene và Prefab thật, chạy bước vật lý, bấm nút qua các sự kiện Unity, giả lập phím bấm, đi bộ tới mọi nơi và mọi khu đất, trò chuyện với cư dân, độ kiếp, đón bảy kỳ ngộ, đi hết cốt truyện, đo vị trí các bảng ở 8 cỡ cửa sổ, kiểm tra chuyển cảnh, lưu tải và báo lỗi khi không ghi được. Các ca này không thay thế thử bàn phím, chuột và âm thanh trên máy đích.
 - [Hướng dẫn chạy công cụ](../README.md) có lệnh Test, PlayTest và Build. Kết quả tự động và thử tay được ghi riêng. Không coi kết quả trên máy phát triển là kết quả máy thứ hai.

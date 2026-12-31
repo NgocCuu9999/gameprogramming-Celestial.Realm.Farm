@@ -21,6 +21,7 @@ namespace CelestialFarm
         void Awake()
         {
             View = GetComponent<Camera>();
+            gameObject.AddComponent<Limiter>();        // the camera also carries the listener
             Fit();
             motes = new SpriteRenderer[garden ? 30 : 59];
             origin = new Vector3[motes.Length];

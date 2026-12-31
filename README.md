@@ -128,7 +128,7 @@ Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn c
 ## Hồ sơ và công cụ
 
 - [GDD ngắn](Docs/GDD.md) · [Kế hoạch 4 tuần](Docs/Ke-hoach-4-tuan.md)
-- [74 tình huống thử](Docs/TestCases.md) · [102 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [35 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
+- [74 tình huống thử](Docs/TestCases.md) · [103 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [35 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
 - [Màn hình chợ](Docs/Images/Market.jpg) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
 
 Đóng cửa sổ Editor đang mở dự án này và để Unity Hub chạy với giấy phép hợp lệ. Dùng PowerShell từ thư mục dự án để chạy kiểm thử và build Windows.

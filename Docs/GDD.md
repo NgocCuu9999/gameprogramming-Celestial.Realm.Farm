@@ -316,7 +316,7 @@ Vốn ban đầu là 36 linh thạch, 6, 3 và 2 hạt của ba loài đầu, m�
 
 ## Trải nghiệm
 
-Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Thanh sinh lực và tu vi có số, thanh công cụ ghi phím tắt, bản đồ nhỏ chỉ vị trí người chơi, cây chín và yêu quái. Hàng thần thông chỉ hiện khi đã học được phép đầu tiên, mỗi ô ghi phím và thời gian hồi. Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Bạch Mi luôn nhắc việc nên làm tiếp. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
+Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Thanh sinh lực và tu vi có số, thanh công cụ ghi phím tắt, bản đồ nhỏ chỉ vị trí người chơi, cây chín và yêu quái. Hàng thần thông chỉ hiện khi đã học được phép đầu tiên, mỗi ô ghi phím và thời gian hồi. Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Khi nhiều tiếng chồng lên nhau, phần quá lớn được nén mềm để không bị rè. Bạch Mi luôn nhắc việc nên làm tiếp. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
 
 Mỗi bảng bám vào một mép hoặc một góc cửa sổ nên giữ nguyên chỗ khi kéo giãn, phóng to hay thu nhỏ. Cửa sổ hẹp thì chữ và nút lớn hơn so với khung hình, cửa sổ cao hoặc rộng thì thấy thêm vườn. Đã xem từ 800 × 480 tới 21:9.
 
