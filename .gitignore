@@ -13,6 +13,12 @@
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
+/.work/
+/Submission/
+/.idea/
+/.vscode/
+**/__pycache__/
+~$*
 *.log
 
 # Memory Profiler generated files
