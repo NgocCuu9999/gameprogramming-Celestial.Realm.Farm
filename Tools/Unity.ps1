@@ -1,7 +1,9 @@
 param(
     [ValidateSet('Test','Prepare','Build','Capture','PlayTest')]
     [string]$Action = 'Test',
-    [string]$Editor = "$env:ProgramFiles\Unity\Hub\Editor\6000.0.85f2\Editor\Unity.exe"
+    [string]$Editor = "$env:ProgramFiles\Unity\Hub\Editor\6000.0.85f2\Editor\Unity.exe",
+    # Only the tests whose full name matches, for example "Window" or "Farm.*Order".
+    [string]$Filter
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -17,6 +19,7 @@ if ($Action -ne 'PlayTest') { $arguments += '-nographics' }
 if ($Action -eq 'Test' -or $Action -eq 'PlayTest') {
     $mode = if ($Action -eq 'Test') {'EditMode'} else {'PlayMode'}
     $arguments += @('-runTests','-testPlatform',$mode,'-testResults',"`"$root\Logs\$Action.xml`"")
+    if ($Filter) { $arguments += @('-testFilter',"`"$Filter`"") }
 } else {
     $arguments += @('-quit','-buildTarget','StandaloneWindows64','-executeMethod',"CelestialFarm.Editor.ProjectTools.$Action")
 }

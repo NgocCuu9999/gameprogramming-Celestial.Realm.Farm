@@ -1,43 +1,73 @@
 # Linh Dược Cốc · Celestial Realm Farm
 
-Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.85f2. Trồng ba loại linh dược, giao dịch ở Dược Các, tu luyện và bảo vệ vườn trước yêu linh.
+Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.85f2. Trồng 203 loài linh dược, trấn yêu quái để lấy tu vi, nâng sáu thuộc tính và mở rộng dược cốc qua bốn mùa, ngày đêm và tám kiểu thời tiết.
 
-![Vườn linh dược trong bản chạy Windows](Docs/Images/Garden.png)
+![Toàn cảnh dược cốc với 8 khu đất trong bản chạy Windows](Docs/Images/Valley.jpg)
+
+| Vườn trồng | Dược Phổ 203 loài | Bảng thuộc tính |
+|---|---|---|
+| ![Màn hình chơi với thanh sinh lực, đơn hàng và thanh công cụ](Docs/Images/Garden.jpg) | ![Dược Phổ liệt kê linh dược theo phẩm và cấp mở khóa](Docs/Images/Herbal.jpg) | ![Sáu thuộc tính cùng các chỉ số hiện tại](Docs/Images/Stats.jpg) |
+| **Trấn yêu ở Khe Yêu Khí** | **Ban đêm** | **Mùa đông** |
+| ![Yêu quái tinh anh trồi lên từ khe](Docs/Images/Battle.jpg) | ![Đèn lồng và đom đóm trong vườn ban đêm](Docs/Images/Night.jpg) | ![Tuyết phủ khu vườn](Docs/Images/Winter.jpg) |
 
 ## Mở và chạy
 
 - **Chơi bản Windows** · Giải nén cả thư mục, mở `CelestialRealmFarm.exe` và giữ thư mục `CelestialRealmFarm_Data` cùng các DLL cạnh tệp chạy. Lần mở đầu có thể mất vài giây mới hiện cửa sổ vì Windows quét các tệp mới giải nén, những lần sau mở ngay.
 - **Mở mã nguồn** · Trong Unity Hub, chọn **Add project from disk**, trỏ đến thư mục chứa `Assets`, `Packages`, `ProjectSettings`. Mở [MainMenu](Assets/Scenes/MainMenu.unity) rồi nhấn Play. Phiên bản khớp trong [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
 - **Vào vườn** · Chọn Chơi khách hoặc Đăng ký. Tên có 3–20 ký tự, dùng chữ Latin không dấu, số và dấu gạch dưới. Mật khẩu dài 8–64 ký tự. Chỉ dùng mật khẩu dành riêng cho game thử nghiệm này.
-- **Mục tiêu** · Bán ít nhất 12 cây, trong đó có cả 3 loại, và mở thêm ít nhất một luống 3 ô. Mất 5 tim sẽ kết thúc vụ. Chơi lại giữ điểm cao nhất.
-- **Giao dịch** · Phím M mở Dược Các. Có thể mua hạt, bán hạt dư với nửa giá mua, mua đan và mở đất. Nút Bán hết cây chỉ bán dược liệu đã hái. Hạt bán lại không tính vào đơn hàng.
+- **Cửa sổ** · Kéo mép, phóng to hoặc nhấn Alt+Enter để toàn màn hình. Các bảng luôn bám vào góc của mình ở mọi tỉ lệ, từ 800 × 480 trở lên.
+- **Mục tiêu** · Giao xong đơn hàng của môn phái. Đơn đầu cần bán 12 cây, đủ 3 loài và mở thêm một luống 3 ô. Các đơn sau lớn dần. Hết sinh lực là thất bại, chơi lại vẫn giữ cấp độ, ruộng và giỏ đồ.
+- **Giao dịch** · Phím M mở Dược Các để mua hạt, bán dược liệu, mua đan và mở ruộng. Hạt dư bán lại được nửa giá mua và không tính vào đơn hàng.
+
+## Trong dược cốc có gì
+
+| Phần | Luật chính |
+|---|---|
+| Linh dược | 203 loài thuộc 5 phẩm. Vườn mới có 3 loài, mỗi lần lên cấp mở thêm một loài và tặng 2 hạt. Loài nhanh nhất chín sau 1 phút, loài lâu nhất cần 4 ngày. Cây đã tưới vẫn lớn khi thoát game. |
+| Cấp độ | 201 cấp, từ Luyện Khí đến Tiên Đế. Hái cây và diệt yêu quái đều cho tu vi và điểm thưởng, cấp càng cao càng cần nhiều tu vi. Mỗi lần lên cấp nhận 3 điểm thuộc tính, điểm thưởng và hồi đầy sinh lực. |
+| Thuộc tính | Căn Cốt, Linh Lực, Hộ Thể, Thân Pháp, Ngộ Tính và Linh Căn. Có thể tẩy điểm để chia lại. |
+| Sinh lực | Thanh máu bắt đầu ở 550, tăng theo cấp và Căn Cốt. |
+| Yêu quái | 12 loài, 5 bậc từ Ấu đến Yêu Vương. Mỗi con có loài, bậc và sức mạnh ngẫu nhiên, mạnh dần theo cấp người chơi. Mùa và ban đêm quyết định loài nào hay gặp. |
+| Thiên thời | Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh hơn, mưa tự tưới cả vườn, yêu quái ban đêm mạnh hơn và thưởng nhiều hơn. |
+| Khu vườn | Rộng hơn ba màn hình, camera đi theo nhân vật. Có 8 khu đất với 30 ô, lò luyện đan, linh tuyền hồi máu, đình tọa thiền, mộc nhân, khe yêu khí, bảng đơn hàng, bia cảnh giới và hồn thiên nghi. |
+
+Số liệu và công thức đầy đủ nằm trong [GDD](Docs/GDD.md).
 
 ## Điều khiển
 
 | Phím | Thao tác |
 |---|---|
-| WASD, mũi tên hoặc nhấp vào bãi cỏ | Di chuyển |
-| Nhấp vào ô đất, hoặc E khi đứng gần | Gieo, tưới, xem tiến độ hoặc thu hoạch |
-| 1 / 2 / 3 | Chọn hạt Bạch Linh Thảo, Hỏa Linh Chi hoặc Bích Tâm Liên |
-| Q · Phong Thuật | Thu tất cả cây chín từ cấp 2 |
-| R · Vũ Thuật | Tưới tất cả cây khô từ cấp 3 |
-| Space · Trấn Yêu | Xua yêu linh ở gần |
-| B / M / H | Giỏ đồ, chợ, hướng dẫn |
-| F | Dùng đan hồi hai tim |
+| WASD, mũi tên hoặc nhấp vào bãi cỏ | Di chuyển. Khi nhấp chuột, nhân vật tự tìm đường vòng qua vật cản |
+| Nhấp vào ô đất hay nơi có bảng tên, hoặc E khi đứng gần | Gieo, tưới, hái hoặc dùng nơi đó |
+| 1 đến 5, lăn chuột | Chọn hạt trên thanh công cụ |
+| Q · Phong Thuật | Thu mọi cây chín, từ cấp 2 |
+| R · Vũ Thuật | Tưới mọi cây khô, từ cấp 3 |
+| G · Địa Thuật | Gieo hạt đang cầm vào mọi ô trống, từ cấp 5 |
+| Space · Trấn Yêu | Vung kiếm vào yêu quái trong vòng tròn quanh nhân vật |
+| F | Dùng đan, hồi 40% sinh lực |
+| X | Nhổ cây chưa chín |
+| T / B / M | Dược Phổ, giỏ đồ, Dược Các |
+| C / L / H | Bảng thuộc tính, thiên thời, cẩm nang |
+| Mũi tên trái phải, lăn chuột khi mở bảng | Lật trang |
 | Esc | Đóng bảng hoặc mở tạm dừng, lưu, âm thanh và rời vườn |
 
 ## Nguồn tài nguyên và quyền sử dụng
 
-**Nhân vật là ảnh tạo bằng AI riêng cho dự án.** Tệp gốc [Hero.png](Assets/Resources/Art/Hero.png) chứa 9 khung trên nền trong suốt. Không có họa sĩ vẽ tay, bản phác thảo, PSD hay tệp Aseprite cho bộ hình này. Bốn hướng di chuyển dùng ba hàng khung hình và lật hướng ngang trong Unity. Không lấy sprite từ trò chơi khác, ảnh tìm kiếm hay gói asset của tác giả bên ngoài.
+**Nhân vật là ảnh tạo bằng AI riêng cho dự án.** Tệp gốc [Hero.png](Assets/Resources/Art/Hero.png) chứa 9 khung trên nền trong suốt. Không có họa sĩ vẽ tay, bản phác thảo, PSD hay tệp Aseprite cho bộ hình này. Bốn hướng di chuyển dùng ba hàng khung hình và lật hướng ngang trong Unity.
+
+**200 linh dược mới, yêu quái, muông thú và cảnh vật được vẽ bằng mã nguồn của dự án.** Mỗi hình là một đoạn chương trình Python trong [ArtSource/draw](ArtSource/draw), chạy lại sẽ cho đúng bộ hình đang dùng. Không lấy sprite từ trò chơi khác, ảnh tìm kiếm hay gói asset của tác giả bên ngoài.
 
 | Tài nguyên gốc | Nguồn / người tạo | Căn cứ sử dụng và cách đưa vào game |
 |---|---|---|
 | [Tu sĩ](Assets/Resources/Art/Hero.png) | OpenAI Image Generation, tạo theo mô tả riêng của dự án | Đầu ra AI. Khung nhân vật được xác định trong [Art.cs](Assets/Scripts/Visuals/Art.cs). |
-| [Vườn](Assets/Resources/Art/Garden.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc. Lớp sương mờ quanh logo được cắt khi nhập vào Unity bằng [ArtImporter.cs](Assets/Editor/ArtImporter.cs). |
-| [Bảng 16 hình](Assets/Resources/Art/Items.png) | OpenAI Image Generation | Đầu ra AI. Bao gồm cây, túi hạt, yêu linh, hồ ly và vật phẩm. |
+| [Tranh vườn gốc](ArtSource/Garden-goc.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc. Lớp sương mờ quanh logo được cắt khi nhập vào Unity bằng [ArtImporter.cs](Assets/Editor/ArtImporter.cs). |
+| [Vườn trong game](Assets/Resources/Art/Garden.png) | Tranh vườn gốc ở trên, mở rộng bằng mã nguồn riêng của dự án | [widen.py](ArtSource/draw/widen.py) ghép tiếp cỏ, núi và hàng rào từ chính các mảng của tranh gốc. Phần cỏ dùng thuật toán image quilting của Efros và Freeman (2001), tự cài đặt. [garden.py](ArtSource/draw/garden.py) vẽ thêm lối đi, sân đá và viền ruộng. |
+| [Bảng 16 hình](Assets/Resources/Art/Items.png) | OpenAI Image Generation | Đầu ra AI. Bao gồm ba linh dược đầu, túi hạt, Yêu Linh, hồ ly và vật phẩm. |
+| 200 linh dược, 12 dáng cây non, 11 yêu quái và 8 loài vật trong [Herbs0](Assets/Resources/Art/Herbs0.png), [Herbs1](Assets/Resources/Art/Herbs1.png), [Herbs2](Assets/Resources/Art/Herbs2.png), [Herbs3](Assets/Resources/Art/Herbs3.png) | Mã nguồn riêng của dự án | Vẽ bằng hàm hình học, xem [plants.py](ArtSource/draw/plants.py), [catalog.py](ArtSource/draw/catalog.py) và [creatures.py](ArtSource/draw/creatures.py). |
+| [37 biểu tượng](Assets/Resources/Art/Icons.png) và [42 vật trang trí, công trình](Assets/Art/Props) | Mã nguồn riêng của dự án | Vẽ bằng [icons.py](ArtSource/draw/icons.py) và [props.py](ArtSource/draw/props.py). |
 | [Nhạc Thanh Âm](Assets/Resources/Audio/ThanhAm.wav) | OpenAI Sound, tạo nhạc không lời từ mô tả | Đầu ra AI. Không dùng bản thu mẫu. Có [tệp dữ liệu đi kèm](ArtSource/ThanhAm.dat). |
-| Hiệu ứng gieo, tưới, giao dịch, kỹ năng và kết quả | Mã nguồn riêng của dự án | Tạo sóng âm bằng C# trong [SoundBus.cs](Assets/Scripts/Visuals/SoundBus.cs), không dùng mẫu âm thanh tải ngoài. |
-| Ô đất, thanh tiến độ, khung, tim và hạt sáng | Mã nguồn riêng của dự án | Tạo hình bằng thuật toán C# trong [Art.cs](Assets/Scripts/Visuals/Art.cs) và [SoilArt.cs](Assets/Editor/SoilArt.cs). |
+| Tiếng gieo, tưới, kiếm, kỹ năng, mưa, dế đêm và các hiệu ứng khác | Mã nguồn riêng của dự án | Tạo sóng âm bằng C# trong [SoundBus.cs](Assets/Scripts/Visuals/SoundBus.cs), không dùng mẫu âm thanh tải ngoài. |
+| Ô đất, thanh tiến độ, khung bảng, ánh đèn và hạt sáng | Mã nguồn riêng của dự án | Tạo hình bằng thuật toán C# trong [Art.cs](Assets/Scripts/Visuals/Art.cs) và [SoilArt.cs](Assets/Editor/SoilArt.cs). |
 | [Biểu tượng hoa sen của bản Windows](Assets/Prefabs/LotusIcon.png) | Mã nguồn riêng của dự án | Vẽ bằng hàm hình học, xem [AppIcon.cs](Assets/Editor/AppIcon.cs). |
 | Be Vietnam Pro Medium, Bold | © 2021 [The Be Vietnam Pro Project Authors](https://github.com/bettergui/BeVietnamPro), lấy từ [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/bevietnampro) | [SIL Open Font License 1.1](Docs/Licenses/BeVietnamPro-OFL.txt), giữ nguyên tệp và kèm bản quyền. |
 | Lora | © 2011 [The Lora Project Authors](https://github.com/cyrealtype/Lora-Cyrillic), lấy từ [Google Fonts](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/lora) | [SIL Open Font License 1.1](Docs/Licenses/Lora-OFL.txt), tên dành riêng Lora. Tệp gốc được đổi tên trên đĩa để nạp trong Unity, dữ liệu phông giữ nguyên. |
@@ -48,19 +78,35 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 - [Toàn bộ mô tả tạo hình và nhạc](ArtSource/Prompts.md) ghi công cụ tích hợp và yêu cầu đầu vào từng tệp. [Danh sách SHA-256](ArtSource/SHA256SUMS.txt) dùng để đối chiếu các bản gốc. Ba tệp phông cùng hai giấy phép được đối chiếu trực tiếp với bản ở commit Google Fonts nêu trên.
 - Theo mục **Content** trong [điều khoản OpenAI](https://openai.com/policies/terms-of-use/), giữa người dùng và OpenAI, người dùng sở hữu đầu ra trong phạm vi pháp luật cho phép. Với tài khoản tổ chức, xem [Services Agreement, mục 4](https://openai.com/policies/services-agreement/). Đây là căn cứ dùng đầu ra tạo cho dự án, không phải tuyên bố ảnh độc quyền, được vẽ tay hay có giấy phép CC0. Đầu ra có thể tương tự nội dung của người khác.
 - Giấy phép SIL OFL 1.1 cho phép đóng gói phông cùng phần mềm kèm thông báo bản quyền và giấy phép. Thư mục [Docs/Licenses](Docs/Licenses) giữ cả hai bản gốc. Bản Windows có bản sao bên cạnh tệp chạy.
+- Bộ vẽ dùng Python cùng hai thư viện mã nguồn mở NumPy và Pillow. Cả ba chỉ dùng khi làm hình, không đóng gói vào game.
 - Dự án có sử dụng AI trong lập trình, tạo ảnh, nhạc và tài liệu. Khi nộp bài cần tuân theo quy định công bố của môn học.
 
 ## Tài khoản và dữ liệu
 
 Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles` trên Windows. Mỗi tài khoản có hồ sơ và vườn JSON riêng, kèm bản sao `.bak` của lần lưu hợp lệ trước. Khách dùng `guest.json` chung trên máy. Tùy chọn âm thanh lưu trong PlayerPrefs. Không dùng SQLite, máy chủ, dịch vụ tài khoản trực tuyến hay đồng bộ giữa máy.
 
+Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn của phiên bản trước được chuyển sang định dạng mới ngay lần mở đầu, giữ nguyên hạt, cây, linh thạch và kỷ lục.
+
 [LocalStore.cs](Assets/Scripts/Data/LocalStore.cs) dùng PBKDF2-HMAC-SHA256, salt ngẫu nhiên 16 byte và 600.000 vòng theo [hướng dẫn lưu mật khẩu OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2). Trên Windows, [PasswordHash.cs](Assets/Scripts/Data/PasswordHash.cs) gọi thư viện mật mã có sẵn của hệ điều hành nên mỗi lần đăng nhập mất khoảng 0,3 giây. Nếu không gọi được thì dùng bản .NET, cho kết quả giống hệt nhưng chậm hơn. Không lưu mật khẩu rõ. Ai có quyền sửa tệp trên máy vẫn có thể sửa tiến độ. Sao lưu cả thư mục Profiles khi chuyển máy.
+
+## Mã nguồn
+
+| Thư mục | Vai trò |
+|---|---|
+| [Scripts/Core](Assets/Scripts/Core) | Luật chơi bằng C# thuần, không phụ thuộc Unity: linh dược, lịch, thuộc tính, ruộng, chợ, lò luyện đan, chiến đấu và trạng thái được lưu |
+| [Scripts/Data](Assets/Scripts/Data) | Tài khoản, băm mật khẩu, lưu và phục hồi JSON |
+| [Scripts/World](Assets/Scripts/World) | Nhân vật, tìm đường, yêu quái, ruộng, muông thú và các nơi sử dụng được |
+| [Scripts/UI](Assets/Scripts/UI) | HUD, bản đồ nhỏ, cẩm nang và các bảng |
+| [Scripts/Visuals](Assets/Scripts/Visuals) | Camera, hình, ánh sáng, thời tiết, hiệu ứng và âm thanh |
+| [Scripts/Flow](Assets/Scripts/Flow) | Phiên chơi, trình đơn và màn kết quả |
+| [Editor](Assets/Editor) | Quy tắc nhập hình, dựng cảnh, biểu tượng và build |
+| [ArtSource/draw](ArtSource/draw) | Bộ vẽ hình và danh mục linh dược |
 
 ## Hồ sơ và công cụ
 
 - [GDD ngắn](Docs/GDD.md) · [Kế hoạch 4 tuần](Docs/Ke-hoach-4-tuan.md)
-- [30 tình huống thử](Docs/TestCases.md) · [Kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [Kiểm thử cảnh và vật lý](Assets/Tests/PlayMode)
-- [Màn hình chợ](Docs/Images/Market.png) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
+- [45 tình huống thử](Docs/TestCases.md) · [59 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [17 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
+- [Màn hình chợ](Docs/Images/Market.jpg) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
 
 Đóng cửa sổ Editor đang mở dự án này và để Unity Hub chạy với giấy phép hợp lệ. Dùng PowerShell từ thư mục dự án để chạy kiểm thử và build Windows.
 
@@ -70,7 +116,18 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Unity.ps1 -Action PlayTest
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Unity.ps1 -Action Build
 ```
 
-Có thể thêm `-Editor "đường dẫn tới Unity.exe"` nếu cài ở nơi khác. Xem kết quả trong `Logs` và `Builds`. Các thư mục tạm, bản chạy và dữ liệu cá nhân nằm ngoài Git.
+Có thể thêm `-Editor "đường dẫn tới Unity.exe"` nếu cài ở nơi khác, hoặc `-Filter "tên bài"` để chỉ chạy những bài kiểm thử có tên khớp. Xem kết quả trong `Logs` và `Builds`. Các thư mục tạm, bản chạy và dữ liệu cá nhân nằm ngoài Git.
+
+### Sửa danh mục linh dược và vẽ lại hình
+
+Tên, công dụng, dáng cây, màu, thời gian, phẩm và mùa của 200 loài mới nằm trong [catalog.py](ArtSource/draw/catalog.py). Giá và phần thưởng được tính từ thời gian, phẩm và cấp mở khóa. Sau khi sửa, chạy lệnh dưới đây để vẽ lại hình và ghi lại [HerbTable.cs](Assets/Scripts/Core/HerbTable.cs), rồi chạy lại kiểm thử.
+
+```powershell
+python -m pip install numpy pillow
+python ArtSource\draw\make.py
+```
+
+Có thể vẽ riêng từng phần bằng `make.py herbs`, `icons`, `props` hoặc `garden`. Vị trí cảnh vật đặt trong [GardenScene.cs](Assets/Editor/GardenScene.cs). Lệnh `Tools\Unity.ps1 -Action Prepare` dựng lại cả ba cảnh từ mã và ghi đè những gì đã sửa tay trong cảnh.
 
 ### Đóng gói và quay demo
 
@@ -84,4 +141,4 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Tour
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Encode.ps1 -FFmpeg "ffmpeg.exe"
 ```
 
-Gallery xuất ảnh các trạng thái của game. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng. Có thể chạy nhiều lượt chụp cùng lúc. Tour ghi khung hình và âm thanh của một lượt chơi từ đăng ký tới khi thắng, gồm lưu rồi đăng nhập lại. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
+Gallery xuất ảnh các trạng thái của game. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng. Có thể chạy nhiều lượt chụp cùng lúc. Tour ghi hình và âm thanh của một tài khoản mới từ đăng ký tới cấp 2, sau đó giới thiệu một vườn mẫu ở cấp 64 được chuẩn bị sẵn qua bốn mùa. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
