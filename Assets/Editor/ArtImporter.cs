@@ -6,6 +6,8 @@ namespace CelestialFarm.Editor
 {
     public sealed class ArtImporter : AssetPostprocessor
     {
+        public override uint GetVersion() => 2;
+
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
@@ -23,6 +25,19 @@ namespace CelestialFarm.Editor
             texture.wrapMode = TextureWrapMode.Clamp;
             texture.alphaIsTransparency = true;
             texture.textureCompression = TextureImporterCompression.Uncompressed;
+        }
+
+        // The lettering came with a faint haze that stops in a hard line at the top of the picture.
+        // It is trimmed while importing, so the original PNG stays exactly as it was created.
+        void OnPostprocessTexture(Texture2D texture)
+        {
+            if (!assetPath.EndsWith("/Art/Logo.png", StringComparison.Ordinal)) return;
+            const float haze = 48, solid = 250;
+            var pixels = texture.GetPixels32();
+            for (int i = 0; i < pixels.Length; i++)
+                pixels[i].a = (byte)(255 * Mathf.Clamp01((pixels[i].a - haze) / (solid - haze)));
+            texture.SetPixels32(pixels);
+            texture.Apply(false);
         }
 
         void OnPreprocessAudio()
