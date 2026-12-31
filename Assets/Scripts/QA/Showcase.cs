@@ -1,8 +1,12 @@
 #if CELESTIAL_CAPTURE
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,12 +21,15 @@ namespace CelestialFarm
         string output;
         GardenController garden;
         GameSession Session => GameSession.Current;
-        bool recording, finished, active;
+        bool recording, finished, active, posing, spiritShown;
         int frames;
         Texture2D image;
         RenderTexture target;
         Camera sceneCamera;
         FileStream audio;
+        readonly ConcurrentBag<byte[]> buffers = new ConcurrentBag<byte[]>();
+        readonly List<Task> writes = new List<Task>();
+        readonly SemaphoreSlim slots = new SemaphoreSlim(6);
         RectTransform cursor;
         float highlight;
         float elapsed;
@@ -33,7 +40,9 @@ namespace CelestialFarm
         {
             string[] args = Environment.GetCommandLineArgs();
             if (!args.Contains("-gallery") && !args.Contains("-tour")) return;
-            string dest = Path.Combine(Application.dataPath, "..", args.Contains("-tour") ? "Tour" : "Gallery");
+            int folder = Array.IndexOf(args, "-folder");
+            string dest = Path.Combine(Application.dataPath, "..",
+                folder > 0 ? args[folder + 1] : args.Contains("-tour") ? "Tour" : "Gallery");
             Directory.CreateDirectory(dest);
             GameSession.TestDirectory = Path.Combine(Path.GetTempPath(), "LDC-Capture-" + Guid.NewGuid().ToString("N"));
             var driver = new GameObject("Capture controls").AddComponent<Showcase>();
@@ -59,14 +68,20 @@ namespace CelestialFarm
         IEnumerator Start()
         {
             yield return null;
-            Application.targetFrameRate = recording ? 60 : 140;
-            if (recording) Time.captureFramerate = Fps;
+            // Game time advances by a fixed step, so waiting for crops does not take real seconds.
+            Application.targetFrameRate = -1;
+            Time.captureFramerate = Fps;
+            if (!recording) AudioListener.volume = 0;
             yield return new WaitForSeconds(.45f);
             image = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             target = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32);
             target.Create();
             BindOutput();
             Debug.Log("Showcase resolution " + Screen.width + "x" + Screen.height);
+            // Unused library code is left out of the built player. Both ways of hashing must have survived.
+            byte[] salt = System.Text.Encoding.ASCII.GetBytes("capture check");
+            Require(PasswordHash.Managed("Linh Dược", salt, 1000).SequenceEqual(
+                PasswordHash.Native("Linh Dược", salt, 1000)), "Password hashing in the player");
             if (recording)
             {
                 var layer = Ui.Layer("Click indicator", 600);
@@ -97,8 +112,7 @@ namespace CelestialFarm
                 yield return Type("Password", secret);
                 yield return Type("Confirm", secret);
                 yield return Hold(.6f);
-                Click("Submit");
-                yield return Scene("Garden");
+                yield return SignIn();
             }
             else
             {
@@ -202,7 +216,7 @@ namespace CelestialFarm
                 yield return Type("Username", "ThanhVan");
                 yield return Type("Password", demoPassword);
                 yield return Hold(.6f);
-                Click("Submit");
+                yield return SignIn();
             }
             yield return Scene("Garden");
             Require(garden.State.Level == 3 && garden.State.expansions == 1, "Profile persistence");
@@ -245,11 +259,25 @@ namespace CelestialFarm
             yield return null;
             yield return null;
             if (audio != null) { AudioRenderer.Stop(); audio.Dispose(); }
+            Task.WaitAll(writes.ToArray());
+            if (Directory.Exists(GameSession.TestDirectory)) Directory.Delete(GameSession.TestDirectory, true);
             string report = "PASS | " + Screen.width + "x" + Screen.height + " | Frames " + frames +
                 " | Audio " + AudioSettings.outputSampleRate + " | Rank " + Session.State.Level + " | Best " + Session.State.best;
             File.WriteAllText(Path.Combine(output, "result.txt"), report);
             Debug.Log(report);
             Application.Quit();
+        }
+
+        // Password hashing runs on a worker in real time. Match that pace, or the video stretches the wait.
+        IEnumerator SignIn()
+        {
+            Application.targetFrameRate = Fps;
+            float start = Time.realtimeSinceStartup;
+            Click("Submit");
+            while (!Session.Loading) yield return null;
+            Debug.Log("Sign-in took " + (Time.realtimeSinceStartup - start).ToString("F2") + " s");
+            yield return Scene("Garden");
+            Application.targetFrameRate = -1;
         }
 
         string demoPassword;
@@ -287,8 +315,9 @@ namespace CelestialFarm
         {
             elapsed += Time.unscaledDeltaTime;
             if (elapsed > 450) { Debug.LogError("Showcase watchdog timeout"); return; }
-            if (active && garden && !garden.Paused && garden.ThreatInRange && garden.State.wardCooldown <= 0)
+            if (active && !posing && garden && !garden.Paused && garden.ThreatInRange && garden.State.wardCooldown <= 0)
             {
+                if (!recording && !spiritShown) { StartCoroutine(SpiritPortrait()); return; }
                 Click("Ward");
                 Debug.Log("Ward cast during tour");
             }
@@ -296,6 +325,13 @@ namespace CelestialFarm
             highlight = Mathf.Max(0, highlight - Time.deltaTime);
             cursor.gameObject.SetActive(highlight > 0);
             cursor.localScale = Vector3.one * Mathf.Lerp(.58f, 1.13f, highlight / .38f);
+        }
+
+        IEnumerator SpiritPortrait()
+        {
+            posing = spiritShown = true;
+            yield return Photo("19-Spirit");
+            posing = false;
         }
 
         void Flash(RectTransform item)
@@ -393,8 +429,23 @@ namespace CelestialFarm
             var previous = RenderTexture.active;
             RenderTexture.active = target;
             image.ReadPixels(new Rect(0, 0, image.width, image.height), 0, 0, false);
-            image.Apply(false);
             RenderTexture.active = previous;
+        }
+
+        // Encoding is the slowest step, so it runs beside the game with a bounded number of frames in memory.
+        void WriteFrame(string file)
+        {
+            var raw = image.GetRawTextureData<byte>();
+            if (!buffers.TryTake(out byte[] pixels)) pixels = new byte[raw.Length];
+            raw.CopyTo(pixels);
+            var format = image.graphicsFormat;
+            uint width = (uint)image.width, height = (uint)image.height;
+            slots.Wait();
+            writes.Add(Task.Run(() =>
+            {
+                try { File.WriteAllBytes(file, ImageConversion.EncodeArrayToJPG(pixels, format, width, height, 0, 94)); }
+                finally { buffers.Add(pixels); slots.Release(); }
+            }));
         }
 
         IEnumerator Record()
@@ -404,8 +455,7 @@ namespace CelestialFarm
             {
                 yield return end;
                 Grab();
-                string filename = Path.Combine(output, "Frames", frames.ToString("D5") + ".jpg");
-                File.WriteAllBytes(filename, image.EncodeToJPG(94));
+                WriteFrame(Path.Combine(output, "Frames", frames.ToString("D5") + ".jpg"));
                 int samples = AudioRenderer.GetSampleCountForCaptureFrame() * 2;
                 if (samples > 0)
                 {

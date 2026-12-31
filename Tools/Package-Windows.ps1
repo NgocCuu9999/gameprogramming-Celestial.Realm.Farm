@@ -14,7 +14,7 @@ $clean = Join-Path $stage 'Clean player'
 $files = Get-ChildItem -File -Recurse -LiteralPath $source
 foreach ($file in $files) {
     $relative = $file.FullName.Substring($source.Length + 1)
-    if ($relative -match 'sqlite|Showcase|capture\\|\.bak$|\.log$') { throw "Unexpected file $relative" }
+    if ($relative -match 'sqlite|Showcase|capture\\|\.bak$|\.log$|\.pdb$') { throw "Unexpected file $relative" }
     $copy = Join-Path $clean $relative
     if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath $copy).Hash) {
         throw "Mismatch extracting $relative"

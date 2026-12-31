@@ -29,6 +29,7 @@ namespace CelestialFarm.Editor
             EditorSettings.defaultBehaviorMode = EditorBehaviorMode.Mode2D;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.celestialrealm.farm");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Minimal);
             PlayerSettings.companyName = "CelestialRealm";
             PlayerSettings.productName = "Celestial Realm Farm";
             PlayerSettings.defaultScreenWidth = 1280;
@@ -194,8 +195,26 @@ namespace CelestialFarm.Editor
                 options = BuildOptions.StrictMode,
                 extraScriptingDefines = capture ? new[] { "CELESTIAL_CAPTURE" } : Array.Empty<string>()
             };
-            BuildReport report = BuildPipeline.BuildPlayer(options);
+            // Several capture modes and window sizes can run side by side. The release stays single instance.
+            // The capture player has its own name, so it never touches the window and sound settings of the game.
+            bool single = PlayerSettings.forceSingleInstance;
+            string product = PlayerSettings.productName;
+            BuildReport report;
+            try
+            {
+                PlayerSettings.forceSingleInstance = single && !capture;
+                if (capture) PlayerSettings.productName = product + " Capture";
+                report = BuildPipeline.BuildPlayer(options);
+            }
+            finally
+            {
+                PlayerSettings.forceSingleInstance = single;
+                PlayerSettings.productName = product;
+            }
             if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException(report.summary.result.ToString());
+            // Players do not need debug symbols, and Windows scans every new file before the first start.
+            foreach (string symbols in Directory.GetFiles(path + "/CelestialRealmFarm_Data/Managed", "*.pdb"))
+                File.Delete(symbols);
             Directory.CreateDirectory(path + "/Licenses");
             foreach (string license in Directory.GetFiles("Docs/Licenses", "*.txt"))
                 File.Copy(license, path + "/Licenses/" + Path.GetFileName(license), true);
