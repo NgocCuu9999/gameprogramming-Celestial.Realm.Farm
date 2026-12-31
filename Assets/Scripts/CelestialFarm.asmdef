@@ -1,0 +1,5 @@
+{
+  "name": "CelestialFarm",
+  "rootNamespace": "CelestialFarm",
+  "references": ["UnityEngine.UI"]
+}
