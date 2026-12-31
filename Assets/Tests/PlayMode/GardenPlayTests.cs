@@ -30,6 +30,8 @@ namespace CelestialFarm.Tests
         [UnityTearDown]
         public IEnumerator Exit()
         {
+            Controls.TestKey = KeyCode.None;
+            Controls.TestMove = Vector2.zero;
             yield return SceneManager.LoadSceneAsync("MainMenu");
             if (GameSession.Current) UnityEngine.Object.Destroy(GameSession.Current.gameObject);
             yield return null;
@@ -50,6 +52,17 @@ namespace CelestialFarm.Tests
         }
 
         static InputField Field(string id) => GameObject.Find(id).GetComponent<InputField>();
+
+        static bool Shows(string part) =>
+            UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.Contains(part));
+
+        // Held for exactly one Update, like a quick tap.
+        static IEnumerator Press(KeyCode key)
+        {
+            Controls.TestKey = key;
+            yield return null;
+            Controls.TestKey = KeyCode.None;
+        }
 
         [UnityTest]
         public IEnumerator RegistrationConfirmPasswordAndSignInFromMenu()
@@ -77,6 +90,16 @@ namespace CelestialFarm.Tests
             Assert.IsNull(session.Account);
             Button("Login").onClick.Invoke();
             Field("Username").text = "test_123";
+            Field("Password").text = "wrong password";
+            Button("Submit").onClick.Invoke();
+            for (float until = Time.realtimeSinceStartup + 10; !Shows("chưa đúng") && Time.realtimeSinceStartup < until;)
+                yield return null;
+            yield return null;
+            yield return null;
+            Assert.AreEqual("MainMenu", SceneManager.GetActiveScene().name);
+            Assert.AreEqual("", Field("Password").text);
+            Assert.IsTrue(Field("Password").isFocused, "The next try starts in the empty password field");
+            Assert.AreEqual("test_123", Field("Username").text);
             Field("Password").text = password;
             Button("Submit").onClick.Invoke();
             yield return WaitScene("Garden");
@@ -147,6 +170,95 @@ namespace CelestialFarm.Tests
             yield return StartGarden();
             Assert.AreEqual(44, session.State.stones);
             Assert.AreEqual(1, session.State.TotalSold);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardPlantsWatersHarvestsAndCastsEverySkill()
+        {
+            yield return StartGarden();
+            var s = session.State;
+            yield return Press(KeyCode.E);
+            Assert.AreEqual(1, s.harvests);
+            yield return Press(KeyCode.Alpha2);
+            yield return Press(KeyCode.E);
+            Assert.AreEqual(1, s.plots[12].kind);
+            Assert.AreEqual(Stage.Dry, s.plots[12].Stage);
+            yield return Press(KeyCode.E);
+            Assert.AreEqual(Stage.Growing, s.plots[12].Stage);
+
+            s.plots[12].elapsed = Herbs.All[1].Seconds;
+            yield return Press(KeyCode.Q);
+            Assert.AreEqual(1, s.harvests, "Wind is still locked at level 1");
+            s.exp = FarmState.SecondLevel;
+            yield return Press(KeyCode.Q);
+            Assert.AreEqual(2, s.harvests);
+            yield return Press(KeyCode.R);
+            Assert.AreEqual(Stage.Growing, s.plots[6].Stage);
+            s.health = 2;
+            yield return Press(KeyCode.F);
+            Assert.AreEqual(4, s.health);
+            yield return Press(KeyCode.Space);
+            Assert.Greater(s.wardCooldown, 0);
+        }
+
+        [UnityTest]
+        public IEnumerator KeyboardOpensPanelsAndWalkingByHandCancelsTheClickedTarget()
+        {
+            yield return StartGarden();
+            var game = UnityEngine.Object.FindFirstObjectByType<GardenController>();
+            foreach (var (key, panel) in new[]
+            {
+                (KeyCode.B, Window.Inventory), (KeyCode.M, Window.Market),
+                (KeyCode.H, Window.Guide), (KeyCode.Escape, Window.Pause)
+            })
+            {
+                yield return Press(key);
+                Assert.AreEqual(panel, game.Panel);
+                yield return Press(KeyCode.E);
+                Assert.AreEqual(0, game.State.harvests, "Garden keys must be ignored behind a panel");
+                yield return Press(KeyCode.Escape);
+                Assert.AreEqual(Window.None, game.Panel);
+            }
+
+            game.ClickWorld(new Vector2(4.6f, -2.6f));
+            Assert.IsTrue(game.player.WalkingTo);
+            float x = game.player.Position.x;
+            Controls.TestMove = Vector2.left;
+            yield return new WaitForSeconds(.35f);
+            Controls.TestMove = Vector2.zero;
+            Assert.IsFalse(game.player.WalkingTo);
+            Assert.Less(game.player.Position.x, x - .8f);
+        }
+
+        [UnityTest]
+        public IEnumerator DialogsReplaceToastsAndReportFailedSaves()
+        {
+            yield return StartGarden();
+            var game = UnityEngine.Object.FindFirstObjectByType<GardenController>();
+            Button("Wind").onClick.Invoke();
+            Assert.IsNotNull(GameObject.Find("Notification"), "A locked skill explains itself in a toast");
+            Button("Pause").onClick.Invoke();
+            Assert.IsNull(GameObject.Find("Notification"), "A toast must not cover the dialog title");
+
+            string path = session.Store.SavePath(session.Account);
+            using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Button("Save").onClick.Invoke();
+                Assert.IsTrue(Shows("Chưa lưu được vườn"));
+                Button("Logout").onClick.Invoke();
+                Assert.IsFalse(session.Loading, "Leaving is blocked until the garden is safe");
+                game.Show(Window.Market);
+                Button("Buy 0").onClick.Invoke();
+                Assert.AreEqual(32, game.State.stones);
+                Assert.IsTrue(Shows("Chưa lưu được vườn"), "The purchase message must not hide the failed save");
+            }
+            Button("Buy 0").onClick.Invoke();
+            Assert.IsFalse(Shows("Chưa lưu được vườn"));
+            Assert.AreEqual(28, session.Store.Load(session.Account, GameSession.Now, out _).stones);
+
+            Assert.IsFalse(Button("Sell 1").interactable);
+            Assert.Less(Button("Sell 1").GetComponent<CanvasGroup>().alpha, .5f);
+            Assert.IsTrue(Button("Sell seed 1").interactable);
         }
 
         [UnityTest]

@@ -75,6 +75,14 @@ namespace CelestialFarm
         public static Image Box(Transform parent, float x, float y, float w, float h, Color color, bool small = false) =>
             Image(parent, "Box", small ? Art.Pill : Art.Panel, x, y, w, h, color);
 
+        // Caps are always half the height, so thin bars keep round ends at any length.
+        public static Image Capsule(Transform parent, float x, float y, float w, float h, Color color)
+        {
+            var img = Image(parent, "Capsule", Art.Capsule, x, y, w, h, color);
+            img.pixelsPerUnitMultiplier = 100f / h;
+            return img;
+        }
+
         public static Text Label(Transform parent, string value, float x, float y, float w, float h,
             int size, Color color, bool strong = false, TextAnchor align = TextAnchor.MiddleLeft, bool heading = false)
         {
@@ -156,6 +164,13 @@ namespace CelestialFarm
             var text = Center(bg.transform, label, pad + 5, -1, w - pad - 10, h, size, ink ?? Cream, true);
             Fit(text, Mathf.Max(12, size - 5));
             return Bind(bg, action);
+        }
+
+        // An action with nothing to act on fades as a whole. Tinting only the plate looked the same as enabled.
+        public static void Available(Button button, bool available)
+        {
+            button.interactable = available;
+            if (!available) button.gameObject.AddComponent<CanvasGroup>().alpha = .42f;
         }
 
         public static Text Key(Transform parent, string hotkey, float x, float y, float width = 29)

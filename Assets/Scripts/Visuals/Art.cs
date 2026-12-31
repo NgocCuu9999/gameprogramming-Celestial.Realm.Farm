@@ -14,7 +14,7 @@ namespace CelestialFarm
         static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
         static readonly Sprite[] Items = new Sprite[16], HeroFrames = new Sprite[9];
         static Texture2D items, hero;
-        static Sprite panel, pill, circle, heart, shadow, sparkle, petal, ring;
+        static Sprite panel, pill, capsule, circle, heart, shadow, sparkle, petal, ring;
 
         public static Sprite Whole(string file)
         {
@@ -87,6 +87,7 @@ namespace CelestialFarm
 
         public static Sprite Panel => panel ? panel : panel = Round(64, .62f);
         public static Sprite Pill => pill ? pill : pill = Round(24, .7f);
+        public static Sprite Capsule => capsule ? capsule : capsule = Round(64, 1);
         public static Sprite Circle => circle ? circle : circle = Shape("Circle", 96,
             (u, v) => (1 - Mathf.Sqrt(u * u + v * v)) * 48);
         public static Sprite Shadow => shadow ? shadow : shadow = Shape("Shadow", 72,

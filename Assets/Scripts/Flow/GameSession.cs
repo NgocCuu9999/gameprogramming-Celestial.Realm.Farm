@@ -114,7 +114,7 @@ namespace CelestialFarm
 
         IEnumerator Fade(float start, float end, float duration)
         {
-            for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < duration; t += Time.deltaTime)
             {
                 curtain.color = Ui.Alpha(Ui.Deep, Mathf.SmoothStep(start, end, t / duration));
                 yield return null;

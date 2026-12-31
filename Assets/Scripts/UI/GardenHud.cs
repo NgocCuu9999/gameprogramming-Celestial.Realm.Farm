@@ -13,7 +13,8 @@ namespace CelestialFarm
         sealed class PlotBadge
         {
             public RectTransform bar;
-            public Image fill, symbol;
+            public Meter growth;
+            public Image symbol;
             public Text remaining;
             public int seconds = -1;
         }
@@ -24,7 +25,7 @@ namespace CelestialFarm
         FarmState state;
         RectTransform root, toast, hintPanel;
         Text rank, xp, stones, points, quest, goal, toastLabel, hint, threat, basket, rightPlot;
-        Image xpFill, goalFill;
+        Meter xpBar, goalBar;
         readonly Image[] hearts = new Image[5];
         readonly Slot[] seeds = new Slot[3];
         readonly PlotBadge[] badges = new PlotBadge[15];
@@ -68,15 +69,13 @@ namespace CelestialFarm
             }
             rank = Ui.Label(profile, "", 117, 70, 150, 26, 16, Ui.LightGold, true);
             xp = Ui.Label(profile, "", 253, 70, 92, 26, 16, Ui.Pale, true, TextAnchor.MiddleRight);
-            Ui.Box(profile, 117, 99, 230, 10, Ui.Deep, true);
-            xpFill = Ui.Box(profile, 119, 101, 226, 6, Ui.Mint, true);
+            xpBar = new Meter(profile, 117, 100, 230, 9, Ui.Mint);
 
             var order = Ui.Frame(root, "Quest", 527, 21, 546, 100);
             Ui.IconImage(order, Art.Item(Icon.Scroll), 19, 18, 63);
             quest = Ui.Label(order, "", 98, 9, 428, 36, 22, Ui.LightGold, true);
             goal = Ui.Label(order, "", 98, 43, 428, 30, 18, Ui.Cream);
-            Ui.Box(order, 98, 78, 417, 8, Ui.Deep, true);
-            goalFill = Ui.Box(order, 99, 79, 415, 6, Ui.Gold, true);
+            goalBar = new Meter(order, 98, 78, 417, 9, Ui.Gold);
             Ui.Bind(Ui.Image(order, "Objectives", Art.Panel, 0, 0, 546, 100, Color.clear), () => game.Show(Window.Goals));
 
             var purse = Ui.Frame(root, "Currency", 1181, 21, 223, 98);
@@ -174,7 +173,7 @@ namespace CelestialFarm
                 var row = Ui.Rect(annotations, "Plot " + i, center.x - 59, center.y + 30, 118, 27);
                 badge.bar = row;
                 Ui.Box(row, 0, 0, 118, 26, Ui.Alpha(Ui.Deep, .93f), true);
-                badge.fill = Ui.Box(row, 5, 9, 70, 8, Ui.Mint, true);
+                badge.growth = new Meter(row, 8, 8, 68, 10, Ui.Mint);
                 badge.remaining = Ui.Center(row, "", 76, -1, 38, 26, 14, Ui.Cream, true);
                 badge.symbol = Ui.IconImage(annotations, Art.Item(Icon.Water), center.x + 15, center.y - 57, 43);
                 badges[i] = badge;
@@ -215,13 +214,13 @@ namespace CelestialFarm
             for (int i = 0; i < badges.Length; i++) RefreshPlot(i);
             int version = state.score + state.health * 1000 + state.selected * 10000 + state.stones * 99 + state.pills * 76 +
                           game.Nearest * 135 + (state.hasSpirit ? 912 : 0) + (game.ThreatInRange ? 1 : 0) + state.StockCount;
-            if (Time.unscaledTime < nextTick && version == drawVersion) return;
-            nextTick = Time.unscaledTime + .1f;
+            if (Time.time < nextTick && version == drawVersion) return;
+            nextTick = Time.time + .1f;
             drawVersion = version;
             for (int i = 0; i < 5; i++) hearts[i].color = i < state.health ? Ui.Coral : Ui.Stone;
             rank.text = "Cấp " + state.Level + "  ·  " + state.Realm;
             xp.text = state.Level == 3 ? "Tối đa" : state.exp + " / " + state.NextLevel;
-            Width(xpFill, 226 * Mathf.Clamp01((float)state.exp / state.NextLevel));
+            xpBar.Set((float)state.exp / state.NextLevel);
             points.text = state.score + " điểm";
             stones.text = state.stones.ToString();
             basket.text = state.StockCount.ToString();
@@ -229,7 +228,7 @@ namespace CelestialFarm
             quest.text = free ? "Chăm vườn tự do" : "Đơn hàng môn phái";
             goal.text = free ? "Vụ " + state.season + "   ·   Kỷ lục " + state.best + " điểm" :
                 "Bán " + Mathf.Min(state.TotalSold, 12) + "/12 cây    ·    " + state.Varieties + "/3 loại    ·    Mở đất " + Mathf.Min(1, state.expansions) + "/1";
-            Width(goalFill, 415 * (Mathf.Min(12, state.TotalSold) + state.Varieties + Mathf.Min(1, state.expansions)) / 16f);
+            goalBar.Set((Mathf.Min(12, state.TotalSold) + state.Varieties + Mathf.Min(1, state.expansions)) / 16f);
             for (int i = 0; i < 2; i++) extensions[i].gameObject.SetActive(state.expansions <= i);
             rightPlot.text = state.expansions == 0 ? "Mở sau" : "+ 3 ô";
             for (int i = 0; i < 3; i++)
@@ -252,7 +251,8 @@ namespace CelestialFarm
         void Ability(Slot skill, int level, float delay)
         {
             bool locked = state.Level < level;
-            skill.count.text = locked ? "C." + level : delay > 0 ? Mathf.CeilToInt(delay) + "s" : "";
+            skill.count.text = locked ? "Cấp " + level : delay > 0 ? Mathf.CeilToInt(delay) + "s" : "";
+            skill.count.fontSize = locked ? 14 : 17;
             skill.icon.color = locked || delay > 0 ? Ui.Alpha(Color.white, .42f) : Color.white;
             skill.bg.color = locked || delay > 0 ? Ui.Deep : Ui.Teal;
             skill.label.color = locked ? Ui.Silver : Ui.Cream;
@@ -310,7 +310,7 @@ namespace CelestialFarm
             badge.symbol.enabled = dry || plot.Stage == Stage.Ripe;
             if (growing)
             {
-                Width(badge.fill, 70 * plot.Progress);
+                badge.growth.Set(plot.Progress);
                 int remaining = Mathf.CeilToInt(Herbs.All[plot.kind].Seconds - plot.elapsed);
                 if (remaining != badge.seconds) { badge.seconds = remaining; badge.remaining.text = remaining + "s"; }
             }
@@ -323,12 +323,6 @@ namespace CelestialFarm
             }
         }
 
-        static void Width(Image image, float width)
-        {
-            if (Mathf.Abs(image.rectTransform.sizeDelta.x - width) > .025f)
-                image.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-        }
-
         public void Toast(string message, float seconds = 2.5f)
         {
             if (message == lastToast && toastTime > .25f) return;
@@ -337,11 +331,18 @@ namespace CelestialFarm
             toast.gameObject.SetActive(true);
         }
 
+        // Dialogs show their own notice line. A leftover toast would cover their title and close button.
+        public void HideToast()
+        {
+            toastTime = 0;
+            toast.gameObject.SetActive(false);
+        }
+
         void Update()
         {
             if (toastTime <= 0) return;
-            toastTime -= Time.unscaledDeltaTime;
-            if (toastTime <= 0) toast.gameObject.SetActive(false);
+            toastTime -= Time.deltaTime;
+            if (toastTime <= 0) HideToast();
         }
     }
 }

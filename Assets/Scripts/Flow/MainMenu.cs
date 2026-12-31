@@ -129,7 +129,7 @@ namespace CelestialFarm
             var layer = content.gameObject.AddComponent<CanvasGroup>();
             layer.interactable = false;
             status.text = registering ? "Đang tạo vườn..." : "Đang đăng nhập...";
-            bool register = registering;
+            bool register = registering, refused = false;
             LocalStore store = session.Store;
             try
             {
@@ -140,7 +140,7 @@ namespace CelestialFarm
                 session.Open(display);
                 session.Enter();
             }
-            catch (Exception ex) { if (this) Report(ex); }
+            catch (Exception ex) { if (this) Report(ex); refused = true; }
             finally
             {
                 if (this)
@@ -148,8 +148,15 @@ namespace CelestialFarm
                     busy = false;
                     layer.interactable = true;
                     Destroy(layer);
+                    if (refused && !register) RetryPassword();
                 }
             }
+        }
+
+        void RetryPassword()
+        {
+            password.text = "";
+            password.ActivateInputField();
         }
 
         void Report(Exception ex)
@@ -163,23 +170,23 @@ namespace CelestialFarm
             if (!session || session.Loading || busy) return;
             if (guide)
             {
-                if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.H)) CloseGuide();
+                if (Controls.Down(KeyCode.Escape) || Controls.Down(KeyCode.H)) CloseGuide();
                 return;
             }
             if (!isForm)
             {
-                if (Input.GetKeyDown(KeyCode.H)) OpenGuide();
+                if (Controls.Down(KeyCode.H)) OpenGuide();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Escape)) { ShowHome(); return; }
-            if (Input.GetKeyDown(KeyCode.Tab))
+            if (Controls.Down(KeyCode.Escape)) { ShowHome(); return; }
+            if (Controls.Down(KeyCode.Tab))
             {
                 var current = EventSystem.current.currentSelectedGameObject;
                 var next = current == account.gameObject ? password :
                     current == password.gameObject && confirmation ? confirmation : account;
                 next.ActivateInputField();
             }
-            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Submit();
+            if (Controls.Down(KeyCode.Return) || Controls.Down(KeyCode.KeypadEnter)) Submit();
         }
     }
 }

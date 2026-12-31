@@ -13,9 +13,10 @@ namespace CelestialFarm
             if (session.State == null) { session.Travel("MainMenu"); return; }
             var s = session.State;
             bool won = s.result == SeasonResult.Won;
+            int unused = won ? 0 : 73;
             var root = Ui.Layer("Season results");
             Ui.Image(root, "Scrim", null, 0, 0, 1600, 900, Ui.Alpha(Ui.Deep, .6f));
-            var card = Ui.Frame(root, "Report", 441, 72, 718, 756, true);
+            var card = Ui.Frame(root, "Report", 441, 72 + unused / 2, 718, 756 - unused, true);
             Ui.IconImage(card, Art.Item(won ? Icon.Lotus : Icon.Spirit), 292, 22, 134);
             Ui.Center(card, won ? "Một vụ bội thu" : "Vườn đã thất thủ", 32, 152, 654, 69, 46, won ? Ui.Dark : Ui.Red, true, true);
             string summary = won ? "Dược Các đã nhận đủ ba loại linh dược." : "Yêu linh đã lấy hết sinh lực. Hãy thử một vụ mới.";
@@ -27,8 +28,8 @@ namespace CelestialFarm
                 20, 401, 678, 38, 21, Ui.Ink);
             Ui.Button(card, "Again", won ? "Chăm vườn tự do" : "Chơi lại", 86, 469, 546, 67, won ? Continue : (System.Action)Restart, Ui.Teal);
             if (won) Ui.Button(card, "Restart", "Bắt đầu vụ mới", 86, 550, 546, 61, Restart, Ui.Gold, Ui.Deep);
-            Ui.Button(card, "Menu", "Về trình đơn", 86, won ? 625 : 552, 546, 58, Menu, Ui.Dark);
-            error = Ui.Center(card, "", 28, 692, 662, 40, 18, Ui.Red);
+            Ui.Button(card, "Menu", "Về trình đơn", 86, 625 - unused, 546, 58, Menu, Ui.Dark);
+            error = Ui.Center(card, "", 28, 692 - unused, 662, 40, 18, Ui.Red);
             SoundBus.Play(won ? Cue.Win : Cue.Lose);
         }
 

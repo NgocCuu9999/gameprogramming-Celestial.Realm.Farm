@@ -75,7 +75,7 @@ namespace CelestialFarm
             Hovered = onUi ? -1 : map.At(mouse);
             if (Hovered >= 0 && !State.Unlocked(Hovered)) Hovered = -1;
 
-            Vector2 move = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            Vector2 move = Controls.Move;
             player.SetInput(move);
             if (move.sqrMagnitude > .01f) preferred = queued = -1;
             if (!onUi && Input.GetMouseButtonDown(0)) ClickWorld(mouse);
@@ -88,14 +88,14 @@ namespace CelestialFarm
                 else hud.Toast("Đường bị chắn. Hãy đến gần ô đất hơn.");
             }
             Nearest = Closest();
-            if (Input.GetKeyDown(KeyCode.E)) ActionAtPlayer();
+            if (Controls.Down(KeyCode.E)) ActionAtPlayer();
             if (Paused) return;
-            if (Input.GetKeyDown(KeyCode.Q)) Wind();
-            if (Input.GetKeyDown(KeyCode.R)) Rain();
-            if (Input.GetKeyDown(KeyCode.F)) Heal();
-            if (Input.GetKeyDown(KeyCode.Space)) Ward();
+            if (Controls.Down(KeyCode.Q)) Wind();
+            if (Controls.Down(KeyCode.R)) Rain();
+            if (Controls.Down(KeyCode.F)) Heal();
+            if (Controls.Down(KeyCode.Space)) Ward();
             for (int i = 0; i < Herbs.Count; i++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i)) Select(i);
+                if (Controls.Down(KeyCode.Alpha1 + i)) Select(i);
             State.playerX = player.Position.x;
             State.playerY = player.Position.y;
             player.bodyArt.color = State.grace > 0 && Mathf.Sin(State.played * 26) > 0 ? Ui.Coral : Color.white;
@@ -105,15 +105,15 @@ namespace CelestialFarm
 
         bool Shortcuts()
         {
-            if (Input.GetKeyDown(KeyCode.Escape))
+            if (Controls.Down(KeyCode.Escape))
             {
                 Show(Panel == Window.None ? Window.Pause : Panel == Window.ConfirmRestart ? Window.Pause : Window.None);
                 return true;
             }
             if (Panel == Window.ConfirmRestart) return true;
-            if (Input.GetKeyDown(KeyCode.B)) { Toggle(Window.Inventory); return true; }
-            if (Input.GetKeyDown(KeyCode.M)) { Toggle(Window.Market); return true; }
-            if (Input.GetKeyDown(KeyCode.H)) { Toggle(Window.Guide); return true; }
+            if (Controls.Down(KeyCode.B)) { Toggle(Window.Inventory); return true; }
+            if (Controls.Down(KeyCode.M)) { Toggle(Window.Market); return true; }
+            if (Controls.Down(KeyCode.H)) { Toggle(Window.Guide); return true; }
             return false;
         }
 
@@ -322,10 +322,9 @@ namespace CelestialFarm
             {
                 fx.Burst(player.Position, Ui.Mint, 15, .75f);
                 SoundBus.Play(Cue.Harvest);
-                Save();
             }
-            if (Panel == Window.Inventory) Show(Panel, Message(result));
-            else hud.Toast(Message(result));
+            Tell(Message(result));
+            if (result == Outcome.Heal) Save();
         }
 
         public void Trade(TradeAction action, int kind = -1)
@@ -342,16 +341,21 @@ namespace CelestialFarm
                 case TradeAction.Rescue: result = farm.Rescue(); break;
                 default: result = farm.Sell(kind); break;
             }
-            if (previous != State.stones || result == Outcome.Rescue)
-            {
-                SoundBus.Play(Cue.Coin);
-                map.RefreshAll();
-                FinishOrSave();
-                if (!State.IsPlaying) return;
-            }
             string message = result == Outcome.Sell ? "Đã bán  ·  +" + (State.stones - previous) + " linh thạch" : Message(result);
             if (result == Outcome.SellSeed) message = "Đã bán 1 hạt  ·  +" + (State.stones - previous) + " linh thạch. Đơn hàng chỉ tính cây đã hái.";
-            Show(Window.Market, message);
+            Tell(message);
+            if (previous == State.stones && result != Outcome.Rescue) return;
+            SoundBus.Play(Cue.Coin);
+            map.RefreshAll();
+            FinishOrSave();
+        }
+
+        // One place for feedback. An open dialog has its own notice line, the garden uses a toast.
+        void Tell(string message, float seconds = 2.5f)
+        {
+            if (Panel == Window.None) hud.Toast(message, seconds);
+            else dialogs.Draw(Panel, message);
+            hud.Refresh();
         }
 
         void FinishOrSave()
@@ -369,6 +373,7 @@ namespace CelestialFarm
         {
             if (session.Loading || !State.IsPlaying) return;
             Panel = panel;
+            if (panel != Window.None) hud.HideToast();
             queued = -1;
             landscape.Frozen = panel != Window.None;
             player.Pause(landscape.Frozen);
@@ -387,7 +392,7 @@ namespace CelestialFarm
             State.playerX = player.Position.x;
             State.playerY = player.Position.y;
             if (session.Save(out string message)) return true;
-            hud.Toast(message, 5);
+            Tell(message, 5);
             return false;
         }
 
