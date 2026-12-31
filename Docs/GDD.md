@@ -8,7 +8,7 @@
 1. Tạo tài khoản hoặc đăng nhập để tiếp tục đúng khu vườn của mình. Khách có một vườn riêng trên máy.
 2. Chọn hạt, đến ô đất và gieo. Tưới một lần để cây bắt đầu lớn. Mỗi ô có hình cây, trạng thái và thanh tiến độ riêng.
 3. Thu hoạch để nhận dược liệu, điểm và tu vi. Từ cấp 2, dùng **Phong Thuật** để thu mọi cây chín. Từ cấp 3, dùng **Vũ Thuật** để tưới đồng loạt.
-4. Bán dược liệu trong chợ, mua hạt hoặc đan hồi máu, mở rộng từ 9 lên 12 rồi 15 ô. Hồ ly có hạt dự phòng khi người chơi cạn vốn.
+4. Bán dược liệu trong chợ, mua hạt hoặc đan hồi máu, mở rộng từ 9 lên 12 rồi 15 ô. Có thể bán hạt dư với nửa giá mua. Chỉ cây đã hái mới tính vào đơn hàng. Hồ ly có hạt dự phòng khi người chơi cạn vốn.
 5. Từ lần thu hoạch đầu tiên, yêu linh định kỳ xuất hiện và đuổi theo người chơi. Né hoặc dùng **Trấn Yêu** ở cự ly gần. Một lần va chạm mất một tim.
 6. **Thắng** khi đã bán ít nhất 12 cây, có đủ cả 3 loài trong số đã bán và mở thêm ít nhất 3 ô. **Thua** khi mất cả 5 tim. Màn kết quả cho phép bắt đầu vụ mới, giữ kỷ lục. Sau khi thắng có thể tiếp tục chăm vườn tự do.
 

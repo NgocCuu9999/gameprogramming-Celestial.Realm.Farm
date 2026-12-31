@@ -9,7 +9,7 @@ Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. 
 1. Nhấp cây hoa trắng đã chín để hái.
 2. Chọn 1, 2 hoặc 3 rồi nhấp một ô trống để gieo. Nhấp lại để tưới.
 3. Chờ thanh tiến độ đầy. Nhấp cây để lấy dược liệu, tu vi và điểm.
-4. Nhấn M để bán, mua hạt, mua đan hoặc mở rộng đất. B mở giỏ đồ.
+4. Nhấn M để bán cây, mua hoặc bán hạt, mua đan và mở rộng đất. B mở giỏ đồ. Bán hạt dư nhận nửa giá mua và không tính vào đơn hàng.
 5. Khi yêu linh tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Dùng F để hồi hai tim.
 
 Bạn cũng có thể đi bằng WASD hoặc phím mũi tên rồi nhấn E để tương tác. Nhấn H để xem cẩm nang, Esc để tạm dừng, lưu hoặc trở về trình đơn.

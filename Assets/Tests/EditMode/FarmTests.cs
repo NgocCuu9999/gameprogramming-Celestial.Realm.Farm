@@ -63,6 +63,25 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(Stage.Empty, state.plots[Cell].Stage);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void SeedResaleDoesNotCountAsHarvestOrEarnPoints(int kind)
+        {
+            int before = state.seeds[kind];
+            Assert.AreEqual(Outcome.Buy, farm.Buy(kind));
+            Assert.AreEqual(Outcome.SellSeed, farm.SellSeed(kind));
+            Assert.AreEqual(before, state.seeds[kind]);
+            Assert.AreEqual(36 - Herbs.All[kind].Cost / 2, state.stones);
+            Assert.AreEqual(0, state.TotalSold);
+            Assert.AreEqual(0, state.exp);
+            Assert.AreEqual(0, state.score);
+            state.seeds[kind] = 0;
+            Assert.AreEqual(Outcome.NoSeeds, farm.SellSeed(kind));
+            Assert.AreEqual(Outcome.None, farm.SellSeed(3));
+            Assert.IsTrue(state.Valid());
+        }
+
         [Test]
         public void PurchaseAndTwoExpansionsNeverOverdrawOrDuplicateLand()
         {

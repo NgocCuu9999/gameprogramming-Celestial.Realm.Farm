@@ -36,10 +36,11 @@ namespace CelestialFarm
             Ui.IconImage(card, Art.Item(Icon.Stone), 40, 27, 43);
             Ui.Label(card, S.stones.ToString(), 91, 29, 173, 39, 25, Ui.Teal, true);
             Ui.Label(card, "Linh dược", 54, 103, 250, 42, 19, Ui.Stone, true);
-            Ui.Center(card, "Hạt", 348, 103, 94, 42, 19, Ui.Stone, true);
-            Ui.Center(card, "Đã hái", 451, 103, 112, 42, 19, Ui.Stone, true);
-            Ui.Center(card, "Mua một hạt", 579, 103, 195, 42, 19, Ui.Stone, true);
-            Ui.Center(card, "Bán một cây", 798, 103, 200, 42, 19, Ui.Stone, true);
+            Ui.Center(card, "Hạt", 330, 103, 62, 42, 19, Ui.Stone, true);
+            Ui.Center(card, "Cây", 395, 103, 62, 42, 19, Ui.Stone, true);
+            Ui.Center(card, "Mua hạt", 475, 103, 161, 42, 19, Ui.Stone, true);
+            Ui.Center(card, "Bán hạt", 650, 103, 161, 42, 19, Ui.Stone, true);
+            Ui.Center(card, "Bán cây", 825, 103, 175, 42, 19, Ui.Stone, true);
             for (int i = 0; i < Herbs.Count; i++)
             {
                 int k = i;
@@ -47,13 +48,15 @@ namespace CelestialFarm
                 int y = 147 + 105 * i;
                 Ui.Box(card, 36, y, 982, 94, Ui.Paper, true);
                 Ui.IconImage(card, Art.Crop(i), 48, y + 5, 81);
-                Ui.Label(card, herb.Name, 143, y + 8, 220, 38, 22, Ui.Ink, true);
-                Ui.Label(card, herb.Seconds + " giây   ·   +" + herb.Experience + " tu vi", 143, y + 47, 213, 31, 17, Ui.Stone);
-                Ui.Center(card, S.seeds[i].ToString(), 348, y, 94, 94, 25, Ui.Ink, true);
-                Ui.Center(card, S.stock[i].ToString(), 451, y, 112, 94, 25, Ui.Teal, true);
-                Ui.Button(card, "Buy " + i, "Mua  " + herb.Cost, 586, y + 19, 181, 56, () => game.Trade(TradeAction.Buy, k),
-                    Ui.Teal, Ui.Cream, 21, Art.Seed(i));
-                Ui.Button(card, "Sell " + i, "Bán  +" + herb.Price, 809, y + 19, 181, 56, () => game.Trade(TradeAction.Sell, k),
+                Ui.Label(card, herb.Name, 135, y + 8, 195, 38, 21, Ui.Ink, true);
+                Ui.Label(card, herb.Seconds + " giây   ·   +" + herb.Experience + " tu vi", 135, y + 47, 195, 31, 17, Ui.Stone);
+                Ui.Fit(Ui.Center(card, S.seeds[i].ToString(), 330, y + 24, 62, 46, 25, Ui.Ink, true), 13);
+                Ui.Fit(Ui.Center(card, S.stock[i].ToString(), 395, y + 24, 62, 46, 25, Ui.Teal, true), 13);
+                Ui.Button(card, "Buy " + i, "Mua  " + herb.Cost, 475, y + 19, 161, 56, () => game.Trade(TradeAction.Buy, k),
+                    Ui.Teal, Ui.Cream, 20, Art.Seed(i));
+                Ui.Button(card, "Sell seed " + i, "Bán  +" + herb.SeedResale, 650, y + 19, 161, 56,
+                    () => game.Trade(TradeAction.SellSeed, k), Ui.Dark, Ui.Cream, 20, Art.Seed(i)).interactable = S.seeds[i] > 0;
+                Ui.Button(card, "Sell " + i, "Bán  +" + herb.Price, 825, y + 19, 175, 56, () => game.Trade(TradeAction.Sell, k),
                     Ui.Gold, Ui.Ink, 21, Art.Item(Icon.Stone)).interactable = S.stock[i] > 0;
             }
             Ui.Button(card, "Purchase medicine", "Mua đan  ·  12", 37, 472, 271, 63, () => game.Trade(TradeAction.Pill),
@@ -61,7 +64,7 @@ namespace CelestialFarm
             string label = S.expansions == 2 ? "Đã đủ 15 ô" : "Mở 3 ô " + (S.expansions == 0 ? "trái" : "phải") + "  ·  " + S.ExpansionPrice;
             Ui.Button(card, "Expand", label, 326, 472, 306, 63, () => game.Trade(TradeAction.Expand),
                 Ui.Dark, Ui.Cream, 20, Art.Item(Icon.Sprout)).interactable = S.expansions < 2;
-            Ui.Button(card, "Sell all", "Bán cả giỏ   +" + S.StockPrice, 650, 472, 368, 63, () => game.Trade(TradeAction.Sell),
+            Ui.Button(card, "Sell all", "Bán hết cây   +" + S.StockPrice, 650, 472, 368, 63, () => game.Trade(TradeAction.Sell),
                 Ui.Teal, Ui.Cream, 21, Art.Item(Icon.Basket)).interactable = S.StockCount > 0;
             Ui.Divider(card, 42, 558, 970);
             if (game.NeedsRescue)

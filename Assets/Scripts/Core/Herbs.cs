@@ -4,6 +4,7 @@ namespace CelestialFarm
     {
         public readonly string Name, ShortName;
         public readonly int Cost, Price, Seconds, Experience, Points;
+        public int SeedResale => Cost / 2;
 
         public Herb(string name, string shortName, int cost, int price, int seconds, int experience, int points)
         {

@@ -5,7 +5,7 @@ namespace CelestialFarm
     public enum Outcome
     {
         None, Plant, Water, Harvest, Waiting, Locked, NoSeeds, NoMoney, NoItems, Buy, Sell,
-        Expand, FullyOpen, Heal, FullHealth, NoPill, Wind, Rain, Cooldown, NeedLevel,
+        Expand, FullyOpen, SellSeed, Heal, FullHealth, NoPill, Wind, Rain, Cooldown, NeedLevel,
         NoRipe, NoDry, Ward, Hit, Repel, Rescue, NoRescue
     }
 
@@ -125,6 +125,16 @@ namespace CelestialFarm
             State.stones -= PillPrice;
             State.pills++;
             return Outcome.Buy;
+        }
+
+        // Returning unused seeds is separate from delivering harvested plants to the sect.
+        public Outcome SellSeed(int kind)
+        {
+            if (!State.IsPlaying || !Herbs.Exists(kind)) return Outcome.None;
+            if (State.seeds[kind] == 0) return Outcome.NoSeeds;
+            State.seeds[kind]--;
+            State.stones += Herbs.All[kind].SeedResale;
+            return Outcome.SellSeed;
         }
 
         public Outcome UsePill()

@@ -49,6 +49,61 @@ namespace CelestialFarm.Tests
             Assert.IsFalse(session.Loading);
         }
 
+        static InputField Field(string id) => GameObject.Find(id).GetComponent<InputField>();
+
+        [UnityTest]
+        public IEnumerator RegistrationConfirmPasswordAndSignInFromMenu()
+        {
+            string password = Guid.NewGuid().ToString("N");
+            Button("Register").onClick.Invoke();
+            Field("Username").text = "Test_123";
+            Field("Password").text = password;
+            Field("Confirm").text = "Incorrect";
+            Assert.AreEqual(InputField.ContentType.Password, Field("Password").contentType);
+            Assert.AreEqual(InputField.ContentType.Password, Field("Confirm").contentType);
+            Button("Submit").onClick.Invoke();
+            yield return null;
+            Assert.AreEqual("MainMenu", SceneManager.GetActiveScene().name);
+            Assert.IsFalse(Directory.Exists(folder));
+            Field("Confirm").text = password;
+            Button("Submit").onClick.Invoke();
+            yield return WaitScene("Garden");
+            Assert.AreEqual("Test_123", session.DisplayName);
+            var game = UnityEngine.Object.FindFirstObjectByType<GardenController>();
+            game.ActionAtPlayer();
+            game.Show(Window.Pause);
+            Button("Logout").onClick.Invoke();
+            yield return WaitScene("MainMenu");
+            Assert.IsNull(session.Account);
+            Button("Login").onClick.Invoke();
+            Field("Username").text = "test_123";
+            Field("Password").text = password;
+            Button("Submit").onClick.Invoke();
+            yield return WaitScene("Garden");
+            Assert.AreEqual("Test_123", session.DisplayName);
+            Assert.AreEqual(1, session.State.harvests);
+        }
+
+        [UnityTest]
+        public IEnumerator ConfirmingRestartIsRequiredAndEscapeEquivalentKeepsProgress()
+        {
+            yield return StartGarden();
+            var game = UnityEngine.Object.FindFirstObjectByType<GardenController>();
+            game.ActionAtPlayer();
+            Button("Pause").onClick.Invoke();
+            Button("New season").onClick.Invoke();
+            Button("Cancel").onClick.Invoke();
+            Assert.AreEqual(Window.Pause, game.Panel);
+            Assert.AreEqual(1, session.State.season);
+            Assert.AreEqual(1, session.State.StockCount);
+            Button("New season").onClick.Invoke();
+            Button("Confirm").onClick.Invoke();
+            yield return WaitScene("Garden");
+            Assert.AreEqual(2, session.State.season);
+            Assert.AreEqual(0, session.State.StockCount);
+            Assert.AreEqual(15, session.State.best);
+        }
+
         IEnumerator StartGarden()
         {
             Button("Guest").onClick.Invoke();
@@ -82,12 +137,15 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(46, game.State.stones);
             Button("Buy 0").onClick.Invoke();
             Assert.AreEqual(42, game.State.stones);
+            Button("Sell seed 0").onClick.Invoke();
+            Assert.AreEqual(44, game.State.stones);
+            Assert.AreEqual(1, game.State.TotalSold);
             Button("Return").onClick.Invoke();
             Button("Pause").onClick.Invoke();
             Button("Logout").onClick.Invoke();
             yield return WaitScene("MainMenu");
             yield return StartGarden();
-            Assert.AreEqual(42, session.State.stones);
+            Assert.AreEqual(44, session.State.stones);
             Assert.AreEqual(1, session.State.TotalSold);
         }
 

@@ -336,6 +336,7 @@ namespace CelestialFarm
             switch (action)
             {
                 case TradeAction.Buy: result = farm.Buy(kind); break;
+                case TradeAction.SellSeed: result = farm.SellSeed(kind); break;
                 case TradeAction.Pill: result = farm.BuyPill(); break;
                 case TradeAction.Expand: result = farm.Expand(); break;
                 case TradeAction.Rescue: result = farm.Rescue(); break;
@@ -349,6 +350,7 @@ namespace CelestialFarm
                 if (!State.IsPlaying) return;
             }
             string message = result == Outcome.Sell ? "Đã bán  ·  +" + (State.stones - previous) + " linh thạch" : Message(result);
+            if (result == Outcome.SellSeed) message = "Đã bán 1 hạt  ·  +" + (State.stones - previous) + " linh thạch. Đơn hàng chỉ tính cây đã hái.";
             Show(Window.Market, message);
         }
 
@@ -424,6 +426,7 @@ namespace CelestialFarm
                 case Outcome.Expand: return "Đã mở thêm 3 ô đất.";
                 case Outcome.FullyOpen: return "Vườn đã được mở rộng tối đa.";
                 case Outcome.NoItems: return "Chưa có dược liệu để bán.";
+                case Outcome.NoSeeds: return "Không còn hạt loại này để bán.";
                 case Outcome.Heal: return "Đã dùng đan hồi phục.";
                 case Outcome.NoPill: return "Hết đan. Mua thêm ở Dược Các.";
                 case Outcome.FullHealth: return "Sinh lực đã đầy.";
@@ -437,5 +440,5 @@ namespace CelestialFarm
         }
     }
 
-    public enum TradeAction { Buy, Sell, Pill, Expand, Rescue }
+    public enum TradeAction { Buy, Sell, SellSeed, Pill, Expand, Rescue }
 }
