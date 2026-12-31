@@ -1,13 +1,16 @@
 using System;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CelestialFarm
 {
-    // A 1600 x 900 layout shared by menus and the orthographic garden. All offsets are top-left.
+    // Everything is drawn on sheets of 1600 x 900 units, with offsets from the top left corner. A sheet lies in the middle
+    // of the window or against one of its edges, so a panel near an edge stays there in a window of any shape.
     public static class Ui
     {
+        public const float Width = 1600, Height = 900, Narrow = 1400;
         public static readonly Color Deep = Art.ColorOf("112F32"), Dark = Art.ColorOf("123F40"),
             Teal = Art.ColorOf("196856"), Jade = Art.ColorOf("248568"), Mint = Art.ColorOf("A3F1C8"),
             Gold = Art.ColorOf("F2CA7B"), LightGold = Art.ColorOf("FFDF94"), Parchment = Art.ColorOf("FFF3D5"),
@@ -29,12 +32,37 @@ namespace CelestialFarm
             canvas.sortingOrder = order;
             var scale = obj.GetComponent<CanvasScaler>();
             scale.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scale.referenceResolution = new Vector2(1600, 900);
+            // The window always shows at least 1400 x 900 units. In 16:9 that makes exactly one sheet.
+            scale.referenceResolution = new Vector2(Narrow, Height);
             scale.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            var root = Rect(obj.transform, "Layout", 0, 0, 1600, 900);
-            root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, .5f);
-            root.anchoredPosition = Vector2.zero;
-            return root;
+            return Sheet(obj.transform, "Layout", .5f, .5f);
+        }
+
+        // x: 0 left, 1 right. y: 0 bottom, 1 top. Halves are the middle.
+        public static RectTransform Sheet(Transform canvas, string name, float x, float y)
+        {
+            var sheet = Rect(canvas, name, 0, 0, Width, Height);
+            sheet.anchorMin = sheet.anchorMax = sheet.pivot = new Vector2(x, y);
+            sheet.anchoredPosition = Vector2.zero;
+            return sheet;
+        }
+
+        // Larger than any window, for shades behind dialogs and between scenes.
+        public static Image Cover(Transform sheet, string name, Color color, bool target = false) =>
+            Image(sheet, name, null, -3200, -3200, 8000, 7300, color, target);
+
+        // Lets the parts of a finished panel follow when its size is changed later.
+        public static void Elastic(RectTransform panel)
+        {
+            var size = panel.sizeDelta;
+            foreach (RectTransform part in panel)
+            {
+                Vector2 at = part.anchoredPosition, own = part.sizeDelta;
+                part.anchorMin = Vector2.zero;
+                part.anchorMax = Vector2.one;
+                part.offsetMin = new Vector2(at.x, size.y + at.y - own.y);
+                part.offsetMax = new Vector2(at.x + own.x - size.x, at.y);
+            }
         }
 
         public static RectTransform Rect(Transform parent, string name, float x, float y, float width, float height)
@@ -204,6 +232,35 @@ namespace CelestialFarm
             input.selectionColor = Alpha(Jade, .3f);
             input.navigation = new Navigation { mode = Navigation.Mode.None };
             return input;
+        }
+
+        // 12.345 and 1,5 tr, the way numbers are written in Vietnamese.
+        public static string Number(long n) => n < 1000000
+            ? n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.')
+            : (n / 1000000.0).ToString("0.##", CultureInfo.InvariantCulture).Replace('.', ',') + " tr";
+
+        static readonly Color[] Bright =
+        {
+            Art.ColorOf("CFE8BE"), Art.ColorOf("86D6FF"), Art.ColorOf("D9ABFF"), Art.ColorOf("FFCB66"), Art.ColorOf("FFA0A0")
+        }, Printed =
+        {
+            Art.ColorOf("3F6B33"), Art.ColorOf("1B6C9C"), Art.ColorOf("7438AC"), Art.ColorOf("9A5C08"), Art.ColorOf("B32B39")
+        };
+
+        // Colour of a rank on dark panels or on paper. Herbs and monsters share the five steps.
+        public static Color Tone(int rank, bool paper = false) => paper ? Printed[rank] : Bright[rank];
+
+        public static Button Chip(Transform p, string name, string label, float x, float y, float w, float h, bool chosen,
+            Action action, int size = 18, Sprite icon = null) =>
+            Button(p, name, label, x, y, w, h, action, chosen ? Teal : Line, chosen ? Cream : Ink, size, icon);
+
+        // A line of feedback. Refusals are red.
+        public static Text Notice(Transform p, string text, float x, float y, float w, float h, int size = 19)
+        {
+            bool refused = text.Contains("Chưa") || text.Contains("Không") || text.Contains("Hết");
+            var label = Center(p, text, x, y, w, h, size, refused ? Red : Teal, true);
+            Fit(label, 13);
+            return label;
         }
 
         public static void Clear(Transform parent)

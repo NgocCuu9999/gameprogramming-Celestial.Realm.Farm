@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
@@ -17,9 +19,12 @@ namespace CelestialFarm
     public sealed class LocalStore
     {
         public const string Guest = "$guest";
+        public const long MaxAbsence = 60L * 86400;
         const int Iterations = 600000;
         const string WrongLogin = "Tên tài khoản hoặc mật khẩu chưa đúng.";
         readonly string folder;
+        readonly object disk = new object();
+        int lastSave;
         static readonly Regex AccountName = new Regex("^[a-zA-Z0-9_]{3,20}$");
 
         [Serializable]
@@ -93,6 +98,8 @@ namespace CelestialFarm
             }
         }
 
+        public static uint Seed(long now) => (uint)now | 1;
+
         static string ReadSmallFile(string path)
         {
             if (new FileInfo(path).Length > 128 * 1024) throw new FormatException();
@@ -105,7 +112,7 @@ namespace CelestialFarm
             try
             {
                 var state = JsonUtility.FromJson<FarmState>(ReadSmallFile(path));
-                return state != null && state.Valid() ? state : null;
+                return state != null && state.Upgrade() && state.Valid() ? state : null;
             }
             catch (Exception error) when (error is ArgumentException || error is FormatException)
             {
@@ -136,12 +143,46 @@ namespace CelestialFarm
             }
         }
 
-        public void Save(string name, FarmState state, long now)
+        static string Pack(FarmState state, long now)
         {
             if (!state.Valid()) throw new ProfileException("Dữ liệu vườn không hợp lệ. Đã giữ bản lưu trước.");
-            Directory.CreateDirectory(folder);
             state.savedUtc = now;
-            WriteJson(SavePath(name), JsonUtility.ToJson(state, true));
+            return JsonUtility.ToJson(state, true);
+        }
+
+        public void Save(string name, FarmState state, long now)
+        {
+            string json = Pack(state, now);
+            Interlocked.Increment(ref lastSave);
+            lock (disk) Write(name, json);
+        }
+
+        void Write(string name, string json)
+        {
+            Directory.CreateDirectory(folder);
+            WriteJson(SavePath(name), json);
+        }
+
+        // The regular saves during play wait for the disk on a worker, so no frame is late.
+        // Once a newer save has started, an older one that is still waiting is dropped.
+        public Task SaveAside(string name, FarmState state, long now)
+        {
+            string json = Pack(state, now);
+            int number = Interlocked.Increment(ref lastSave);
+            return Task.Run(() =>
+            {
+                lock (disk)
+                    if (number == Volatile.Read(ref lastSave)) Write(name, json);
+            });
+        }
+
+        // Watered plants keep growing by the real clock while the game is closed, for two months at most.
+        // A clock that was set back adds nothing.
+        public static void CatchUp(FarmState state, long now)
+        {
+            if (state.savedUtc > 0 && now > state.savedUtc)
+                new Farm(state).Field.Rest(Math.Min(MaxAbsence, now - state.savedUtc));
+            state.savedUtc = now;
         }
 
         public FarmState Load(string name, long now, out bool recovered)
@@ -151,15 +192,13 @@ namespace CelestialFarm
             var state = TryRead(path);
             if (state == null)
             {
-                if (!File.Exists(path) && !File.Exists(path + ".bak")) return FarmState.NewGame();
+                if (!File.Exists(path) && !File.Exists(path + ".bak")) return FarmState.NewGame(null, Seed(now));
                 state = TryRead(path + ".bak");
                 if (state == null)
                     throw new ProfileException("Cả hai bản lưu đều lỗi. Đã giữ nguyên tệp để khôi phục.");
                 recovered = true;
             }
-            // Only watered crops mature offline. Both time and any backward clock jump are bounded.
-            if (state.savedUtc > 0 && now > state.savedUtc)
-                new Farm(state).Grow(Math.Min(60L, now - state.savedUtc));
+            CatchUp(state, now);
             return state;
         }
     }

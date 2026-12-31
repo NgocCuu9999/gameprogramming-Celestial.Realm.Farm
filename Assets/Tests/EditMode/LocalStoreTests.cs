@@ -22,6 +22,40 @@ namespace CelestialFarm.Tests
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
 
+        [Test]
+        public void SaveBesideTheGameNeverReplacesANewerOne()
+        {
+            var state = FarmState.NewGame(null, 9);
+            state.stones = 70;
+            Assert.IsTrue(store.SaveAside("Sen", state, 100).Wait(5000));
+            Assert.AreEqual(70, store.Load("Sen", 100, out _).stones);
+            for (int i = 0; i < 30; i++)
+            {
+                state.stones = 1000 + i;
+                var late = store.SaveAside("Sen", state, 100);
+                state.stones = 5000 + i;
+                store.Save("Sen", state, 100);
+                Assert.IsTrue(late.Wait(5000));
+                Assert.AreEqual(5000 + i, store.Load("Sen", 100, out bool recovered).stones);
+                Assert.IsFalse(recovered);
+            }
+            Assert.IsEmpty(Directory.GetFiles(folder, "*.tmp"));
+        }
+
+        [Test]
+        public void SaveBesideTheGameReportsABlockedFile()
+        {
+            var state = FarmState.NewGame(null, 9);
+            store.Save("Sen", state, 100);
+            using (new FileStream(store.SavePath("Sen"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var task = store.SaveAside("Sen", state, 101);
+                Assert.Throws<AggregateException>(() => task.Wait(5000));
+                Assert.IsInstanceOf<IOException>(task.Exception.InnerException);
+            }
+            Assert.IsTrue(store.SaveAside("Sen", state, 102).Wait(5000));
+        }
+
         [TestCase("")]
         [TestCase("ab")]
         [TestCase("../a")]
@@ -63,8 +97,8 @@ namespace CelestialFarm.Tests
         {
             var a = FarmState.NewGame();
             a.stones = 199;
-            a.hasSpirit = true;
-            a.wardCooldown = 2;
+            a.wardCooldown = 1;
+            new Farm(a).Battle.Spawn(3, 1);
             store.Save("May_1", a, 100);
             var b = store.Load("May_2", 100, out _);
             var g = store.Load(LocalStore.Guest, 100, out _);
@@ -73,13 +107,66 @@ namespace CelestialFarm.Tests
             var loaded = store.Load("may_1", 999, out bool backup);
             Assert.IsFalse(backup);
             Assert.AreEqual(199, loaded.stones);
-            Assert.AreEqual(2, loaded.wardCooldown);
-            Assert.AreEqual(5, loaded.health);
-            Assert.IsTrue(loaded.hasSpirit);
-            Assert.AreEqual(Stage.Dry, loaded.plots[6].Stage);
-            Assert.AreEqual(Stage.Ripe, loaded.plots[8].Stage);
+            Assert.AreEqual(1, loaded.wardCooldown);
+            Assert.AreEqual(Cultivator.StartHealth, loaded.health);
+            Assert.AreEqual(1, loaded.foes.Count);
+            Assert.AreEqual(a.foes[0].MaxHealth, loaded.foes[0].health);
+            Assert.AreEqual(Stage.Dry, loaded.plots[4].Stage);
+            Assert.AreEqual(Stage.Ripe, loaded.plots[5].Stage);
             var older = store.Load("May_1", 90, out _);
-            Assert.AreEqual(7, older.plots[8].elapsed);
+            Assert.AreEqual(45, older.plots[5].elapsed, "A clock that was set back adds nothing");
+        }
+
+        [Test]
+        public void LongAbsenceRipensWateredPlantsButNotWithoutLimit()
+        {
+            var s = FarmState.NewGame();
+            int slow = Array.FindIndex(Herbs.All, h => h.Seconds >= 2 * 86400);
+            s.plots[0].Plant(slow, true);
+            s.plots[1].Plant(slow);
+            store.Save("Xa_nha", s, 1000);
+            var later = store.Load("Xa_nha", 1000 + 86400, out _);
+            Assert.AreEqual(86400, later.plots[0].elapsed, .001);
+            Assert.AreEqual(Stage.Dry, later.plots[1].Stage);
+            Assert.AreEqual(1000 + 86400, later.savedUtc);
+            var years = store.Load("Xa_nha", 1000 + 900L * 86400, out _);
+            Assert.AreEqual(Stage.Ripe, years.plots[0].Stage);
+            Assert.IsTrue(years.Valid());
+        }
+
+        // Exactly what version 1.0 wrote: three herbs, fifteen plots, five hearts.
+        [Test]
+        public void SaveOfTheFirstVersionIsConverted()
+        {
+            var plots = new string[15];
+            for (int i = 0; i < 15; i++) plots[i] = "{\"kind\":-1,\"watered\":false,\"elapsed\":0.0}";
+            plots[1] = "{\"kind\":0,\"watered\":true,\"elapsed\":12.0}";
+            plots[5] = "{\"kind\":2,\"watered\":true,\"elapsed\":15.0}";
+            plots[13] = "{\"kind\":1,\"watered\":false,\"elapsed\":0.0}";
+            string json = "{\"version\":1,\"seeds\":[4,2,1],\"stock\":[3,0,2],\"sold\":[5,1,0],\"stones\":77,\"selected\":1,\"pills\":2," +
+                "\"score\":310,\"best\":640,\"expansions\":1,\"harvests\":14,\"repelled\":3,\"season\":2,\"exp\":120,\"health\":3,\"result\":0," +
+                "\"windCooldown\":3.5,\"rainCooldown\":0.0,\"wardCooldown\":1.0,\"played\":200.0,\"threatIn\":9.0,\"hasSpirit\":true," +
+                "\"spiritX\":2.0,\"spiritY\":1.0,\"playerX\":1.5,\"playerY\":-2.6,\"savedUtc\":1000,\"plots\":[" + string.Join(",", plots) + "]}";
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(store.SavePath("Cu_1"), json);
+            var s = store.Load("Cu_1", 1000, out bool backup);
+            Assert.IsFalse(backup);
+            Assert.IsTrue(s.Valid());
+            Assert.AreEqual(FarmState.Version, s.version);
+            Assert.AreEqual(Herbs.Count, s.seeds.Length);
+            Assert.AreEqual(new[] { 4, 2, 1 }, new[] { s.seeds[0], s.seeds[1], s.seeds[2] });
+            Assert.AreEqual(new[] { 3, 0, 2 }, new[] { s.stock[0], s.stock[1], s.stock[2] });
+            Assert.AreEqual(77, s.stones);
+            Assert.AreEqual(310, s.score);
+            Assert.AreEqual(640, s.best);
+            Assert.AreEqual(14, s.harvests);
+            Assert.GreaterOrEqual(s.level, 3, "120 experience were the third level");
+            Assert.AreEqual(Stage.Ripe, s.plots[0].Stage);
+            Assert.AreEqual(Stage.Growing, s.plots[10].Stage, "The left column became the first bed that is bought");
+            Assert.AreEqual(.5f, s.plots[10].Progress, .01f);
+            Assert.AreEqual(1, s.plots[8].kind);
+            store.Save("Cu_1", s, 1001);
+            Assert.AreEqual(s.level, store.Load("Cu_1", 1001, out _).level);
         }
 
         [Test]

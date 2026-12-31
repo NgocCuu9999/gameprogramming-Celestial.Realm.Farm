@@ -9,7 +9,7 @@ namespace CelestialFarm
     public sealed class MainMenu : MonoBehaviour
     {
         GameSession session;
-        RectTransform root, content, overlay;
+        RectTransform content, foot, overlay;
         InputField account, password, confirmation;
         Text status;
         bool busy, isForm, registering, guide;
@@ -18,11 +18,12 @@ namespace CelestialFarm
         void Start()
         {
             session = GameSession.Ensure();
-            root = Ui.Layer("Main menu");
-            var shade = Ui.Image(root, "Shade", Gradient(), 0, 0, 880, 900, Color.white);
-            shade.raycastTarget = false;
-            content = Ui.Rect(root, "Content", 0, 0, 1600, 900);
-            overlay = Ui.Rect(root, "Overlays", 0, 0, 1600, 900);
+            var canvas = Ui.Layer("Main menu").parent;
+            var left = Ui.Sheet(canvas, "Top left corner", 0, 1);
+            Ui.Image(left, "Shade", Gradient(), 0, -3200, 880, 7300, Color.white);
+            content = Ui.Rect(left, "Content", 0, 0, Ui.Width, Ui.Height);
+            foot = Ui.Sheet(canvas, "Bottom left corner", 0, 0);
+            overlay = Ui.Sheet(canvas, "Overlays", .5f, .5f);
             ShowHome();
         }
 
@@ -38,7 +39,7 @@ namespace CelestialFarm
         void ShowHome()
         {
             isForm = guide = busy = false;
-            Ui.Clear(content);
+            Clear();
             Ui.Clear(overlay);
             var logo = Ui.Image(content, "Linh Dược Cốc", Art.Whole("Logo"), 64, 96, 550, 276, Color.white);
             logo.preserveAspect = true;
@@ -49,10 +50,16 @@ namespace CelestialFarm
             MenuButton("Guest", "Chơi khách", 630, Guest, false);
             status = Ui.Center(content, "", 26, 715, 630, 51, 20, Ui.Cream, true);
             Ui.Shadow(status, Ui.Deep);
-            Ui.Button(content, "Guide", "Cẩm nang", 62, 805, 178, 54, OpenGuide, Ui.Dark, Ui.Cream, 20, Art.Item(Icon.Scroll));
-            Ui.Button(content, "Music", SoundBus.MusicOn ? "Nhạc bật" : "Nhạc tắt", 252, 805, 160, 54,
+            Ui.Button(foot, "Guide", "Cẩm nang", 62, 805, 178, 54, OpenGuide, Ui.Dark, Ui.Cream, 20, Art.Item(Icon.Scroll));
+            Ui.Button(foot, "Music", SoundBus.MusicOn ? "Nhạc bật" : "Nhạc tắt", 252, 805, 160, 54,
                 () => { SoundBus.ToggleMusic(); ShowHome(); }, Ui.Dark, Ui.Cream, 20);
-            Ui.Button(content, "Quit", "Thoát", 424, 805, 134, 54, GameSession.Quit, Ui.Dark, Ui.Cream, 20);
+            Ui.Button(foot, "Quit", "Thoát", 424, 805, 134, 54, GameSession.Quit, Ui.Dark, Ui.Cream, 20);
+        }
+
+        void Clear()
+        {
+            Ui.Clear(content);
+            Ui.Clear(foot);
         }
 
         void MenuButton(string name, string text, float y, Action click, bool primary)
@@ -80,7 +87,7 @@ namespace CelestialFarm
             if (isForm && account) lastName = account.text;
             isForm = true;
             registering = register;
-            Ui.Clear(content);
+            Clear();
             float top = register ? 64 : 116;
             int height = register ? 772 : 668;
             var card = Ui.Frame(content, "Account", 78, top, 538, height);

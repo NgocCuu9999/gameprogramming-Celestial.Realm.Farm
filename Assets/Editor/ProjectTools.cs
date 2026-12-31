@@ -8,7 +8,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
-using UnityEngine.Tilemaps;
 
 namespace CelestialFarm.Editor
 {
@@ -24,8 +23,7 @@ namespace CelestialFarm.Editor
         {
             foreach (string dir in new[] { "Scenes", "Tiles", "Prefabs" })
                 if (!AssetDatabase.IsValidFolder("Assets/" + dir)) AssetDatabase.CreateFolder("Assets", dir);
-            foreach (string png in new[] { "Dawn", "Garden" })
-                AssetDatabase.ImportAsset("Assets/Resources/Art/" + png + ".png", ImportAssetOptions.ForceUpdate);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             EditorSettings.defaultBehaviorMode = EditorBehaviorMode.Mode2D;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.celestialrealm.farm");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
@@ -39,7 +37,7 @@ namespace CelestialFarm.Editor
             PlayerSettings.runInBackground = false;
             PlayerSettings.forceSingleInstance = true;
             PlayerSettings.SplashScreen.show = false;
-            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.bundleVersion = "2.0.0";
             IncludeRuntimeShaders();
             AppIcon.Install();
             CreateScene(0, "Dawn");
@@ -70,89 +68,11 @@ namespace CelestialFarm.Editor
             if (!bg.sprite) throw new BuildFailedException("Backdrop import failed for " + art);
             bg.sortingOrder = -200;
             Art.Size(bg, new Vector2(16, 9));
-            if (index == 1) Garden(landscape);
+            if (index == 1) GardenScene.Build(landscape, bg);
             else if (index == 0) new GameObject("Main Menu", typeof(MainMenu));
             else new GameObject("Result Screen", typeof(ResultScreen));
             if (!EditorSceneManager.SaveScene(scene, Scenes[index]))
                 throw new BuildFailedException("Cannot save scene " + Scenes[index]);
-        }
-
-        static void Garden(Landscape landscape)
-        {
-            var grid = new GameObject("Garden Grid", typeof(Grid)).GetComponent<Grid>();
-            grid.cellSize = new Vector3(1.6f, 1.32f, 0);
-            grid.transform.position = new Vector3(-.8f, -.82f, 0);
-            var tiles = new GameObject("Soil", typeof(Tilemap), typeof(TilemapRenderer));
-            tiles.transform.SetParent(grid.transform, false);
-            var manager = new GameObject("Garden", typeof(GardenMap), typeof(GardenController));
-            var map = manager.GetComponent<GardenMap>();
-            map.soil = tiles.GetComponent<Tilemap>();
-            map.dry = new TileBase[3];
-            map.watered = new TileBase[3];
-            for (int i = 0; i < 3; i++)
-            {
-                map.dry[i] = SoilArt.Create(false, i);
-                map.watered[i] = SoilArt.Create(true, i);
-            }
-            for (int i = 0; i < 15; i++)
-                if (i % 5 != 0 && i % 5 != 4) map.soil.SetTile(GardenMap.Cell(i), map.dry[(i + i / 5) % 3]);
-
-            var objects = new GameObject("Solid boundaries").transform;
-            Boundary(objects, "Bamboo", -7.27f, 0, 1.83f, 10);
-            Boundary(objects, "Pond", 6.92f, 0, 2.46f, 10);
-            Boundary(objects, "North fence", 0, 3.58f, 17, 2.49f);
-            Boundary(objects, "South fence", 0, -4.11f, 17, 1.6f);
-            Boundary(objects, "Herbalist house", -6.40f, 2.22f, 2.82f, 1.44f);
-
-            var player = Actor("Herbalist", false);
-            var child = new GameObject("Appearance", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-            child.transform.SetParent(player.transform, false);
-            string idlePath = "Assets/Prefabs/Idle.asset";
-            var idle = AssetDatabase.LoadAssetAtPath<Sprite>(idlePath);
-            if (!idle)
-            {
-                idle = Art.Hero(0, 0);
-                AssetDatabase.CreateAsset(idle, idlePath);
-            }
-            child.sprite = idle;
-            child.sortingOrder = 100;
-            player.AddComponent<PlayerMotor>().bodyArt = child;
-            var prefab = PrefabUtility.SaveAsPrefabAssetAndConnect(player, "Assets/Prefabs/Herbalist.prefab", InteractionMode.AutomatedAction);
-            if (!prefab) throw new BuildFailedException("Player prefab failed");
-            player.transform.position = new Vector3(0, -2.67f, 0);
-            var spirit = Actor("Spirit", true);
-            spirit.AddComponent<Spirit>();
-            var enemy = PrefabUtility.SaveAsPrefabAsset(spirit, "Assets/Prefabs/Spirit.prefab");
-            UnityEngine.Object.DestroyImmediate(spirit);
-
-            var game = manager.GetComponent<GardenController>();
-            game.map = map;
-            game.player = player.GetComponent<PlayerMotor>();
-            game.landscape = landscape;
-            game.spiritPrefab = enemy.GetComponent<Spirit>();
-        }
-
-        static GameObject Actor(string name, bool enemy)
-        {
-            var obj = new GameObject(name, typeof(Rigidbody2D), typeof(CircleCollider2D));
-            var body = obj.GetComponent<Rigidbody2D>();
-            body.gravityScale = 0;
-            body.freezeRotation = true;
-            body.interpolation = RigidbodyInterpolation2D.Interpolate;
-            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-            body.bodyType = enemy ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
-            var hitbox = obj.GetComponent<CircleCollider2D>();
-            hitbox.radius = enemy ? .36f : .23f;
-            hitbox.isTrigger = enemy;
-            return obj;
-        }
-
-        static void Boundary(Transform parent, string label, float x, float y, float w, float h)
-        {
-            var box = new GameObject(label, typeof(BoxCollider2D)).GetComponent<BoxCollider2D>();
-            box.transform.SetParent(parent);
-            box.transform.position = new Vector3(x, y, 0);
-            box.size = new Vector2(w, h);
         }
 
         // The HUD is created at runtime, so scene dependency analysis alone cannot retain its shader.

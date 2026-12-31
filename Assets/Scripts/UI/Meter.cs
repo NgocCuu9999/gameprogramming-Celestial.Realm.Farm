@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CelestialFarm
 {
@@ -6,16 +7,20 @@ namespace CelestialFarm
     public sealed class Meter
     {
         readonly RectTransform fill;
+        readonly Image tone;
         readonly float width, height;
 
-        public Meter(Transform parent, float x, float y, float w, float h, Color tint)
+        public Meter(Transform parent, float x, float y, float w, float h, Color tint, Color? track = null)
         {
             width = w;
             height = h;
-            Ui.Capsule(parent, x, y, w, h, Ui.Alpha(Ui.Pale, .24f));
-            fill = Ui.Capsule(parent, x, y, w, h, tint).rectTransform;
+            Ui.Capsule(parent, x, y, w, h, track ?? Ui.Alpha(Ui.Pale, .24f));
+            tone = Ui.Capsule(parent, x, y, w, h, tint);
+            fill = tone.rectTransform;
             Set(0);
         }
+
+        public Color Tint { set => tone.color = value; }
 
         // Anything above zero is at least a full dot, because a rounded bar cannot be thinner than its caps.
         public void Set(float amount)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace CelestialFarm
 {
@@ -10,12 +11,13 @@ namespace CelestialFarm
     {
         public int kind = -1;
         public bool watered;
-        public float elapsed;
-        public float Progress => kind < 0 ? 0 : Math.Min(1f, elapsed / Herbs.All[kind].Seconds);
+        // A double, because a frame is lost in a float once a plant is days old.
+        public double elapsed;
+        public float Progress => kind < 0 ? 0 : (float)Math.Min(1, elapsed / Herbs.All[kind].Seconds);
         public Stage Stage => kind < 0 ? Stage.Empty : !watered ? Stage.Dry :
-            Progress >= 1 ? Stage.Ripe : Stage.Growing;
+            elapsed >= Herbs.All[kind].Seconds ? Stage.Ripe : Stage.Growing;
 
-        public void Plant(int seed, bool wet = false, float age = 0)
+        public void Plant(int seed, bool wet = false, double age = 0)
         {
             kind = seed;
             watered = wet;
@@ -27,76 +29,186 @@ namespace CelestialFarm
     [Serializable]
     public sealed class FarmState
     {
-        public const int Version = 1, Rows = 3, Columns = 5, MaxHealth = 5, TargetSales = 12;
-        public const int FirstLevel = 30, SecondLevel = 100;
+        public const int Version = 2, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
         public int version = Version;
-        public int[] seeds = { 6, 3, 2 }, stock = new int[Herbs.Count], sold = new int[Herbs.Count];
-        public Plot[] plots = new Plot[Columns * Rows];
-        public int stones = 36, selected, pills = 1, score, best, exp, expansions, health = MaxHealth;
-        public int harvests, repelled, season = 1;
+        public int[] seeds = new int[Herbs.Count], stock = new int[Herbs.Count], sold = new int[Herbs.Count], grown = new int[Herbs.Count];
+        public int[] quick = { 0, 1, 2, -1, -1 }, traits = new int[6];
+        public float[] buffs = new float[3];
+        public Plot[] plots = new Plot[Beds.Count];
+        public List<Foe> foes = new List<Foe>();
+        public int stones = 36, selected, pills = 1, score, best, expansions, harvests, repelled, order = 1;
+        public int level = 1, exp, traitPoints, health = Cultivator.StartHealth;
         public SeasonResult result;
-        public float windCooldown, rainCooldown, wardCooldown, grace;
-        public float played, threatIn = 28, spiritX, spiritY;
-        public bool hasSpirit;
-        public float playerX, playerY = -2.67f;
+        public double clock = 24;
+        public int weather;
+        public float weatherLeft = 70, healing;
+        public float windCooldown, rainCooldown, sowCooldown, wardCooldown, springCooldown, restCooldown, grace;
+        public float played, threatIn = 28, playerX = -3.2f, playerY = -2.6f;
+        public uint dice = 20260112;
         public long savedUtc;
 
-        public static int Index(int column, int row) => row * Columns + column;
-        public int Level => exp >= SecondLevel ? 3 : exp >= FirstLevel ? 2 : 1;
-        public string Realm => Level == 1 ? "Luyện Khí" : Level == 2 ? "Trúc Cơ" : "Kim Đan";
-        public int NextLevel => Level == 1 ? FirstLevel : SecondLevel;
-        public int TotalSold => sold[0] + sold[1] + sold[2];
-        public int Varieties => (sold[0] > 0 ? 1 : 0) + (sold[1] > 0 ? 1 : 0) + (sold[2] > 0 ? 1 : 0);
-        public int StockCount => stock[0] + stock[1] + stock[2];
-        public int StockPrice => stock[0] * Herbs.All[0].Price + stock[1] * Herbs.All[1].Price + stock[2] * Herbs.All[2].Price;
-        public int ExpansionPrice => expansions == 0 ? 60 : 90;
+        public int TotalSold => Sum(sold);
+        public int StockCount => Sum(stock);
+        public int SeedCount => Sum(seeds);
+        public int Varieties { get { int n = 0; foreach (int v in sold) if (v > 0) n++; return n; } }
+        public int OpenHerbs => Math.Min(Herbs.Count, Herbs.Starters + level - 1);
+        public int OpenPlots => Beds.Starting + expansions * Beds.PerBed;
+        public int PillPrice => 12 + 3 * (level - 1);
         public bool IsPlaying => result == SeasonResult.Growing || result == SeasonResult.FreePlay;
-        public bool GoalMet => TotalSold >= TargetSales && Varieties == Herbs.Count && expansions >= 1;
+        public bool HasFoes => foes.Count > 0;
 
-        public bool Unlocked(int index)
+        // Orders grow with every one that is delivered.
+        public int TargetSales => Math.Min(60, 6 + 6 * order);
+        public int TargetKinds => Math.Min(12, 2 + order);
+        public int TargetBeds => Math.Min(Beds.Expansions, order);
+        public bool GoalMet => TotalSold >= TargetSales && Varieties >= TargetKinds && expansions >= TargetBeds;
+
+        public long StockPrice
         {
-            if (index < 0 || index >= plots.Length) return false;
-            int column = index % Columns;
-            return column == 0 ? expansions >= 1 : column != 4 || expansions == 2;
+            get
+            {
+                long sum = 0;
+                for (int i = 0; i < stock.Length; i++) sum += (long)stock[i] * Herbs.All[i].Price;
+                return sum;
+            }
         }
 
-        public static FarmState NewGame(FarmState previous = null)
+        static int Sum(int[] values)
+        {
+            int n = 0;
+            foreach (int v in values) n += v;
+            return n;
+        }
+
+        public bool Unlocked(int plot) => plot >= 0 && plot < plots.Length && Beds.Of(plot) <= expansions;
+        public bool Opened(int kind) => Herbs.Exists(kind) && Herbs.LevelOf(kind) <= level;
+
+        public void AddScore(int points)
+        {
+            score = Math.Min(MaxScore, score + points);
+            best = Math.Max(best, score);
+        }
+
+        // The random sequence is part of the save, so tests and reloads repeat exactly.
+        public int Dice(int sides)
+        {
+            dice ^= dice << 13;
+            dice ^= dice >> 17;
+            dice ^= dice << 5;
+            return (int)(dice % (uint)sides);
+        }
+
+        public bool Chance(float probability) => Dice(10000) < probability * 10000;
+
+        public static FarmState NewGame(FarmState previous = null, uint seed = 0)
         {
             var data = new FarmState();
-            if (previous != null)
-            {
-                data.season = previous.season + 1;
-                data.best = Math.Max(previous.best, previous.score);
-            }
+            if (seed != 0) data.dice = seed;
+            if (previous != null) data.best = Math.Max(previous.best, previous.score);
             for (int i = 0; i < data.plots.Length; i++) data.plots[i] = new Plot();
-            data.plots[Index(2, 2)].Plant(0, true, Herbs.All[0].Seconds);
-            data.plots[Index(1, 1)].Plant(2);
-            data.plots[Index(3, 1)].Plant(1, true, 7);
+            data.seeds[0] = 6;
+            data.seeds[1] = 3;
+            data.seeds[2] = 2;
+            data.plots[8].Plant(0, true, Herbs.All[0].Seconds);
+            data.plots[4].Plant(2);
+            data.plots[5].Plant(1, true, 45);
             return data;
         }
 
-        static bool CountsValid(int[] values)
+        // Losing costs a fifth of the money and the progress of the order. Level, garden and basket stay.
+        public void Recover()
         {
-            return values != null && values.Length == Herbs.Count &&
-                Array.TrueForAll(values, v => v >= 0 && v <= 10000000);
+            result = SeasonResult.Growing;
+            foes.Clear();
+            Array.Clear(sold, 0, sold.Length);
+            stones -= stones / 5;
+            score = 0;
+            health = new Cultivator(this).MaxHealth;
+            threatIn = 30;
+            grace = 0;
+            playerX = -3.2f;
+            playerY = -2.6f;
         }
 
-        static bool InRange(float n, float min, float max) => n >= min && n <= max;
+        public void NextOrder()
+        {
+            order++;
+            Array.Clear(sold, 0, sold.Length);
+            result = SeasonResult.Growing;
+        }
+
+        // Version 1 had three herbs, fifteen plots, five hearts and three levels. Nothing of it is thrown away.
+        public bool Upgrade()
+        {
+            if (version != 1) return version == Version;
+            if (seeds?.Length != 3 || stock?.Length != 3 || sold?.Length != 3 || plots?.Length != 15 || Array.IndexOf(plots, null) >= 0 ||
+                health < 0 || health > 5 || expansions < 0 || expansions > 2 || exp < 0) return false;
+            version = Version;
+            Array.Resize(ref seeds, Herbs.Count);
+            Array.Resize(ref stock, Herbs.Count);
+            Array.Resize(ref sold, Herbs.Count);
+            grown = new int[Herbs.Count];
+            quick = new[] { 0, 1, 2, -1, -1 };
+            traits = new int[6];
+            buffs = new float[3];
+            foes = new List<Foe>();
+            order = 1;
+            int[] seconds = { 12, 20, 30 };
+            var old = plots;
+            plots = new Plot[Beds.Count];
+            for (int i = 0; i < plots.Length; i++) plots[i] = new Plot();
+            for (int i = 0; i < old.Length; i++)
+            {
+                int row = i / 5, column = i % 5, to = column == 0 ? 9 + row : column == 4 ? 12 + row : row * 3 + column - 1;
+                var p = old[i];
+                if (p.kind < -1 || p.kind > 2) return false;
+                plots[to] = p;
+                if (p.kind >= 0) p.elapsed = Math.Min(1, p.elapsed / seconds[p.kind]) * Herbs.All[p.kind].Seconds;
+            }
+            health = health * Cultivator.StartHealth / 5;
+            int earned = exp;
+            exp = traitPoints = 0;
+            level = 1;
+            int points = score, record = best;
+            if (earned > 0) new Cultivator(this).Gain(earned);
+            if (health > 0 && result == SeasonResult.Lost) health = 0;
+            score = points;
+            best = record;
+            playerX = -3.2f;
+            playerY = -2.6f;
+            clock = 24;
+            weather = 0;
+            weatherLeft = 70;
+            threatIn = 28;
+            return true;
+        }
+
+        static bool Counts(int[] values, int length, int min = 0, int max = 10000000) =>
+            values != null && values.Length == length && Array.TrueForAll(values, v => v >= min && v <= max);
+
+        static bool InRange(double n, double min, double max) => n >= min && n <= max;
 
         public bool Valid()
         {
-            if (version != Version || !CountsValid(seeds) || !CountsValid(stock) || !CountsValid(sold) ||
-                plots == null || plots.Length != Rows * Columns || !Herbs.Exists(selected) ||
-                expansions < 0 || expansions > 2 || health < 0 || health > MaxHealth ||
-                !Enum.IsDefined(typeof(SeasonResult), result) || (health == 0) != (result == SeasonResult.Lost) ||
-                stones < 0 || pills < 0 || exp < 0 || score < 0 || best < 0 || harvests < 0 ||
-                season < 1 || repelled < 0 || savedUtc < 0 ||
-                !InRange(playerX, -8, 8) || !InRange(playerY, -4.5f, 4.5f) ||
-                !InRange(spiritX, -10, 10) || !InRange(spiritY, -6, 6) ||
-                !InRange(played, 0, float.MaxValue) || !InRange(threatIn, 0, 60) ||
-                !InRange(windCooldown, 0, Farm.WindDelay) || !InRange(rainCooldown, 0, Farm.RainDelay) ||
-                !InRange(wardCooldown, 0, Farm.WardDelay) || !InRange(grace, 0, 5)) return false;
-
+            if (version != Version || !Counts(seeds, Herbs.Count) || !Counts(stock, Herbs.Count) || !Counts(sold, Herbs.Count) ||
+                !Counts(grown, Herbs.Count, 0, int.MaxValue) || !Counts(quick, QuickSlots, -1, Herbs.Count - 1) ||
+                !Counts(traits, 6, 0, Cultivator.TraitLimit) || buffs == null || buffs.Length != 3 ||
+                !Array.TrueForAll(buffs, b => InRange(b, 0, Furnace.Duration)) ||
+                plots == null || plots.Length != Beds.Count || !Herbs.Exists(selected) || foes == null || foes.Count > 6 ||
+                expansions < 0 || expansions > Beds.Expansions || level < 1 || level > Cultivator.MaxLevel ||
+                exp < 0 || (level < Cultivator.MaxLevel && exp >= Cultivator.Need(level)) || traitPoints < 0 ||
+                traitPoints > Cultivator.PointsPerLevel * (level - 1) || !Enum.IsDefined(typeof(SeasonResult), result) ||
+                health < 0 || (health == 0) != (result == SeasonResult.Lost) || stones < 0 || stones > MaxStones ||
+                pills < 0 || score < 0 || best < 0 || harvests < 0 || order < 1 || repelled < 0 || savedUtc < 0 || dice == 0 ||
+                !Enum.IsDefined(typeof(Weather), weather) || !InRange(clock, 0, 1e12) || !InRange(weatherLeft, 0, 200) ||
+                !InRange(healing, 0, 100) || !InRange(playerX, -14, 14) || !InRange(playerY, -8, 8) ||
+                !InRange(played, 0, float.MaxValue) || !InRange(threatIn, 0, 60) || !InRange(grace, 0, 5) ||
+                !InRange(windCooldown, 0, Field.WindDelay) || !InRange(rainCooldown, 0, Field.RainDelay) ||
+                !InRange(sowCooldown, 0, Field.SowDelay) || !InRange(wardCooldown, 0, 3) ||
+                !InRange(springCooldown, 0, Farm.SpringDelay) || !InRange(restCooldown, 0, Farm.RestDelay)) return false;
+            var hero = new Cultivator(this);
+            if (health > hero.MaxHealth || hero.SpentPoints + traitPoints != Cultivator.PointsPerLevel * (level - 1)) return false;
+            foreach (var foe in foes) if (foe == null || !foe.Valid) return false;
             for (int i = 0; i < plots.Length; i++)
             {
                 var plot = plots[i];

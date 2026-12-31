@@ -7,9 +7,9 @@ namespace CelestialFarm
     {
         public static RectTransform Modal(Transform root, string name, string title, int width, int height, Action close)
         {
-            Ui.Image(root, "Backdrop", null, 0, 0, 1600, 900, Ui.Alpha(Ui.Deep, .65f), true);
-            var card = Ui.Frame(root, name, (1600 - width) / 2f, (900 - height) / 2f, width, height, true);
-            Ui.Center(card, title, 70, 21, width - 140, 60, 42, Ui.Dark, true, true);
+            Ui.Cover(root, "Backdrop", Ui.Alpha(Ui.Deep, .65f), true);
+            var card = Ui.Frame(root, name, (Ui.Width - width) / 2, (Ui.Height - height) / 2, width, height, true);
+            Ui.Center(card, title, 70, 21, width - 140, 60, 40, Ui.Dark, true, true);
             Ui.Button(card, "Close", "×", width - 69, 22, 46, 46, close, Ui.Dark, Ui.Cream, 31);
             Ui.Divider(card, 37, 94, width - 74);
             return card;
@@ -17,22 +17,30 @@ namespace CelestialFarm
 
         public static void Show(Transform root, Action close)
         {
-            var card = Modal(root, "Guide", "Cẩm nang tu luyện", 980, 702, close);
-            Row(card, 114, Icon.Sprout, "Gieo và tưới", "Chọn hạt bằng 1, 2, 3. Nhấp ô trống để gieo, nhấp lần nữa để tưới. Hoặc di chuyển bằng WASD / mũi tên và nhấn E khi đứng gần.");
-            Row(card, 213, Icon.Basket, "Thu hoạch và bán", "Nhấp cây chín để hái. B mở giỏ, M mở Dược Các. Bán dược liệu lấy linh thạch, mua hạt và mở luống mới. Esc tạm dừng và lưu.");
-            Row(card, 312, Icon.Wind, "Tu vi và kỹ năng", "30 tu vi mở Phong Thuật (Q) để thu mọi cây chín. 100 tu vi mở Vũ Thuật (R) để tưới cả vườn. Kỹ năng cần thời gian hồi.");
-            Row(card, 411, Icon.Spirit, "Bảo vệ vườn", "Sau lần hái đầu, yêu linh sẽ tìm đến. Nhấn Space khi nó ở gần để trấn yêu. Va chạm mất một tim. Nhấn F dùng đan hồi hai tim.");
-            Ui.Box(card, 36, 528, 908, 130, Ui.Dark);
-            Ui.IconImage(card, Art.Item(Icon.Fox), 54, 543, 96);
-            Ui.Label(card, "Lời nhắn của Bạch Mi", 174, 539, 734, 35, 23, Ui.LightGold, true);
-            Ui.Label(card, "Bán 12 cây, có đủ cả 3 loại và mở thêm một luống để hoàn thành vụ. Nếu hết vốn và vườn trống, đến Dược Các nhận hạt cứu trợ.", 174, 577, 735, 63, 20, Ui.Cream);
+            var card = Modal(root, "Guide", "Cẩm nang tu luyện", 1180, 812, close);
+            Row(card, 0, Art.Item(Icon.Sprout), "Gieo, tưới, hái",
+                "Chọn hạt bằng phím 1 đến 5 hoặc lăn chuột. Nhấp ô trống để gieo, nhấp lần nữa để tưới, nhấp cây chín để hái. Phím E làm việc với ô hoặc nơi đứng gần.");
+            Row(card, 1, Art.Symbol(Glyph.Book), Herbs.Count + " loài linh dược",
+                "Mỗi lần lên cấp mở thêm một loài và tặng 2 hạt. Loài thường chín sau vài phút, loài hiếm cần vài giờ đến vài ngày. Cây đã tưới vẫn lớn khi bạn thoát game.");
+            Row(card, 2, Art.Symbol(Glyph.Star), "Cấp độ và thuộc tính",
+                "Hái cây và diệt yêu quái đều cho tu vi và điểm thưởng. Mỗi cấp tặng 3 điểm thuộc tính, nhấn C để nâng. Kỹ năng Q, R, G mở ở cấp 2, 3, 5.");
+            Row(card, 3, Art.Symbol(Glyph.Sword), "Trấn yêu bảo vệ vườn",
+                "Yêu quái mạnh dần theo cấp của bạn, có loại yếu, tinh anh, thủ lĩnh và yêu vương. Nhấn Space khi nó vào tầm kiếm. Hết sinh lực là thất bại, F để dùng đan.");
+            Row(card, 4, Art.Symbol(Glyph.Sky), "Mùa, thời tiết, ngày đêm",
+                "Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh 25%, trời mưa tự tưới cả vườn, ban đêm yêu quái mạnh hơn. Nhấn L để xem.");
+            Row(card, 5, Art.Symbol(Glyph.Cauldron), "Các nơi trong cốc",
+                "Lò luyện đan pha thuốc tăng sức, Linh Tuyền hồi đầy máu, Đình Tọa Thiền chờ sáng hoặc tối, Khe Yêu Khí dụ yêu quái mạnh. Nhấp vào nơi đó để đi tới.");
+            Ui.Box(card, 36, 722, 1108, 62, Ui.Dark, true);
+            Ui.Center(card, "WASD đi   ·   E làm   ·   X nhổ   ·   T dược phổ   ·   B giỏ   ·   M chợ   ·   C thuộc tính   ·   L thiên thời   ·   Esc dừng",
+                50, 722, 1080, 60, 18, Ui.LightGold, true);
         }
 
-        static void Row(Transform card, int y, Icon icon, string title, string body)
+        static void Row(Transform card, int index, Sprite icon, string title, string body)
         {
-            Ui.IconImage(card, Art.Item(icon), 48, y + 8, 75);
-            Ui.Label(card, title, 150, y, 760, 32, 23, Ui.Teal, true);
-            Ui.Label(card, body, 150, y + 32, 785, 56, 20, Ui.Ink);
+            float y = 108 + 101 * index;
+            Ui.IconImage(card, icon, 48, y + 10, 74);
+            Ui.Label(card, title, 146, y + 2, 980, 32, 22, Ui.Teal, true);
+            Ui.Label(card, body, 146, y + 34, 990, 58, 18, Ui.Ink);
         }
     }
 }

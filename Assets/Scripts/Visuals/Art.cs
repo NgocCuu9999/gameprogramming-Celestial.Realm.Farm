@@ -9,12 +9,23 @@ namespace CelestialFarm
         Stone, Basket, Pill, Wind, Spirit, Fox, Market, Scroll
     }
 
+    // Same order as ICONS in ArtSource/draw/icons.py. The first eight match Weather, the next four Season.
+    public enum Glyph
+    {
+        Clear, Cloudy, Rain, Storm, Mist, Heat, Gale, Snow, Spring, Summer, Autumn, Winter, Sun, Moon,
+        Body, Power, Guard, Agility, Insight, Root, Book, Cauldron, Fountain, Meditate, Orders, Sky, Monster,
+        Star, Essence, Sword, Lock, Pouch, Shovel, Gift, Crown, Arrow, Plus
+    }
+
     public static class Art
     {
         static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
         static readonly Sprite[] Items = new Sprite[16], HeroFrames = new Sprite[9];
         static Texture2D items, hero;
-        static Sprite panel, pill, capsule, circle, heart, shadow, sparkle, petal, ring;
+        static readonly Sprite[] Cells = new Sprite[256], Glyphs = new Sprite[37];
+        static readonly Texture2D[] Pages = new Texture2D[4];
+        static Texture2D glyphs;
+        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, glow, streak, flake, dot;
 
         public static Sprite Whole(string file)
         {
@@ -37,8 +48,35 @@ namespace CelestialFarm
             return Items[index] = sprite;
         }
 
-        public static Sprite Crop(int index) => Item((Icon)index);
-        public static Sprite Seed(int index) => Item((Icon)(4 + index));
+        // The four Herbs pages hold 8 x 8 pictures each: 200 herbs, 12 seedlings, 11 monsters, 8 animals with two frames.
+        const int SeedlingCell = 200, MonsterCell = SeedlingCell + Herbs.Families, AnimalCell = MonsterCell + 11;
+
+        static Sprite Cell(int index)
+        {
+            if (Cells[index]) return Cells[index];
+            int page = index / 64;
+            if (!Pages[page]) Pages[page] = Resources.Load<Texture2D>("Art/Herbs" + page);
+            float d = Pages[page].width / 8f;
+            var sprite = Sprite.Create(Pages[page], new Rect(index % 8 * d, (7 - index % 64 / 8) * d, d, d), Vector2.one * .5f, d, 0, SpriteMeshType.FullRect);
+            sprite.name = "Cell " + index;
+            return Cells[index] = sprite;
+        }
+
+        public static Sprite Crop(int kind) => kind < Herbs.Starters ? Item((Icon)kind) : Cell(kind - Herbs.Starters);
+        public static Sprite Seedling(int kind) => kind < 2 ? Item(Icon.Sprout) : Cell(SeedlingCell + Herbs.All[kind].Seedling);
+        public static Sprite Monster(int species) => species == 0 ? Item(Icon.Spirit) : Cell(MonsterCell + species - 1);
+        public static Sprite Animal(int animal, int frame) => Cell(AnimalCell + animal * 2 + frame);
+
+        public static Sprite Symbol(Glyph glyph)
+        {
+            int index = (int)glyph;
+            if (Glyphs[index]) return Glyphs[index];
+            if (!glyphs) glyphs = Resources.Load<Texture2D>("Art/Icons");
+            float d = glyphs.width / 8f;
+            var sprite = Sprite.Create(glyphs, new Rect(index % 8 * d, glyphs.height - (index / 8 + 1) * d, d, d), Vector2.one * .5f, d, 0, SpriteMeshType.FullRect);
+            sprite.name = glyph.ToString();
+            return Glyphs[index] = sprite;
+        }
 
         // Foot pivots compensate for the sash and long asymmetric hair in each pose.
         public static Sprite Hero(int row, int frame)
@@ -102,13 +140,30 @@ namespace CelestialFarm
             (1 - Mathf.Pow(Mathf.Abs(u), .5f) - Mathf.Pow(Mathf.Abs(v), .5f)) * 24);
         public static Sprite Petal => petal ? petal : petal = Shape("Blossom", 32, (u, v) =>
             (1 - u * u - v * v * 4 - Mathf.Abs(u) * .25f) * 20);
-        public static Sprite Heart => heart ? heart : heart = Shape("Heart", 64, (u, v) =>
+        public static Sprite Glow => glow ? glow : glow = Shape("Glow", 128, (u, v) =>
         {
-            v = v * 1.27f + .11f;
-            u *= 1.18f;
-            float d = u * u + v * v - .79f;
-            return .5f + (u * u * v * v * v - d * d * d) * 100;
+            float r = Mathf.Clamp01(1 - Mathf.Sqrt(u * u + v * v));
+            return r * r * (3 - 2 * r);
         });
+        public static Sprite Streak => streak ? streak : streak = Shape("Streak", 32, (u, v) =>
+            (1 - Mathf.Abs(u) * 9) * (1 - Mathf.Abs(v)) * 1.6f);
+        public static Sprite Flake => flake ? flake : flake = Shape("Flake", 32, (u, v) =>
+        {
+            float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u) * 3 / Mathf.PI;
+            return Mathf.Max((.34f - r) * 12, (1 - r) * 6 * (1 - Mathf.Abs(a - Mathf.Round(a)) * r * 13));
+        });
+        public static Sprite Dot => dot ? dot : dot = Shape("Dot", 4, (u, v) => 1);
+
+        // One shared material per shader file in Resources/Shaders.
+        static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
+        public static Material Paint(string shader)
+        {
+            if (Materials.TryGetValue(shader, out Material material) && material) return material;
+            return Materials[shader] = new Material(Resources.Load<Shader>("Shaders/" + shader)) { name = shader };
+        }
+
+        // Higher on the screen means further away. Everything that stands on the ground is sorted this way.
+        public static int Depth(float y) => 500 - Mathf.RoundToInt(y * 20);
 
         public static Color ColorOf(string hex)
         {

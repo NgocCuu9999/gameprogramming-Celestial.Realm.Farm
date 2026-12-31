@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -20,6 +21,7 @@ namespace CelestialFarm
         public bool Loading { get; private set; }
         public string Notice { get; set; }
         Image curtain;
+        Task aside = Task.CompletedTask;
         public static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         public static GameSession Ensure()
@@ -33,18 +35,23 @@ namespace CelestialFarm
             if (Current && Current != this) { Destroy(gameObject); return; }
             Current = this;
             DontDestroyOnLoad(gameObject);
+            // Sixty pictures a second are plenty for a garden. Faster screens show every second or third refresh.
             Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = Mathf.Clamp((int)(Screen.currentResolution.refreshRateRatio.value / 59), 1, 4);
             string folder = Path.Combine(Application.persistentDataPath, "Profiles");
 #if CELESTIAL_CAPTURE || UNITY_EDITOR
             if (!string.IsNullOrEmpty(TestDirectory)) folder = TestDirectory;
 #endif
             Store = new LocalStore(folder);
             gameObject.AddComponent<SoundBus>();
+#if UNITY_STANDALONE_WIN && !UNITY_EDITOR && !CELESTIAL_CAPTURE
+            gameObject.AddComponent<WindowGuard>();
+#endif
             var events = new GameObject("Event System", typeof(EventSystem), typeof(StandaloneInputModule));
             events.transform.SetParent(transform);
             var overlay = Ui.Layer("Transition", 1000);
             overlay.parent.SetParent(transform, false);
-            curtain = Ui.Image(overlay, "Fade", null, 0, 0, 1600, 900, Ui.Alpha(Ui.Deep, 0));
+            curtain = Ui.Cover(overlay, "Fade", Ui.Alpha(Ui.Deep, 0));
         }
 
 #if CELESTIAL_CAPTURE || UNITY_EDITOR
@@ -73,19 +80,51 @@ namespace CelestialFarm
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ProfileException)
             {
-                error = ex is ProfileException ? ex.Message : "Chưa lưu được vườn. Hãy kiểm tra quyền ghi và dung lượng đĩa.";
-                Debug.LogWarning("Save failed: " + ex.GetType().Name);
+                error = Explain(ex);
                 return false;
             }
+        }
+
+        static string Explain(Exception ex)
+        {
+            Debug.LogWarning("Save failed: " + ex.GetType().Name);
+            return ex is ProfileException ? ex.Message : "Chưa lưu được vườn. Hãy kiểm tra quyền ghi và dung lượng đĩa.";
+        }
+
+        // The regular save while playing. The disk is slow, so the answer comes later through SaveTrouble.
+        public void SaveAside()
+        {
+            if (Farm == null || !aside.IsCompleted) return;
+            try { aside = Store.SaveAside(Account, State, Now); }
+            catch (ProfileException ex) { aside = Task.FromException(ex); }
+        }
+
+        public bool SaveTrouble(out string error)
+        {
+            error = null;
+            if (!aside.IsFaulted) return false;
+            error = Explain(aside.Exception.InnerException);
+            aside = Task.CompletedTask;
+            return true;
         }
 
         public bool Restart(out string error)
         {
             var previous = Farm;
-            Farm = new Farm(FarmState.NewGame(State));
+            Farm = new Farm(FarmState.NewGame(State, LocalStore.Seed(Now)));
             if (!Save(out error)) { Farm = previous; return false; }
             Travel("Garden");
             return true;
+        }
+
+        // Changes a finished round and goes back to the garden, or leaves everything as it was when saving fails.
+        public bool Resume(Action<FarmState> change, out string error)
+        {
+            string before = JsonUtility.ToJson(State);
+            change(State);
+            if (Save(out error)) { Travel("Garden"); return true; }
+            Farm = new Farm(JsonUtility.FromJson<FarmState>(before));
+            return false;
         }
 
         public void LogOut()

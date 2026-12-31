@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+
+namespace CelestialFarm
+{
+    public enum FoeRank { Young, Common, Elite, Chief, King }
+
+    // Shape and temper of one kind of monster. Strength is relative to an ordinary monster of the same level.
+    public sealed class Breed
+    {
+        public readonly string Name;
+        public readonly float Health, Attack, Speed;
+        public readonly Season Season;
+        public readonly bool Night;
+        public readonly int From;
+
+        Breed(string name, float health, float attack, float speed, int from, Season season = Season.Any, bool night = false)
+        {
+            Name = name;
+            Health = health;
+            Attack = attack;
+            Speed = speed;
+            From = from;
+            Season = season;
+            Night = night;
+        }
+
+        public static readonly Breed[] All =
+        {
+            new Breed("Yêu Linh", 1, 1, 1, 1), new Breed("Hỏa Linh", .85f, 1.2f, 1.05f, 3, Season.Summer),
+            new Breed("Thủy Yêu", 1.15f, .85f, .9f, 1, Season.Spring), new Breed("Độc Thiềm", 1.1f, .95f, .8f, 2),
+            new Breed("Huyết Bức", .7f, 1, 1.45f, 4, Season.Any, true), new Breed("Thạch Quỷ", 1.8f, 1, .55f, 8),
+            new Breed("Mộc Yêu", 1.4f, .9f, .65f, 6, Season.Spring), new Breed("Băng Phách", .95f, 1.1f, 1, 3, Season.Winter),
+            new Breed("Hắc Thù", .9f, 1.05f, 1.2f, 10), new Breed("Cốt Yêu", .9f, 1.15f, 1, 12, Season.Autumn, true),
+            new Breed("Lôi Thú", 1.05f, 1.2f, 1.3f, 16), new Breed("Yêu Hoa", 1.2f, 1.05f, .6f, 14, Season.Summer)
+        };
+    }
+
+    [Serializable]
+    public sealed class Foe
+    {
+        static readonly string[] Titles = { "Ấu ", "", "Tinh Anh ", "Thủ Lĩnh ", "Yêu Vương " };
+        static readonly float[] HealthBy = { .6f, 1, 1.8f, 3.2f, 6 }, AttackBy = { .7f, 1, 1.25f, 1.5f, 1.9f }, RewardBy = { .6f, 1, 2.2f, 4.5f, 10 };
+        public int species, rank, level, health;
+        public float vigour = 1, x, y;
+        public bool night;
+
+        public Breed Breed => Breed.All[species];
+        public FoeRank Rank => (FoeRank)rank;
+        public string Name => Titles[rank] + Breed.Name;
+        float Might => vigour * (night ? 1.2f : 1);
+        public int MaxHealth => (int)((135 + 24 * (level - 1)) * Breed.Health * HealthBy[rank] * Might);
+        public int Attack => (int)((58 + 5.2f * (level - 1)) * Breed.Attack * AttackBy[rank] * Might);
+        public float Speed => Math.Min(2.6f, (.95f + .004f * level) * Breed.Speed * (rank == 4 ? .85f : 1));
+        public float Size => 1 + .14f * (rank - 1);
+        float Reward => RewardBy[rank] * (night ? 1.25f : 1);
+        public int Experience => (int)((6 + .9f * level) * (1 + level / 60f) * Reward);
+        public int Points => (int)((20 + 3 * level) * Reward);
+        public int Stones => (int)((3 + .8f * level) * (1 + level / 60f) * Reward);
+
+        public bool Valid => species >= 0 && species < Breed.All.Length && rank >= 0 && rank < 5 && level > 0 &&
+            level <= Cultivator.MaxLevel + 5 && vigour >= .5f && vigour <= 1.5f && health > 0 && health <= MaxHealth * 1.01f + 1 &&
+            Math.Abs(x) <= 20 && Math.Abs(y) <= 12;
+    }
+
+    public struct Hit
+    {
+        public Foe foe;
+        public int damage, seed, experience;
+        public bool critical, killed, pill;
+    }
+
+    // Monsters come after the first harvest. Their level follows the player and their rank is rolled each time.
+    public sealed class Battle
+    {
+        public const float Range = 2.35f, Grace = 1.2f;
+        readonly FarmState s;
+        readonly Cultivator hero;
+        readonly Almanac sky;
+        public readonly List<Hit> Hits = new List<Hit>();
+
+        public Battle(FarmState state, Cultivator cultivator, Almanac almanac)
+        {
+            s = state;
+            hero = cultivator;
+            sky = almanac;
+        }
+
+        public int Limit => (s.level < 6 ? 1 : s.level < 30 ? 2 : 3) + (s.level >= 15 && sky.Night ? 1 : 0);
+        public float SpawnDelay => Math.Max(22, 30 - .08f * s.level) * (sky.Night ? .7f : 1);
+        public bool CanSpawn => s.harvests > 0 && s.foes.Count < Limit;
+
+        public void Tick(float seconds)
+        {
+            s.wardCooldown = Math.Max(0, s.wardCooldown - seconds);
+            s.grace = Math.Max(0, s.grace - seconds);
+            if (CanSpawn) s.threatIn = Math.Max(0, s.threatIn - seconds);
+        }
+
+        public Foe Spawn(float x, float y, FoeRank? rank = null)
+        {
+            int roll = s.Dice(100);
+            var r = rank ?? (roll < 22 ? FoeRank.Young : roll < 65 ? FoeRank.Common : roll < 87 ? FoeRank.Elite :
+                roll < 97 ? FoeRank.Chief : FoeRank.King);
+            if (r == FoeRank.King && s.level < 12) r = FoeRank.Chief;
+            if (r == FoeRank.Chief && s.level < 5) r = FoeRank.Elite;
+            if (r == FoeRank.Elite && s.level < 2) r = FoeRank.Common;
+            var foe = new Foe
+            {
+                species = Pick(), rank = (int)r, level = Math.Max(1, s.level + s.Dice(5) - 2), vigour = .9f + s.Dice(21) * .01f,
+                night = sky.Night && s.level > 1, x = x, y = y
+            };
+            if (s.level < 3) foe.level = s.level;
+            foe.health = foe.MaxHealth;
+            s.foes.Add(foe);
+            s.threatIn = SpawnDelay;
+            return foe;
+        }
+
+        // At the rift the player picks the moment, and what comes out is at least an elite.
+        public Foe Lure(float x, float y)
+        {
+            if (!s.IsPlaying || s.HasFoes) return null;
+            int roll = s.Dice(100);
+            return Spawn(x, y, roll < 60 ? FoeRank.Elite : roll < 90 ? FoeRank.Chief : FoeRank.King);
+        }
+
+        // Fire spirits like summer, bats like the dark: the calendar changes who shows up.
+        int Pick()
+        {
+            int total = 0;
+            for (int i = 0; i < Breed.All.Length; i++) total += Weight(i);
+            int roll = s.Dice(total);
+            for (int i = 0; ; i++)
+            {
+                roll -= Weight(i);
+                if (roll < 0) return i;
+            }
+        }
+
+        int Weight(int i)
+        {
+            var b = Breed.All[i];
+            if (s.level < b.From) return 0;
+            int weight = b.Season == sky.Season ? 9 : 3;
+            if (b.Night) weight = sky.Night ? weight + 6 : 1;
+            if (i == 10 && sky.Weather == Weather.Storm) weight += 12;
+            return weight;
+        }
+
+        public static int Damage(int attack, int defence) => Math.Max(1, (int)((float)attack * attack / (attack + 2 * defence)));
+
+        public bool InRange(Foe foe, float x, float y)
+        {
+            float dx = foe.x - x, dy = foe.y - y;
+            return dx * dx + dy * dy <= Range * Range;
+        }
+
+        // One stroke hits every monster in the ring around the player.
+        public Outcome Strike(float x, float y)
+        {
+            Hits.Clear();
+            if (!s.IsPlaying) return Outcome.None;
+            if (s.wardCooldown > 0) return Outcome.Cooldown;
+            s.wardCooldown = hero.StrikeDelay;
+            for (int i = s.foes.Count - 1; i >= 0; i--)
+            {
+                var foe = s.foes[i];
+                if (!InRange(foe, x, y)) continue;
+                bool critical = s.Chance(hero.Critical);
+                Wound(i, (int)(hero.Attack * (critical ? 1.8f : 1) * (.92f + s.Dice(17) * .01f)), critical);
+            }
+            return Hits.Count > 0 ? Outcome.Hit : Outcome.Ward;
+        }
+
+        public void Lightning()
+        {
+            Hits.Clear();
+            if (s.foes.Count == 0) return;
+            int i = s.Dice(s.foes.Count);
+            Wound(i, Math.Max(1, s.foes[i].MaxHealth / 4), true);
+        }
+
+        void Wound(int index, int damage, bool critical)
+        {
+            var foe = s.foes[index];
+            foe.health = Math.Max(0, foe.health - damage);
+            var hit = new Hit { foe = foe, damage = damage, critical = critical, seed = -1, killed = foe.health == 0 };
+            if (hit.killed)
+            {
+                s.foes.RemoveAt(index);
+                s.repelled++;
+                s.stones = Math.Min(FarmState.MaxStones, s.stones + foe.Stones);
+                s.AddScore(foe.Points);
+                if (s.Chance(.10f + .08f * foe.rank))
+                {
+                    int open = Math.Min(Herbs.Count, Herbs.Starters + s.level - 1);
+                    hit.seed = open - 1 - s.Dice(Math.Min(open, 12));
+                    s.seeds[hit.seed]++;
+                }
+                if (s.Chance(.05f + .06f * foe.rank)) { hit.pill = true; s.pills++; }
+                s.threatIn = Math.Max(s.threatIn, 6);
+                hit.experience = hero.Gain(foe.Experience, sky.ExperienceFactor);
+            }
+            Hits.Add(hit);
+        }
+
+        // Returns the damage taken, 0 for a dodge and -1 when nothing happened.
+        public int Touch(Foe foe)
+        {
+            if (!s.IsPlaying || s.grace > 0 || !s.foes.Contains(foe)) return -1;
+            s.grace = Grace;
+            if (s.Chance(hero.Dodge)) return 0;
+            int damage = Damage(foe.Attack, hero.Defence);
+            s.health = Math.Max(0, s.health - damage);
+            if (s.health == 0) s.result = SeasonResult.Lost;
+            return damage;
+        }
+    }
+}

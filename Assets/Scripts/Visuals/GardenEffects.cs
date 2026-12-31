@@ -47,7 +47,7 @@ namespace CelestialFarm
         {
             ref Particle dot = ref particles[next++ % Capacity];
             if (!dot.sprite)
-                dot.sprite = Art.Place(transform, "Particle", Art.Sparkle, at, Vector2.one, 200);
+                dot.sprite = Art.Place(transform, "Particle", Art.Sparkle, at, Vector2.one, 2000);
             dot.sprite.enabled = true;
             dot.sprite.sprite = water ? Art.Petal : Art.Sparkle;
             dot.sprite.color = tint;
@@ -80,14 +80,18 @@ namespace CelestialFarm
         }
 
         public void Caption(Vector2 origin, string message, Color color) => StartCoroutine(Float(origin, message, color));
-        IEnumerator Float(Vector2 origin, string message, Color color)
+        // Numbers over a monster are bigger and shorter than sentences over a plant.
+        public void Number(Vector2 origin, string message, Color color, bool strong) =>
+            StartCoroutine(Float(origin + Random.insideUnitCircle * .28f, message, color, strong ? 34 : 25, .7f));
+
+        IEnumerator Float(Vector2 origin, string message, Color color, int size = 21, float seconds = 1.13f)
         {
-            var pos = GardenMap.ToUi(origin);
-            Text text = Ui.Center(overlay, message, pos.x - 188, pos.y - 100, 376, 45, 21, color, true);
+            var pos = WorldLabels.ToLayer(origin);
+            Text text = Ui.Center(overlay, message, pos.x - 188, pos.y - 100, 376, 45, size, color, true);
             var edge = text.gameObject.AddComponent<Outline>();
             edge.effectColor = Ui.Deep;
             edge.effectDistance = new Vector2(2, -2);
-            for (float t = 0; t < 1; t += Time.deltaTime / 1.13f)
+            for (float t = 0; t < 1; t += Time.deltaTime / seconds)
             {
                 text.rectTransform.anchoredPosition = new Vector2(pos.x - 188, 100 - pos.y + 45 * t);
                 text.color = Ui.Alpha(color, Mathf.Clamp01(3 - t * 3));
@@ -99,7 +103,7 @@ namespace CelestialFarm
         public void Wave(Vector2 origin, Color color, float radius) => StartCoroutine(Ripple(origin, color, radius));
         IEnumerator Ripple(Vector2 origin, Color color, float radius)
         {
-            var r = Art.Place(transform, "Spell", Art.Ring, origin, Vector2.one, 90, color);
+            var r = Art.Place(transform, "Spell", Art.Ring, origin, Vector2.one, 1900, color);
             for (float t = 0; t < 1; t += Time.deltaTime / .57f)
             {
                 Art.Size(r, Vector2.one * Mathf.Lerp(.3f, radius * 2.1f, 1 - (1 - t) * (1 - t)));
