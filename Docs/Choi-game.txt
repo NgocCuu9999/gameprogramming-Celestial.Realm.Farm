@@ -11,10 +11,20 @@ Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. 
 2. Chọn hạt bằng phím 1 đến 5 rồi nhấp một ô trống để gieo. Nhấp lại để tưới. Mỗi cây chỉ cần tưới một lần.
 3. Chờ thanh tiến độ đầy rồi nhấp cây để lấy dược liệu, tu vi và điểm. Cây đã tưới vẫn lớn khi thoát game.
 4. Nhấn M để bán cây, mua hạt, mua đan và mở thêm ruộng. Hạt dư bán lại được nửa giá mua và không tính vào đơn hàng.
-5. Khi yêu quái tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Hạ được nó sẽ nhận tu vi, điểm thưởng và linh thạch. Nhấn F dùng đan để hồi 40% máu.
-6. Mỗi lần lên cấp mở thêm một loài cây và tặng 3 điểm thuộc tính. Nhấn C để nâng, nhấn T để xem đủ 203 loài.
+5. Khi yêu quái tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Hạ được nó sẽ nhận tu vi, điểm thưởng, linh thạch và yêu đan. Thấy vùng đỏ trên đất thì chạy ra ngoài. Nhấn F dùng đan để hồi 40% máu.
+6. Mỗi lần lên cấp mở thêm một loài cây và tặng 3 điểm thuộc tính. Nhấn C để nâng, nhấn T để xem đủ 227 loài.
 
-Mục tiêu đơn hàng đầu là bán 12 cây, đủ 3 loài và mở một khu đất mới. Giao xong thì nhận đơn kế tiếp hoặc chăm vườn tự do. Hết máu là thua. Chơi lại mất một phần năm linh thạch và tiến độ đơn hàng, còn cấp độ, thuộc tính, ruộng và giỏ đồ vẫn giữ.
+Mục tiêu đơn hàng đầu là bán 12 cây, đủ 3 loài và mở một khu đất mới. Giao xong thì nhận đơn kế tiếp hoặc chăm vườn tự do. Hết máu là thua. Chơi lại mất một phần năm linh thạch và tiến độ đơn hàng, còn cấp độ, thuộc tính, ruộng, giỏ đồ và Tiên lộ vẫn giữ.
+
+TIÊN LỘ, PHÍM J
+Cốt truyện có 11 chương, làm theo từng chương sẽ biết hết các phần dưới đây. Đến gần cư dân và nhấn E để trò chuyện.
+Trận pháp, phím Z: ba cây đã tưới thẳng hàng tạo thành trận. Ví dụ Hỏa Linh Chi, Bích Tâm Liên, Hỏa Linh Chi là Liệt Hỏa Trận, nhấn V để nổ lửa quanh trận.
+Lai tạo: trồng Hỏa Linh Chi cạnh Bích Tâm Liên hoặc đón giông, trăng tròn, tuyết để tìm 12 dị chủng. Dược Phổ có gợi ý.
+Luyện đan, phím U: giữ Space để tăng nhiệt, thả tay để hạ, giữ kim trong vùng xanh.
+Linh thú, phím N: sáu linh thú giúp nhặt hạt, tưới cây, che chắn hoặc đánh yêu quái.
+Cảnh giới, phím Y: cứ 20 cấp phải luyện đan đột phá rồi né sét thiên kiếp. Vượt qua thì học một thần thông. Thất bại không mất cấp.
+Kỳ ngộ, phím I: bảy sự kiện tự tới khi đang chơi. Từ cấp 5 có thể gọi trấn thủ của mùa để thách đấu.
+Muốn xem nhanh các phần này, chọn Thử vườn mẫu ở trình đơn. Vườn mẫu không lưu và không đụng tới vườn của bạn.
 
 PHÍM
 WASD, mũi tên hoặc nhấp chuột   Đi lại
@@ -28,20 +38,25 @@ G                               Gieo hạt đang cầm vào mọi ô trống, t�
 X                               Nhổ cây chưa chín
 T, B, M                         Dược Phổ, giỏ đồ, chợ
 C, L, H                         Thuộc tính, thiên thời, cẩm nang
+J                               Tiên lộ, cốt truyện
+Z, U, N                         Trận pháp, lò đan nâng cao, linh thú
+Y, I                            Cảnh giới và độ kiếp, kỳ ngộ và trấn thủ
+V, K                            Kích trận, tuyệt kỹ của đạo tu
+6 7 8 9 0 - = [ ]               Thần thông của từng cảnh giới
 Esc                             Đóng bảng, tạm dừng, lưu, về trình đơn
 Alt + Enter                     Toàn màn hình hoặc cửa sổ
 
 TRONG DƯỢC CỐC
 Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh hơn 25%. Mưa tự tưới cả vườn. Yêu quái ban đêm mạnh hơn và thưởng nhiều hơn.
-Đi về phía bắc và phía đông có Lò Luyện Đan, Linh Tuyền hồi đầy máu, Đình Tọa Thiền để chờ tối hoặc sáng, Mộc Nhân tập ra đòn và Khe Yêu Khí để dụ yêu quái mạnh.
+Đi quanh vườn có Lò Luyện Đan, Linh Tuyền hồi đầy máu, Đình Tọa Thiền để chờ tối hoặc sáng, Mộc Nhân tập ra đòn và Khe Yêu Khí để dụ yêu quái mạnh.
 
 VỊ TRÍ LƯU
 Dán đường dẫn này vào thanh địa chỉ của File Explorer
 %USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles
 
-Vườn được lưu bằng JSON trên máy. Khi chuyển máy hãy sao lưu cả thư mục Profiles. Không có đồng bộ trực tuyến. Mỗi tài khoản có vườn riêng. Chế độ khách dùng cùng một vườn cho người chơi chung hồ sơ Windows. Vườn của phiên bản cũ được chuyển sang định dạng mới khi mở, không mất hạt, cây hay linh thạch.
+Vườn được lưu bằng JSON trên máy. Khi chuyển máy hãy sao lưu cả thư mục Profiles. Không có đồng bộ trực tuyến. Mỗi tài khoản có vườn riêng. Chế độ khách dùng cùng một vườn cho người chơi chung hồ sơ Windows. Vườn của phiên bản cũ được chuyển sang định dạng mới khi mở, không mất hạt, cây, cấp độ hay linh thạch.
 
 TÀI NGUYÊN
-Nhân vật, ba linh dược đầu, vật phẩm, logo, tranh nền và nhạc được tạo riêng bằng OpenAI Image Generation và Sound. 200 linh dược mới, yêu quái, muông thú, công trình, biểu tượng, ô đất và hiệu ứng âm thanh được vẽ và tạo bằng mã nguồn của dự án. Bản quyền Be Vietnam Pro và Lora thuộc các tác giả được ghi trong thư mục Licenses.
+Nhân vật, ba linh dược đầu, vật phẩm, logo, tranh nền và nhạc được tạo riêng bằng OpenAI Image Generation và Sound. 224 linh dược, yêu quái, linh thú, cư dân, muông thú, công trình, biểu tượng, ô đất và hiệu ứng âm thanh được vẽ và tạo bằng mã nguồn của dự án. Bản quyền Be Vietnam Pro và Lora thuộc các tác giả được ghi trong thư mục Licenses.
 Xem thông tin nguồn và điều khoản trong README của dự án tại
 https://github.com/NgocCuu9999/gameprogramming-Celestial.Realm.Farm
