@@ -49,11 +49,7 @@ namespace CelestialFarm
         public string SavePath(string name) => Path.Combine(folder, name == Guest ? "guest.json" :
             "garden-" + Normalize(name) + ".json");
 
-        static byte[] Derive(string password, byte[] salt)
-        {
-            using (var pbkdf = new Rfc2898DeriveBytes(password, salt, Iterations, HashAlgorithmName.SHA256))
-                return pbkdf.GetBytes(32);
-        }
+        static byte[] Derive(string password, byte[] salt) => PasswordHash.Derive(password, salt, Iterations);
 
         // Called on a worker. JsonUtility's plain serializable objects do not use the scene API.
         public string Authenticate(string name, string password, bool register)

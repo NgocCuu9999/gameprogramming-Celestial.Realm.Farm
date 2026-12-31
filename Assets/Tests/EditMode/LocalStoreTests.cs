@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using NUnit.Framework;
 
 namespace CelestialFarm.Tests
@@ -42,6 +43,19 @@ namespace CelestialFarm.Tests
             string json = File.ReadAllText(Directory.GetFiles(folder)[0]);
             Assert.IsFalse(json.Contains(password));
             Assert.IsTrue(json.Contains("salt") && json.Contains("verifier"));
+        }
+
+        [Test]
+        public void PasswordHashMatchesPublishedVectorOnBothPaths()
+        {
+            const string secret = "passwordPASSWORDpassword";
+            var salt = Encoding.ASCII.GetBytes("saltSALTsaltSALTsaltSALTsaltSALTsalt");
+            const string published = "34-8C-89-DB-CB-D3-2B-2F-32-D8-14-B8-11-6E-84-CF-" +
+                                     "2B-17-34-7E-BC-18-00-18-1C-4E-2A-1F-B8-DD-53-E1";
+            Assert.AreEqual(published, BitConverter.ToString(PasswordHash.Managed(secret, salt, 4096)));
+            Assert.AreEqual(published, BitConverter.ToString(PasswordHash.Native(secret, salt, 4096)));
+            const string accented = "Bích Tâm Liên 123";
+            CollectionAssert.AreEqual(PasswordHash.Managed(accented, salt, 900), PasswordHash.Derive(accented, salt, 900));
         }
 
         [Test]
