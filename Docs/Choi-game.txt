@@ -2,6 +2,7 @@ LINH DƯỢC CỐC  |  CELESTIAL REALM FARM
 Unity 6 · Windows x64 · Chơi đơn, ngoại tuyến
 
 Giải nén toàn bộ trước khi mở CelestialRealmFarm.exe. Giữ thư mục dữ liệu và các DLL cạnh tệp chạy. Máy chơi không cần cài Unity.
+Lần mở đầu sau khi giải nén có thể mất vài giây mới hiện cửa sổ vì Windows quét các tệp mới. Những lần sau mở ngay. Bản game chưa ký số nên Windows SmartScreen có thể hỏi lại. Chỉ chọn More info rồi Run anyway khi ZIP do chính nhóm gửi.
 
 BẮT ĐẦU
 Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. Tên tài khoản gồm 3–20 ký tự a–z, A–Z, số hoặc dấu gạch dưới. Mật khẩu 8–64 ký tự. Chỉ dùng mật khẩu riêng cho game này.

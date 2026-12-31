@@ -6,7 +6,7 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 
 ## Mở và chạy
 
-- **Chơi bản Windows** · Giải nén cả thư mục, mở `CelestialRealmFarm.exe` và giữ thư mục `CelestialRealmFarm_Data` cùng các DLL cạnh tệp chạy.
+- **Chơi bản Windows** · Giải nén cả thư mục, mở `CelestialRealmFarm.exe` và giữ thư mục `CelestialRealmFarm_Data` cùng các DLL cạnh tệp chạy. Lần mở đầu có thể mất vài giây mới hiện cửa sổ vì Windows quét các tệp mới giải nén, những lần sau mở ngay.
 - **Mở mã nguồn** · Trong Unity Hub, chọn **Add project from disk**, trỏ đến thư mục chứa `Assets`, `Packages`, `ProjectSettings`. Mở [MainMenu](Assets/Scenes/MainMenu.unity) rồi nhấn Play. Phiên bản khớp trong [ProjectVersion.txt](ProjectSettings/ProjectVersion.txt).
 - **Vào vườn** · Chọn Chơi khách hoặc Đăng ký. Tên có 3–20 ký tự, dùng chữ Latin không dấu, số và dấu gạch dưới. Mật khẩu dài 8–64 ký tự. Chỉ dùng mật khẩu dành riêng cho game thử nghiệm này.
 - **Mục tiêu** · Bán ít nhất 12 cây, trong đó có cả 3 loại, và mở thêm ít nhất một luống 3 ô. Mất 5 tim sẽ kết thúc vụ. Chơi lại giữ điểm cao nhất.
@@ -33,7 +33,7 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 | Tài nguyên gốc | Nguồn / người tạo | Căn cứ sử dụng và cách đưa vào game |
 |---|---|---|
 | [Tu sĩ](Assets/Resources/Art/Hero.png) | OpenAI Image Generation, tạo theo mô tả riêng của dự án | Đầu ra AI. Khung nhân vật được xác định trong [Art.cs](Assets/Scripts/Visuals/Art.cs). |
-| [Vườn](Assets/Resources/Art/Garden.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc. |
+| [Vườn](Assets/Resources/Art/Garden.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc. Lớp sương mờ quanh logo được cắt khi nhập vào Unity bằng [ArtImporter.cs](Assets/Editor/ArtImporter.cs). |
 | [Bảng 16 hình](Assets/Resources/Art/Items.png) | OpenAI Image Generation | Đầu ra AI. Bao gồm cây, túi hạt, yêu linh, hồ ly và vật phẩm. |
 | [Nhạc Thanh Âm](Assets/Resources/Audio/ThanhAm.wav) | OpenAI Sound, tạo nhạc không lời từ mô tả | Đầu ra AI. Không dùng bản thu mẫu. Có [tệp dữ liệu đi kèm](ArtSource/ThanhAm.dat). |
 | Hiệu ứng gieo, tưới, giao dịch, kỹ năng và kết quả | Mã nguồn riêng của dự án | Tạo sóng âm bằng C# trong [SoundBus.cs](Assets/Scripts/Visuals/SoundBus.cs), không dùng mẫu âm thanh tải ngoài. |
@@ -54,7 +54,7 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 
 Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles` trên Windows. Mỗi tài khoản có hồ sơ và vườn JSON riêng, kèm bản sao `.bak` của lần lưu hợp lệ trước. Khách dùng `guest.json` chung trên máy. Tùy chọn âm thanh lưu trong PlayerPrefs. Không dùng SQLite, máy chủ, dịch vụ tài khoản trực tuyến hay đồng bộ giữa máy.
 
-[LocalStore.cs](Assets/Scripts/Data/LocalStore.cs) dùng PBKDF2-HMAC-SHA256, salt ngẫu nhiên 16 byte và 600.000 vòng theo [hướng dẫn lưu mật khẩu OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2). Không lưu mật khẩu rõ. Ai có quyền sửa tệp trên máy vẫn có thể sửa tiến độ. Sao lưu cả thư mục Profiles khi chuyển máy.
+[LocalStore.cs](Assets/Scripts/Data/LocalStore.cs) dùng PBKDF2-HMAC-SHA256, salt ngẫu nhiên 16 byte và 600.000 vòng theo [hướng dẫn lưu mật khẩu OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2). Trên Windows, [PasswordHash.cs](Assets/Scripts/Data/PasswordHash.cs) gọi thư viện mật mã có sẵn của hệ điều hành nên mỗi lần đăng nhập mất khoảng 0,3 giây. Nếu không gọi được thì dùng bản .NET, cho kết quả giống hệt nhưng chậm hơn. Không lưu mật khẩu rõ. Ai có quyền sửa tệp trên máy vẫn có thể sửa tiến độ. Sao lưu cả thư mục Profiles khi chuyển máy.
 
 ## Hồ sơ và công cụ
 
@@ -74,7 +74,7 @@ Có thể thêm `-Editor "đường dẫn tới Unity.exe"` nếu cài ở nơi 
 
 ### Đóng gói và quay demo
 
-Sau khi Build thành công, chạy [Package-Windows.ps1](Tools/Package-Windows.ps1) để tạo ZIP, kiểm tra tệp giải nén và xuất SHA-256. Bản chạy trong `Builds/Windows` sử dụng hồ sơ thật. Bản quay trong `Builds/Capture` có kịch bản [Showcase](Assets/Scripts/QA/Showcase.cs), dùng thư mục thử nghiệm riêng và bấm các nút của game. Mã này chỉ được biên dịch khi có ký hiệu `CELESTIAL_CAPTURE`.
+Sau khi Build thành công, chạy [Package-Windows.ps1](Tools/Package-Windows.ps1) để tạo ZIP, kiểm tra tệp giải nén và xuất SHA-256. Bản chạy trong `Builds/Windows` sử dụng hồ sơ thật, đã lược bỏ thư viện .NET không dùng và tệp gỡ lỗi. Bản quay trong `Builds/Capture` có kịch bản [Showcase](Assets/Scripts/QA/Showcase.cs), dùng hồ sơ tạm và cài đặt riêng, bấm các nút của game. Mã này chỉ được biên dịch khi có ký hiệu `CELESTIAL_CAPTURE`.
 
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Package-Windows.ps1
@@ -84,4 +84,4 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Tour
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Encode.ps1 -FFmpeg "ffmpeg.exe"
 ```
 
-Gallery xuất ảnh các trạng thái của game. Tour ghi khung hình và âm thanh của một lượt chơi từ đăng ký tới khi thắng, gồm lưu rồi đăng nhập lại. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
+Gallery xuất ảnh các trạng thái của game. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng. Có thể chạy nhiều lượt chụp cùng lúc. Tour ghi khung hình và âm thanh của một lượt chơi từ đăng ký tới khi thắng, gồm lưu rồi đăng nhập lại. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
