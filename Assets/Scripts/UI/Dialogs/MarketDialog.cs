@@ -8,9 +8,8 @@ namespace CelestialFarm
     {
         public enum Shelf { Seeds, Crops, Land }
 
-        const int PerPage = 10, InSeason = 5;
+        const int PerPage = 10, InSeason = 9;
         static readonly int[] Amounts = { 1, 5, 10, 50 };
-        static readonly string[] Filters = { "Tất cả", "Phàm", "Linh", "Huyền", "Địa", "Thiên", "Hợp mùa" };
         readonly Pager pager = new Pager();
         readonly List<int> list = new List<int>();
         Shelf shelf;
@@ -63,25 +62,25 @@ namespace CelestialFarm
         }
 
         string OrderLine() => S.result == SeasonResult.FreePlay ? "Cây vẫn lớn trong lúc mua bán. Có " + S.pills + " đan hồi phục trong túi." :
-            "Đơn hàng: đã bán " + S.TotalSold + "/" + S.TargetSales + " cây, " + S.Varieties + "/" + S.TargetKinds + " loài, mở " +
-            S.expansions + "/" + S.TargetBeds + " luống.";
+            "Đơn hàng: đã bán " + Mathf.Min(S.TotalSold, S.TargetSales) + "/" + S.TargetSales + " cây, " +
+            Mathf.Min(S.Varieties, S.TargetKinds) + "/" + S.TargetKinds + " loài, mở " + Mathf.Min(S.expansions, S.TargetBeds) + "/" + S.TargetBeds + " luống.";
 
         bool Fits(int kind)
         {
             var herb = Herbs.All[kind];
-            return filter < 0 || (filter == InSeason ? herb.Season == Farm.Sky.Season || herb.Season == Season.Any : (int)herb.Rank == filter);
+            return filter == InSeason ? herb.Season == Farm.Sky.Season || herb.Season == Season.Any : OnShelf(kind, filter);
         }
 
         // Newest herbs first, because those are the ones the player just waited for.
         void Seeds(Transform card)
         {
-            for (int i = 0; i < Filters.Length; i++)
+            for (int i = 0; i <= Shelves.Length; i++)
             {
                 int to = i - 1;
-                Ui.Chip(card, "Filter " + i, Filters[i], 40 + 158 * i, 160, 150, 36, filter == to, () => { filter = to; pager.Go(0); Redraw(); }, 16);
+                Ui.Chip(card, "Filter " + i, i < Shelves.Length ? Shelves[i] : "Hợp mùa", 40 + 100.4f * i, 160, 96, 36, filter == to, () => { filter = to; pager.Go(0); Redraw(); }, 15);
             }
             list.Clear();
-            for (int kind = S.OpenHerbs - 1; kind >= 0; kind--) if (Fits(kind)) list.Add(kind);
+            for (int kind = Herbs.Count - 1; kind >= 0; kind--) if (S.Opened(kind) && Fits(kind)) list.Add(kind);
             int first = pager.First(list.Count, PerPage);
             if (list.Count == 0) Ui.Center(card, "Chưa mở loài nào thuộc nhóm này.", 40, 400, 1100, 50, 22, Ui.Stone, true);
             for (int i = first; i < Mathf.Min(first + PerPage, list.Count); i++)
@@ -115,9 +114,9 @@ namespace CelestialFarm
                 var herb = Herbs.All[kind];
                 var row = Row(card, i - first, kind, "Trong giỏ có " + stock + " cây", S.sold[kind] > 0 ? "Đơn này đã bán " + S.sold[kind] : "Đơn này chưa bán loài này");
                 int n = Mathf.Min(amount, stock);
-                Ui.Button(row, "Sell " + kind, "Bán " + n + "  +" + Ui.Number((long)herb.Price * n), 372, 7, 166, 44,
+                Ui.Button(row, "Sell " + kind, "Bán " + n + "  +" + Ui.Number(Produce.Value(S, kind, n)), 372, 7, 166, 44,
                     () => Game.Sell(kind, amount), Ui.Gold, Ui.Ink, 18);
-                Ui.Button(row, "Sell every " + kind, "Bán hết  +" + Ui.Number((long)herb.Price * stock), 372, 55, 166, 32,
+                Ui.Button(row, "Sell every " + kind, "Bán hết  +" + Ui.Number(Produce.Value(S, kind, stock)), 372, 55, 166, 32,
                     () => Game.Sell(kind, stock), Ui.Dark, Ui.Cream, 15);
             }
         }

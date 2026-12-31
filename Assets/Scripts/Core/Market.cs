@@ -67,10 +67,9 @@ namespace CelestialFarm
             {
                 if (kind >= 0 && kind != i) continue;
                 int quantity = kind < 0 ? s.stock[i] : Math.Min(amount, s.stock[i]);
-                earned += (long)quantity * Herbs.All[i].Price;
+                earned += Produce.Value(s, i, quantity, true);
                 points += (long)quantity * Math.Max(5, Herbs.All[i].Points / 5);
                 s.sold[i] += quantity;
-                s.stock[i] -= quantity;
                 count += quantity;
             }
             if (count == 0) return Outcome.NoItems;
@@ -96,9 +95,9 @@ namespace CelestialFarm
         public static int Reward(int order) => 60 * order;
         public static int Praise(int order) => 200 * order;
 
-        void CheckOrder()
+        public void CheckOrder()
         {
-            if (s.result != SeasonResult.Growing || !s.GoalMet) return;
+            if (s.result != SeasonResult.Growing || !s.GoalMet || s.journey.Trial) return;
             Earn(Reward(s.order));
             s.AddScore(Praise(s.order));
             s.result = SeasonResult.Won;

@@ -6,12 +6,14 @@ namespace CelestialFarm
 {
     public sealed class GardenEffects : MonoBehaviour
     {
+        enum Mote { Spark, Drop, Qi }
+
         struct Particle
         {
             public SpriteRenderer sprite;
             public Vector2 point, velocity;
             public float remaining, life, size;
-            public bool drop;
+            public Mote kind;
         }
 
         const int Capacity = 320;
@@ -32,7 +34,7 @@ namespace CelestialFarm
             {
                 Vector2 direction = Random.insideUnitCircle.normalized;
                 Spawn(at, direction * Random.Range(.5f, 2.7f) * distance + Vector2.up * .85f,
-                    tint, Random.Range(.39f, .86f), false);
+                    tint, Random.Range(.39f, .86f), Mote.Spark);
             }
         }
 
@@ -40,25 +42,33 @@ namespace CelestialFarm
         {
             for (int i = 0; i < count; i++)
                 Spawn(at + new Vector2(Random.Range(-.62f, .66f), Random.Range(.84f, 1.9f)),
-                    new Vector2(-.37f, -3.18f), Art.ColorOf("96EDFF"), Random.Range(.33f, .64f), true);
+                    new Vector2(-.37f, -3.18f), Art.ColorOf("96EDFF"), Random.Range(.33f, .64f), Mote.Drop);
         }
 
-        void Spawn(Vector2 at, Vector2 speed, Color tint, float lifetime, bool water)
+        // Spirit energy leaves the ground slowly and is never pulled down again.
+        public void Rise(Vector2 at, Color tint, int count, float width)
+        {
+            for (int i = 0; i < count; i++)
+                Spawn(at + new Vector2(Random.Range(-width, width), Random.Range(-.2f, .5f)),
+                    new Vector2(Random.Range(-.16f, .16f), Random.Range(.7f, 1.5f)), tint, Random.Range(1.3f, 2.3f), Mote.Qi);
+        }
+
+        void Spawn(Vector2 at, Vector2 speed, Color tint, float lifetime, Mote kind)
         {
             ref Particle dot = ref particles[next++ % Capacity];
             if (!dot.sprite)
                 dot.sprite = Art.Place(transform, "Particle", Art.Sparkle, at, Vector2.one, 2000);
             dot.sprite.enabled = true;
-            dot.sprite.sprite = water ? Art.Petal : Art.Sparkle;
+            dot.sprite.sprite = kind == Mote.Drop ? Art.Petal : Art.Sparkle;
             dot.sprite.color = tint;
             dot.sprite.transform.localPosition = at;
             dot.sprite.transform.localScale = Vector3.zero;
-            dot.sprite.transform.rotation = Quaternion.Euler(0, 0, water ? 82 : Random.Range(-45f, 45f));
+            dot.sprite.transform.rotation = Quaternion.Euler(0, 0, kind == Mote.Drop ? 82 : kind == Mote.Qi ? 0 : Random.Range(-45f, 45f));
             dot.point = at;
             dot.velocity = speed;
             dot.life = dot.remaining = lifetime;
-            dot.drop = water;
-            dot.size = Random.Range(.09f, .23f);
+            dot.kind = kind;
+            dot.size = kind == Mote.Qi ? Random.Range(.2f, .4f) : Random.Range(.09f, .23f);
         }
 
         void Update()
@@ -72,7 +82,7 @@ namespace CelestialFarm
                 if (dot.remaining <= 0) { dot.sprite.enabled = false; continue; }
                 float t = dot.remaining / dot.life;
                 dot.point += dot.velocity * Time.deltaTime;
-                dot.velocity.y -= Time.deltaTime * 2.8f;
+                if (dot.kind != Mote.Qi) dot.velocity.y -= Time.deltaTime * 2.8f;
                 dot.sprite.transform.localPosition = dot.point;
                 dot.sprite.transform.localScale = Vector3.one * (dot.size * Mathf.Sin(t * Mathf.PI));
                 dot.sprite.color = Ui.Alpha(dot.sprite.color, Mathf.Min(1, t * 3));

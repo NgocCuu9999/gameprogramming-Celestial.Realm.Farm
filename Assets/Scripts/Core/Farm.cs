@@ -20,6 +20,11 @@ namespace CelestialFarm
         public readonly Market Market;
         public readonly Furnace Furnace;
         public readonly Battle Battle;
+        public readonly Ascension Ascension;
+        public readonly Alchemy Alchemy;
+        public readonly Companions Pets;
+        public readonly Phenomena Events;
+        public readonly Chronicle Chronicle;
 
         public Farm(FarmState state)
         {
@@ -30,6 +35,11 @@ namespace CelestialFarm
             Market = new Market(state);
             Furnace = new Furnace(state);
             Battle = new Battle(state, Hero, Sky);
+            Ascension = new Ascension(this);
+            Alchemy = new Alchemy(state);
+            Pets = new Companions(this);
+            Events = new Phenomena(this);
+            Chronicle = new Chronicle(this);
         }
 
         public void Tick(float seconds)
@@ -37,13 +47,17 @@ namespace CelestialFarm
             if (!State.IsPlaying || !(seconds > 0)) return;
             State.played += seconds;
             Sky.Tick(seconds);
+            Events.Tick(seconds);
+            Pets.Tick(seconds);
+            Chronicle.Tick(seconds);
+            Ascension.Tick(seconds);
             Field.Tick(seconds);
             Field.Cool(seconds * Hero.CooldownFactor * Sky.CooldownFactor);
             Battle.Tick(seconds);
             Furnace.Tick(seconds);
             State.springCooldown = Math.Max(0, State.springCooldown - seconds);
             State.restCooldown = Math.Max(0, State.restCooldown - seconds);
-            Hero.Heal(Hero.Recovery * seconds);
+            Hero.Heal((Hero.Recovery + (Arrays.NearLife(State) ? Hero.MaxHealth * .018f * Arrays.Strength(State) : 0)) * seconds);
         }
 
         public Outcome UsePill()
@@ -70,13 +84,15 @@ namespace CelestialFarm
         public Outcome Meditate()
         {
             if (!State.IsPlaying) return Outcome.None;
-            if (State.HasFoes) return Outcome.Danger;
+            if (State.HasFoes || State.journey.Trial) return Outcome.Danger;
             if (State.restCooldown > 0) return Outcome.Cooldown;
             for (float left = Sky.UntilTurn; left > 0; left -= 5)
             {
                 float step = Math.Min(5, left);
                 Sky.Tick(step);
                 Field.Tick(step);
+                // Powers run out during the rest too, otherwise a short one would last the whole night.
+                Ascension.Tick(step);
                 Hero.Heal(Hero.Recovery * step * 3);
             }
             State.restCooldown = RestDelay;

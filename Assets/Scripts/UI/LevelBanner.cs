@@ -42,8 +42,14 @@ namespace CelestialFarm
             title.text = "Đột phá " + Cultivator.Title(level) + "!";
             int kind = Herbs.OpenedAt(level);
             picture.sprite = kind >= 0 ? Art.Crop(kind) : Art.Symbol(Glyph.Crown);
+            // Tea, fruit and water plants open beside the herb of the level.
+            int extra = 0, second = -1;
+            for (int i = 0; i < Herbs.Extra; i++)
+                if (Herbs.BonusLevels[i] > level - count && Herbs.BonusLevels[i] <= level) { extra++; second = Herbs.Classic + i; }
             herb.text = kind < 0 ? "Đã đạt cảnh giới cao nhất" :
-                count > 1 ? "Mở khóa " + count + " loài mới, mỗi loài 2 hạt" : "Mở khóa " + Herbs.All[kind].Name + ", tặng 2 hạt";
+                count > 1 ? "Mở khóa " + (count + extra) + " loài mới, mỗi loài 2 hạt" :
+                extra > 0 ? "Mở khóa " + Herbs.All[kind].Name + " và " + Herbs.All[second].Name :
+                "Mở khóa " + Herbs.All[kind].Name + ", tặng 2 hạt";
             int bonus = 0;
             for (int i = 0; i < count; i++) bonus += Cultivator.LevelBonus(level - i);
             gift.text = "+" + Cultivator.PointsPerLevel * count + " điểm thuộc tính   ·   +" + bonus + " điểm thưởng   ·   Đầy máu";
@@ -52,8 +58,14 @@ namespace CelestialFarm
                 if (i == Field.WindLevel) learned = "Học được Phong Thuật, nhấn Q để hái mọi cây chín";
                 else if (i == Field.RainLevel) learned = "Học được Vũ Thuật, nhấn R để tưới cả vườn";
                 else if (i == Field.SowLevel) learned = "Học được Địa Thuật, nhấn G để gieo mọi ô trống";
+                else if (i == Cultivator.MaxLevel) learned = "Lĩnh ngộ Khai tông, mở Tông môn trong J để dựng môn phái";
+                else if (i > 20 && i % 20 == 1) learned = "Lĩnh ngộ " + Ascension.Gifts[(i - 21) / 20] + ", dùng bằng phím " + QuickBar.Signs[(i - 21) / 20];
+            if (learned.Length == 0 && extra > 0) learned = Lineage.Group(second) + " mới: " + Benefit(second);
             skill.text = learned.Length > 0 ? learned : "Nhấn C để nâng thuộc tính, nhấn T để xem Dược Phổ";
         }
+
+        static string Benefit(int kind) => Lineage.Tea(kind) ? "hái xong dễ lên phẩm trong 90 giây" :
+            Lineage.Fruit(kind) ? "mỗi quả cho 1 mật linh để nuôi thú" : "lớn nhanh dưới mưa, hái xong tăng 30% tu vi";
 
         public void Hide()
         {

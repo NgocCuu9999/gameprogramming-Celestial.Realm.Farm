@@ -14,7 +14,7 @@ namespace CelestialFarm
     {
         Clear, Cloudy, Rain, Storm, Mist, Heat, Gale, Snow, Spring, Summer, Autumn, Winter, Sun, Moon,
         Body, Power, Guard, Agility, Insight, Root, Book, Cauldron, Fountain, Meditate, Orders, Sky, Monster,
-        Star, Essence, Sword, Lock, Pouch, Shovel, Gift, Crown, Arrow, Plus
+        Star, Essence, Sword, Lock, Pouch, Shovel, Gift, Crown, Arrow, Plus, Ride, Volley, Double
     }
 
     public static class Art
@@ -22,10 +22,10 @@ namespace CelestialFarm
         static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>();
         static readonly Sprite[] Items = new Sprite[16], HeroFrames = new Sprite[9];
         static Texture2D items, hero;
-        static readonly Sprite[] Cells = new Sprite[256], Glyphs = new Sprite[37];
+        static readonly Sprite[] Cells = new Sprite[256], Glyphs = new Sprite[40];
         static readonly Texture2D[] Pages = new Texture2D[4];
         static Texture2D glyphs;
-        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, glow, streak, flake, dot;
+        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, dangerRing, glow, streak, flake, dot, cloud;
 
         public static Sprite Whole(string file)
         {
@@ -62,7 +62,22 @@ namespace CelestialFarm
             return Cells[index] = sprite;
         }
 
-        public static Sprite Crop(int kind) => kind < Herbs.Starters ? Item((Icon)kind) : Cell(kind - Herbs.Starters);
+        static readonly Sprite[] Valley = new Sprite[24], Spirits = new Sprite[64];
+        static Texture2D valleySheet, spiritSheet;
+        static Sprite SheetCell(string sheet, ref Texture2D texture, Sprite[] cells, int index)
+        {
+            if (cells[index]) return cells[index];
+            if (!texture) texture = Resources.Load<Texture2D>("Art/" + sheet);
+            float d = texture.width / 8f;
+            var area = new Rect(index % 8 * d, texture.height - (index / 8 + 1) * d, d, d);
+            var sprite = Sprite.Create(texture, area, Vector2.one * .5f, d, 0, SpriteMeshType.FullRect);
+            sprite.name = sheet + " " + index;
+            return cells[index] = sprite;
+        }
+
+        public static Sprite SpiritArt(int index) => SheetCell("Spirits", ref spiritSheet, Spirits, index);
+        public static Sprite Crop(int kind) => kind >= Herbs.Classic ? SheetCell("HerbsValley", ref valleySheet, Valley, kind - Herbs.Classic) :
+            kind < Herbs.Starters ? Item((Icon)kind) : Cell(kind - Herbs.Starters);
         public static Sprite Seedling(int kind) => kind < 2 ? Item(Icon.Sprout) : Cell(SeedlingCell + Herbs.All[kind].Seedling);
         public static Sprite Monster(int species) => species == 0 ? Item(Icon.Spirit) : Cell(MonsterCell + species - 1);
         public static Sprite Animal(int animal, int frame) => Cell(AnimalCell + animal * 2 + frame);
@@ -77,6 +92,10 @@ namespace CelestialFarm
             sprite.name = glyph.ToString();
             return Glyphs[index] = sprite;
         }
+
+        // One picture for each power of a realm: the same on its page, in the quick bar and among the running effects.
+        static readonly Glyph[] Powers = { Glyph.Ride, Glyph.Volley, Glyph.Double, Glyph.Sky, Glyph.Root, Glyph.Monster, Glyph.Essence, Glyph.Storm, Glyph.Moon, Glyph.Crown };
+        public static Sprite Gift(Rite rite) => rite == Rite.Union ? SpiritArt(0) : Symbol(Powers[(int)rite]);
 
         // Foot pivots compensate for the sash and long asymmetric hair in each pose.
         public static Sprite Hero(int row, int frame)
@@ -136,6 +155,14 @@ namespace CelestialFarm
             return Mathf.Max(0, 1 - Mathf.Abs(distance - .95f) * 56) +
                    .35f * Mathf.Max(0, 1 - Mathf.Abs(distance - .90f) * 80);
         });
+        // Thick edge and moving inner dashes stay readable on a dark garden in a small window.
+        public static Sprite DangerRing => dangerRing ? dangerRing : dangerRing = Shape("Hazard", 256, (u, v) =>
+        {
+            float radius = Mathf.Sqrt(u * u + v * v);
+            float rim = (1 - Mathf.Abs(radius - .95f) * 29) * 2.15f;
+            float tick = Mathf.Cos(Mathf.Atan2(v, u) * 24) > -.1f ? (1 - Mathf.Abs(radius - .84f) * 25) * 1.4f : 0;
+            return Mathf.Max(0, rim, tick);
+        });
         public static Sprite Sparkle => sparkle ? sparkle : sparkle = Shape("Starlight", 48, (u, v) =>
             (1 - Mathf.Pow(Mathf.Abs(u), .5f) - Mathf.Pow(Mathf.Abs(v), .5f)) * 24);
         public static Sprite Petal => petal ? petal : petal = Shape("Blossom", 32, (u, v) =>
@@ -151,6 +178,22 @@ namespace CelestialFarm
         {
             float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u) * 3 / Mathf.PI;
             return Mathf.Max((.34f - r) * 12, (1 - r) * 6 * (1 - Mathf.Abs(a - Mathf.Round(a)) * r * 13));
+        });
+        // A bank of storm cloud, wide discs that melt into each other. Drawn about twice as wide as high.
+        static readonly Vector3[] Puffs =
+        {
+            new Vector3(-.58f, -.18f, .40f), new Vector3(-.26f, .16f, .52f), new Vector3(.20f, .24f, .56f), new Vector3(.60f, -.08f, .38f),
+            new Vector3(-.02f, -.24f, .60f), new Vector3(.38f, -.30f, .44f), new Vector3(-.40f, -.34f, .42f)
+        };
+        public static Sprite Cloud => cloud ? cloud : cloud = Shape("Cloud", 160, (u, v) =>
+        {
+            float solid = 0;
+            foreach (var puff in Puffs)
+            {
+                float d = Mathf.Sqrt((u - puff.x) * (u - puff.x) + (v - puff.y) * (v - puff.y)) / puff.z;
+                solid = Mathf.Max(solid, Mathf.SmoothStep(0, 1, (1 - d) * 2.6f));
+            }
+            return solid;
         });
         public static Sprite Dot => dot ? dot : dot = Shape("Dot", 4, (u, v) => 1);
 

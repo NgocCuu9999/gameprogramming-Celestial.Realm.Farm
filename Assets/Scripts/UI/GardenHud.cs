@@ -21,24 +21,26 @@ namespace CelestialFarm
             public RectTransform panel;
         }
 
+        const int ToastSize = 20;
         public RectTransform Modals { get; private set; }
         public WorldLabels Labels { get; private set; }
         GardenController game;
         FarmState state;
         Farm farm;
         RectTransform root, left, top, right, bottom, toast, focus;
-        Text rank, health, exp, power, stones, points, quest, goal, toastLabel, hint, hintTitle, basket, day, sky, strip, spare;
+        Text journalTitle, journalText, rank, health, exp, power, stones, points, quest, goal, toastLabel, hint, hintTitle, basket, day, sky, strip, spare;
         Meter healthBar, expBar, goalBar;
-        Image seasonIcon, skyIcon, spareBadge, curtain;
+        Image seasonIcon, skyIcon, spareBadge, curtain, guideFox;
         Minimap minimap;
         readonly Slot[] seeds = new Slot[FarmState.QuickSlots];
-        readonly RectTransform[] buffs = new RectTransform[3], arrows = new RectTransform[4];
-        readonly Text[] buffTimes = new Text[3];
+        readonly RectTransform[] arrows = new RectTransform[4];
+        EffectList effects;
+        QuickBar powers;
         readonly List<Veil> veils = new List<Veil>();
         Slot action, wind, rain, sow, ward, heal;
         LevelBanner banner;
         float toastTime, nextDraw, shownHealth, blink, fitted;
-        string lastToast;
+        string lastToast = "";
 
         public void Init(GardenController controller)
         {
@@ -56,6 +58,17 @@ namespace CelestialFarm
             bottom = Ui.Sheet(canvas, "Bottom edge", .5f, 0);
             Profile();
             Sky();
+            var journal = Ui.Frame(left, "Journey", 24, 230, 300, 75, false, true);
+            Ui.IconImage(journal, Art.SpiritArt(47), 6, 6, 62);
+            journalTitle = Ui.Label(journal, "", 72, 6, 215, 31, 18, Ui.LightGold, true);
+            journalText = Ui.Label(journal, "", 72, 38, 215, 29, 15, Ui.Pale);
+            Ui.Fit(journalTitle, 14);
+            Ui.Fit(journalText, 12);
+            Ui.Bind(Ui.Image(journal, "Journal", Art.Pill, 0, 0, 300, 75, Color.clear),
+                () => game.Journal(state.journey.Trial ? JourneyTab.Realm : state.journey.festival != Festival.None ? JourneyTab.Events : farm.Hero.Waiting ? JourneyTab.Realm : JourneyTab.Story));
+            Cover(journal);
+            effects = new EffectList(state, left);
+            Cover(effects.Panel);
             Order();
             Purse();
             SideButtons();
@@ -65,8 +78,7 @@ namespace CelestialFarm
             Cover((RectTransform)minimap.transform.parent);
             banner = LevelBanner.Make(top);
             toast = Ui.Frame(top, "Notification", 400, 128, 800, 52, false, true);
-            toastLabel = Ui.Center(toast, "", 15, 1, 770, 48, 20, Ui.LightGold, true);
-            Ui.Fit(toastLabel, 14);
+            toastLabel = Ui.Center(toast, "", 15, 1, 770, 48, ToastSize, Ui.LightGold, true);
             Ui.Elastic(toast);
             Labels.Panels.Add(toast);
             toast.gameObject.SetActive(false);
@@ -89,6 +101,7 @@ namespace CelestialFarm
             if (Mathf.Approximately(room, fitted)) return;
             fitted = room;
             Widen(toast, Mathf.Min(800, room - 868));
+            Phrase();
             Widen(focus, Mathf.Min(760, room - 740));
         }
 
@@ -139,15 +152,6 @@ namespace CelestialFarm
             Ui.Fit(sky, 13);
             Ui.Bind(Ui.Image(frame, "Weather", Art.Pill, 0, 0, 400, 54, Color.clear), () => game.Show(Window.Sky));
             Cover(frame);
-            Glyph[] icons = { Glyph.Insight, Glyph.Power, Glyph.Root };
-            for (int i = 0; i < buffs.Length; i++)
-            {
-                var chip = Ui.Rect(left, "Medicine " + i, 24 + 106 * i, 228, 100, 34);
-                Ui.Box(chip, 0, 0, 100, 34, Ui.Alpha(Ui.Teal, .94f), true);
-                Ui.IconImage(chip, Art.Symbol(icons[i]), 5, 3, 28);
-                buffTimes[i] = Ui.Label(chip, "", 38, 1, 60, 32, 16, Ui.LightGold, true);
-                buffs[i] = chip;
-            }
         }
 
         void Order()
@@ -211,7 +215,8 @@ namespace CelestialFarm
         void Hints(Transform corner)
         {
             var panel = Ui.Frame(corner, "Fox hint", 24, 612, 336, 128);
-            Ui.IconImage(panel, Art.Item(Icon.Fox), 12, 10, 48);
+            guideFox = Ui.IconImage(panel, Art.SpiritArt(0), 10, 5, 53);
+            Ui.Bind(Ui.Image(panel, "Meet fox", Art.Pill, 0, 0, 336, 128, Color.clear), () => game.Talk(7));
             hintTitle = Ui.Label(panel, "", 68, 12, 256, 34, 20, Ui.LightGold, true);
             hint = Ui.Label(panel, "", 18, 56, 302, 62, 17, Ui.Pale);
             Ui.Fit(hint, 13);
@@ -226,6 +231,8 @@ namespace CelestialFarm
             Ui.Fit(strip, 12);
             Ui.Elastic(focus);
             Labels.Panels.Add(focus);
+            powers = new QuickBar(game, bottom);
+            Cover(powers.Panel);
             var tray = Ui.Frame(bottom, "Actions", 128, 766, 1344, 118);
             for (int i = 0; i < seeds.Length; i++)
             {
@@ -304,6 +311,11 @@ namespace CelestialFarm
             stones.text = Ui.Number(state.stones);
             points.text = Ui.Number(state.score) + " điểm";
             basket.text = state.StockCount < 1000 ? state.StockCount.ToString() : "999+";
+            Journey j = state.journey;
+            bool happening = j.festival != Festival.None;
+            journalTitle.text = j.Trial ? "Y  ·  Đang độ kiếp" : happening ? "I  ·  " + farm.Events.Title : farm.Hero.Waiting ? "Y  ·  Đột phá" : "J  ·  Tiên lộ" + (farm.Chronicle.Complete ? "   •   Có thưởng" : "");
+            journalText.text = j.Trial ? "Di chuyển để né sét" : happening ? Herbs.Time(j.eventLeft) + "  ·  Nhấp để xem" : farm.Hero.Waiting ? "Mở thử thách thiên kiếp" :
+                j.chapter < Chronicle.StoryCount ? (j.chapter + 1) + ". " + Chronicle.Titles[j.chapter] : "Linh Dược Tông";
             OrderText();
             SkyText();
             for (int i = 0; i < seeds.Length; i++) SeedSlot(i);
@@ -314,6 +326,8 @@ namespace CelestialFarm
             Ability(ward, 1, 0);
             ward.bg.color = game.Battlefield.InReach ? Ui.Red : Ui.Teal;
             heal.count.text = "×" + state.pills;
+            effects.Refresh();
+            powers.Refresh();
             strip.text = Focus();
             Hint();
             minimap.Refresh();
@@ -321,6 +335,22 @@ namespace CelestialFarm
 
         void OrderText()
         {
+            var j = state.journey;
+            if (j.Trial)
+            {
+                quest.text = "Thiên kiếp   ·   Đợt " + j.trialRound + " / " + farm.Ascension.Waves;
+                goal.text = j.trialHit ? "Chuẩn bị đợt tiếp theo" : "Rời khỏi vòng sét!   " + j.trialTimer.ToString("0.0") + " giây";
+                goalBar.Set(j.trialTimer / farm.Ascension.Warning);
+                return;
+            }
+            if (farm.Battle.BossActive)
+            {
+                var boss = state.foes.Find(v => v.boss != 0);
+                quest.text = boss.Name + (boss.enraged ? "   ·   Cuồng nộ" : "");
+                goal.text = Ui.Number(boss.health) + " / " + Ui.Number(boss.MaxHealth) + " sinh lực";
+                goalBar.Set((float)boss.health / boss.MaxHealth);
+                return;
+            }
             bool free = state.result == SeasonResult.FreePlay;
             quest.text = free ? "Chăm vườn tự do" : "Đơn hàng thứ " + state.order;
             goal.text = free ? "Kỷ lục " + Ui.Number(state.best) + " điểm  ·  Nhấp để nhận đơn mới" :
@@ -336,14 +366,9 @@ namespace CelestialFarm
             var now = farm.Sky;
             seasonIcon.sprite = Art.Symbol(Glyph.Spring + (int)now.Season);
             day.text = "Mùa " + Herbs.Name(now.Season) + ", ngày " + now.DayOfSeason + "\n" + now.Clock + (now.Night ? ", ban đêm" : ", ban ngày");
-            skyIcon.sprite = Art.Symbol(now.Night && now.Weather == Weather.Clear ? Glyph.Moon : (Glyph)(int)now.Weather);
-            sky.text = now.Night && now.Weather == Weather.Clear ? "Đêm trăng" : Almanac.Name(now.Weather);
-            for (int i = 0; i < buffs.Length; i++)
-            {
-                bool on = state.buffs[i] > 0;
-                if (buffs[i].gameObject.activeSelf != on) buffs[i].gameObject.SetActive(on);
-                if (on) buffTimes[i].text = Herbs.Time(state.buffs[i]);
-            }
+            bool trial = state.journey.Trial, moon = now.Night && now.Weather == Weather.Clear;
+            skyIcon.sprite = Art.Symbol(trial ? Glyph.Storm : moon ? Glyph.Moon : (Glyph)(int)now.Weather);
+            sky.text = trial ? "Thiên kiếp" : moon ? now.DayOfSeason == 2 ? "Trăng tròn" : "Đêm trăng" : Almanac.Name(now.Weather);
         }
 
         void SeedSlot(int i)
@@ -377,7 +402,9 @@ namespace CelestialFarm
             string text = "Tương tác";
             Sprite icon = Art.Item(Icon.Sprout);
             var place = game.NearStation;
-            if (place)
+            if (game.AtMeteor) { text = "Nhặt đá"; icon = Art.SpiritArt(35); }
+            else if (game.NearbyResident >= 0) { text = game.People.Action(game.NearbyResident); icon = game.People.Face(game.NearbyResident); }
+            else if (place)
             {
                 text = place.Action;
                 icon = StationIcon(place.place);
@@ -413,12 +440,15 @@ namespace CelestialFarm
         // One line above the tools: the plant under the mouse or at the feet, otherwise the seed in hand.
         string Focus()
         {
+            if (powers.Hint != null) return powers.Hint;
+            if (game.AtMeteor) return "Thiên thạch  ·  Nhấn E để nhặt quặng";
+            if (game.NearbyResident >= 0 && game.Hovered < 0) return game.People.Name(game.NearbyResident) + "  ·  Nhấn E để " + game.People.Action(game.NearbyResident).ToLowerInvariant();
             int i = game.Hovered >= 0 ? game.Hovered : game.Nearest;
             if (state.Unlocked(i) && state.plots[i].kind >= 0)
             {
                 var plot = state.plots[i];
                 var plant = Herbs.All[plot.kind];
-                string text = plant.Name + "  ·  " + Herbs.Name(plant.Rank) + "  ·  ";
+                string text = plant.Name + "  ·  " + (Arrays.Reserved(state, i) ? "Đã khóa Q" : plot.signs != 0 ? "Có thể ra hạt lai" : Herbs.Name(plant.Rank)) + "  ·  ";
                 if (plot.Stage == Stage.Dry) return text + "Cần tưới nước";
                 if (plot.Stage == Stage.Ripe) return text + "Đã chín, hái được";
                 return text + "Còn " + Herbs.Time(farm.Field.Remaining(plot)) + "  ·  Tốc độ lớn " + Mathf.RoundToInt(farm.Field.Rate(plot.kind) * 100) + "%";
@@ -431,14 +461,24 @@ namespace CelestialFarm
         void Hint()
         {
             bool danger = state.HasFoes;
+            guideFox.sprite = Art.SpiritArt(Companions.Level(state, Spirit.Fox) == 9 ? 12 : 0);
             hintTitle.color = danger ? Ui.Coral : Ui.LightGold;
             hintTitle.text = danger ? "Yêu quái tới!" : "Bạch Mi";
+            if (state.journey.Trial)
+            {
+                hintTitle.text = "Vượt thiên kiếp";
+                hint.text = "Di chuyển ra ngoài vòng sét. Nhấn F khi cần hồi máu.";
+                return;
+            }
             if (danger)
-                hint.text = game.Battlefield.InReach ? "Nó đã vào tầm kiếm. Nhấn Space để trấn yêu!" :
+                hint.text = game.Battlefield.InReach ? "Đã vào tầm kiếm. Giữ Space để trấn yêu!" :
                     state.health < farm.Hero.MaxHealth * .35f ? "Máu còn ít. Nhấn F dùng đan hoặc chạy đến Linh Tuyền phía đông bắc." :
-                    "Đứng chờ nó đến gần rồi nhấn Space. Đừng để nó chạm vào người.";
+                    "Né vùng đỏ. Giữ Space để trấn yêu. Nhấn V nếu đã lập trận công kích.";
             else if (game.NeedsRescue) hint.text = "Cạn vốn rồi! Mở chợ bằng M để nhận hạt miễn phí nhé.";
             else if (state.harvests == 0) hint.text = "Nhấp cây hoa trắng để hái. Hoặc đi bằng WASD và nhấn E.";
+            else if (farm.Chronicle.Complete) hint.text = "Đã xong mục tiêu chương " + (state.journey.chapter + 1) + ". Nhấn J hoặc nhấp vào tớ để nhận thưởng.";
+            else if (state.journey.chapter == 1 && state.journey.learnedArrays == 0) hint.text = "Nhấn Z, chọn Hàng 2 và gieo Liệt Hỏa. Tưới cả ba cây nhé!";
+            else if (farm.Hero.Waiting) hint.text = "Hãy luyện đan ở lò rồi nhấn Y để độ kiếp.";
             else if (state.traitPoints >= 6) hint.text = "Bạn còn " + state.traitPoints + " điểm thuộc tính. Nhấn C để nâng sức mạnh.";
             else if (state.result == SeasonResult.FreePlay) hint.text = "Tự do chăm vườn. Nhấp vào khung đơn hàng khi muốn nhận đơn mới.";
             else if (state.StockCount >= 4) hint.text = "Giỏ đã có " + state.StockCount + " cây. Nhấn M để bán và tính vào đơn hàng.";
@@ -490,9 +530,24 @@ namespace CelestialFarm
         public void Toast(string message, float seconds = 2.5f)
         {
             if (message == lastToast && toastTime > .25f) return;
-            lastToast = toastLabel.text = message;
+            lastToast = message;
+            Phrase();
             toastTime = seconds;
             toast.gameObject.SetActive(true);
+        }
+
+        // The spoils of a strong monster do not fit in one line. The frame grows with the second one,
+        // and in a narrow window the letters get smaller, so that a line is never broken again.
+        void Phrase()
+        {
+            float room = toastLabel.rectTransform.rect.width, longest = 1;
+            toastLabel.fontSize = ToastSize;
+            bool two = Ui.Length(toastLabel, lastToast) > room;
+            string text = two ? Ui.Halves(lastToast) : lastToast;
+            foreach (string line in text.Split('\n')) longest = Mathf.Max(longest, Ui.Length(toastLabel, line));
+            toastLabel.fontSize = Mathf.Clamp(Mathf.FloorToInt(ToastSize * (room - 6) / longest), 13, ToastSize);
+            toastLabel.text = text;
+            toast.sizeDelta = new Vector2(toast.sizeDelta.x, two ? 76 : 52);
         }
 
         // Dialogs show their own notice line. A leftover toast would cover their title and close button.

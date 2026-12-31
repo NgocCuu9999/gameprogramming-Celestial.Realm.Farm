@@ -9,19 +9,27 @@ namespace CelestialFarm
 
         protected override void Build(string notice)
         {
-            var card = Open("Pause", "Tạm dừng", 622, 694);
+            var card = Open("Pause", "Tạm dừng", 622, 758);
             Ui.Center(card, "Cấp " + S.level + "     ·     Kỷ lục " + Ui.Number(S.best) + " điểm", 26, 107, 570, 44, 21, Ui.Stone, true);
             Ui.Button(card, "Resume", "Tiếp tục", 58, 169, 506, 63, Close);
             Ui.Button(card, "Music", SoundBus.MusicOn ? "Nhạc bật" : "Nhạc tắt", 58, 254, 242, 55,
                 () => { SoundBus.ToggleMusic(); Redraw(); }, Ui.Dark, Ui.Cream, 20);
             Ui.Button(card, "Effects", SoundBus.EffectsOn ? "Hiệu ứng bật" : "Hiệu ứng tắt", 322, 254, 242, 55,
                 () => { SoundBus.ToggleEffects(); Redraw(); }, Ui.Dark, Ui.Cream, 20);
-            Ui.Button(card, "Save", "Lưu vườn", 58, 329, 242, 55, Game.SaveButton, Ui.Dark, Ui.Cream, 20);
-            Ui.Button(card, "Help", "Cẩm nang", 322, 329, 242, 55, () => Game.Show(Window.Guide), Ui.Dark, Ui.Cream, 20);
-            Ui.Button(card, "Start over", "Chơi lại từ đầu", 58, 405, 506, 55, () => Game.Show(Window.ConfirmRestart), Ui.Gold, Ui.Ink, 20);
-            Ui.Button(card, "Logout", "Lưu và về trình đơn", 58, 482, 506, 55, Game.Leave, Ui.Teal, Ui.Cream, 20);
-            Ui.Button(card, "Quit", "Lưu và thoát game", 58, 557, 506, 55, Game.Exit, Ui.Red, Ui.Cream, 20);
-            Ui.Notice(card, notice.Length > 0 ? notice : "Esc để tiếp tục. Cây đã tưới vẫn lớn khi tạm dừng.", 22, 626, 578, 42, 18);
+            for (int i = 0; i < 2; i++)
+            {
+                bool music = i == 0;
+                int x = 58 + i * 264;
+                Ui.Button(card, "Lower " + i, "−", x, 319, 57, 43, () => { SoundBus.Adjust(music, -10); Redraw(); }, Ui.Teal, Ui.Cream, 22);
+                Ui.Center(card, (music ? SoundBus.MusicLevel : SoundBus.EffectLevel) + "%", x + 58, 319, 126, 43, 19, Ui.Dark, true);
+                Ui.Button(card, "Louder " + i, "+", x + 185, 319, 57, 43, () => { SoundBus.Adjust(music, 10); Redraw(); }, Ui.Teal, Ui.Cream, 22);
+            }
+            Ui.Button(card, "Save", Game.Practice ? "Vườn mẫu không lưu" : "Lưu vườn", 58, 390, 242, 55, Game.SaveButton, Ui.Dark, Ui.Cream, 20);
+            Ui.Button(card, "Help", "Cẩm nang", 322, 390, 242, 55, () => Game.Show(Window.Guide), Ui.Dark, Ui.Cream, 20);
+            Ui.Button(card, "Start over", Game.Practice ? "Đặt lại vườn mẫu" : "Chơi lại từ đầu", 58, 466, 506, 55, () => Game.Show(Window.ConfirmRestart), Ui.Gold, Ui.Ink, 20);
+            Ui.Button(card, "Logout", Game.Practice ? "Rời vườn mẫu" : "Lưu và về trình đơn", 58, 543, 506, 55, Game.Leave, Ui.Teal, Ui.Cream, 20);
+            Ui.Button(card, "Quit", Game.Practice ? "Thoát game" : "Lưu và thoát game", 58, 618, 506, 55, Game.Exit, Ui.Red, Ui.Cream, 20);
+            Ui.Notice(card, notice.Length > 0 ? notice : "Esc để tiếp tục. Cây đã tưới vẫn lớn khi tạm dừng.", 22, 687, 578, 42, 18);
         }
     }
 

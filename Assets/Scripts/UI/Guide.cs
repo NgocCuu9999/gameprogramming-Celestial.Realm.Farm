@@ -21,17 +21,17 @@ namespace CelestialFarm
             Row(card, 0, Art.Item(Icon.Sprout), "Gieo, tưới, hái",
                 "Chọn hạt bằng phím 1 đến 5 hoặc lăn chuột. Nhấp ô trống để gieo, nhấp lần nữa để tưới, nhấp cây chín để hái. Phím E làm việc với ô hoặc nơi đứng gần.");
             Row(card, 1, Art.Symbol(Glyph.Book), Herbs.Count + " loài linh dược",
-                "Mỗi lần lên cấp mở thêm một loài và tặng 2 hạt. Loài thường chín sau vài phút, loài hiếm cần vài giờ đến vài ngày. Cây đã tưới vẫn lớn khi bạn thoát game.");
+                "Có 203 cây gốc, 12 giống trà, quả, cây thủy sinh và 12 dị chủng. T mở Dược Phổ để xem manh mối. Cây đã tưới vẫn lớn khi thoát game.");
             Row(card, 2, Art.Symbol(Glyph.Star), "Cấp độ và thuộc tính",
-                "Hái cây và diệt yêu quái đều cho tu vi và điểm thưởng. Mỗi cấp tặng 3 điểm thuộc tính, nhấn C để nâng. Kỹ năng Q, R, G mở ở cấp 2, 3, 5.");
+                "Hái cây và trấn yêu lấy tu vi. C nâng thuộc tính. Đầy tầng 20, mở Y để độ kiếp. Mỗi cảnh giới cho một phép mới, dùng từ phím 6 trở đi. Sau Trúc Cơ, chọn đạo tu và nhấn K dùng tuyệt kỹ.");
             Row(card, 3, Art.Symbol(Glyph.Sword), "Trấn yêu bảo vệ vườn",
-                "Yêu quái mạnh dần theo cấp của bạn, có loại yếu, tinh anh, thủ lĩnh và yêu vương. Nhấn Space khi nó vào tầm kiếm. Hết sinh lực là thất bại, F để dùng đan.");
+                "Tránh vùng đỏ, giữ Space để đánh, F hồi máu. Z mở trận pháp, V phóng lửa và sét. I xem kỳ ngộ, gọi trấn thủ từ cấp 5. N chọn linh thú.");
             Row(card, 4, Art.Symbol(Glyph.Sky), "Mùa, thời tiết, ngày đêm",
                 "Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh 25%, trời mưa tự tưới cả vườn, ban đêm yêu quái mạnh hơn. Nhấn L để xem.");
-            Row(card, 5, Art.Symbol(Glyph.Cauldron), "Các nơi trong cốc",
-                "Lò luyện đan pha thuốc tăng sức, Linh Tuyền hồi đầy máu, Đình Tọa Thiền chờ sáng hoặc tối, Khe Yêu Khí dụ yêu quái mạnh. Nhấp vào nơi đó để đi tới.");
+            Row(card, 5, Art.Symbol(Glyph.Cauldron), "Tiên lộ và luyện đan",
+                "Nhấn J để gặp Bạch Mi, nhận thưởng chương, rèn đồ, giao việc tông môn. Nhấn U để luyện tay, giữ Space tăng nhiệt, thả để hạ nhiệt, Enter kết đan.");
             Ui.Box(card, 36, 722, 1108, 62, Ui.Dark, true);
-            Ui.Center(card, "WASD đi   ·   E làm   ·   X nhổ   ·   T dược phổ   ·   B giỏ   ·   M chợ   ·   C thuộc tính   ·   L thiên thời   ·   Esc dừng",
+            Ui.Center(card, "WASD đi   ·   E làm   ·   X nhổ   ·   Q hái   ·   R tưới   ·   G gieo   ·   B giỏ   ·   M chợ   ·   L thiên thời   ·   Esc dừng",
                 50, 722, 1080, 60, 18, Ui.LightGold, true);
         }
 

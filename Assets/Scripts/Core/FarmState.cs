@@ -9,7 +9,7 @@ namespace CelestialFarm
     [Serializable]
     public sealed class Plot
     {
-        public int kind = -1;
+        public int kind = -1, signs;
         public bool watered;
         // A double, because a frame is lost in a float once a plant is days old.
         public double elapsed;
@@ -20,6 +20,7 @@ namespace CelestialFarm
         public void Plant(int seed, bool wet = false, double age = 0)
         {
             kind = seed;
+            signs = 0;
             watered = wet;
             elapsed = age;
         }
@@ -29,8 +30,9 @@ namespace CelestialFarm
     [Serializable]
     public sealed class FarmState
     {
-        public const int Version = 2, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
+        public const int Version = 3, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
         public int version = Version;
+        public Journey journey = new Journey();
         public int[] seeds = new int[Herbs.Count], stock = new int[Herbs.Count], sold = new int[Herbs.Count], grown = new int[Herbs.Count];
         public int[] quick = { 0, 1, 2, -1, -1 }, traits = new int[6];
         public float[] buffs = new float[3];
@@ -51,7 +53,15 @@ namespace CelestialFarm
         public int StockCount => Sum(stock);
         public int SeedCount => Sum(seeds);
         public int Varieties { get { int n = 0; foreach (int v in sold) if (v > 0) n++; return n; } }
-        public int OpenHerbs => Math.Min(Herbs.Count, Herbs.Starters + level - 1);
+        public int OpenHerbs
+        {
+            get
+            {
+                int total = Math.Min(Herbs.Classic, Herbs.Starters + level - 1);
+                foreach (int required in Herbs.BonusLevels) if (level >= required) total++;
+                return total + Journey.Bits(journey.discoveries);
+            }
+        }
         public int OpenPlots => Beds.Starting + expansions * Beds.PerBed;
         public int PillPrice => 12 + 3 * (level - 1);
         public bool IsPlaying => result == SeasonResult.Growing || result == SeasonResult.FreePlay;
@@ -68,7 +78,7 @@ namespace CelestialFarm
             get
             {
                 long sum = 0;
-                for (int i = 0; i < stock.Length; i++) sum += (long)stock[i] * Herbs.All[i].Price;
+                for (int i = 0; i < stock.Length; i++) if (stock[i] > 0) sum += Produce.Value(this, i, stock[i]);
                 return sum;
             }
         }
@@ -81,7 +91,7 @@ namespace CelestialFarm
         }
 
         public bool Unlocked(int plot) => plot >= 0 && plot < plots.Length && Beds.Of(plot) <= expansions;
-        public bool Opened(int kind) => Herbs.Exists(kind) && Herbs.LevelOf(kind) <= level;
+        public bool Opened(int kind) => Herbs.Exists(kind) && (kind < Herbs.Secret ? Herbs.LevelOf(kind) <= level : journey.Discovered(kind));
 
         public void AddScore(int points)
         {
@@ -119,6 +129,11 @@ namespace CelestialFarm
         public void Recover()
         {
             result = SeasonResult.Growing;
+            journey.trialRound = 0;
+            journey.snare = 0;
+            journey.festival = Festival.None;
+            journey.eventLeft = 0;
+            journey.eventIn = 65;
             foes.Clear();
             Array.Clear(sold, 0, sold.Length);
             stones -= stones / 5;
@@ -140,7 +155,21 @@ namespace CelestialFarm
         // Version 1 had three herbs, fifteen plots, five hearts and three levels. Nothing of it is thrown away.
         public bool Upgrade()
         {
-            if (version != 1) return version == Version;
+            if (version == Version) return true;
+            if (version == 2)
+            {
+                if (!Counts(seeds, Herbs.Classic) || !Counts(stock, Herbs.Classic) ||
+                    !Counts(sold, Herbs.Classic) || !Counts(grown, Herbs.Classic, 0, int.MaxValue)) return false;
+                Array.Resize(ref seeds, Herbs.Count);
+                Array.Resize(ref stock, Herbs.Count);
+                Array.Resize(ref sold, Herbs.Count);
+                Array.Resize(ref grown, Herbs.Count);
+                journey = new Journey();
+                version = Version;
+                return true;
+            }
+            if (version != 1) return false;
+            journey = new Journey();
             if (seeds?.Length != 3 || stock?.Length != 3 || sold?.Length != 3 || plots?.Length != 15 || Array.IndexOf(plots, null) >= 0 ||
                 health < 0 || health > 5 || expansions < 0 || expansions > 2 || exp < 0) return false;
             version = Version;
@@ -170,7 +199,7 @@ namespace CelestialFarm
             exp = traitPoints = 0;
             level = 1;
             int points = score, record = best;
-            if (earned > 0) new Cultivator(this).Gain(earned);
+            if (earned > 0) new Cultivator(this).RestoreExperience(earned);
             if (health > 0 && result == SeasonResult.Lost) health = 0;
             score = points;
             best = record;
@@ -196,7 +225,7 @@ namespace CelestialFarm
                 !Array.TrueForAll(buffs, b => InRange(b, 0, Furnace.Duration)) ||
                 plots == null || plots.Length != Beds.Count || !Herbs.Exists(selected) || foes == null || foes.Count > 6 ||
                 expansions < 0 || expansions > Beds.Expansions || level < 1 || level > Cultivator.MaxLevel ||
-                exp < 0 || (level < Cultivator.MaxLevel && exp >= Cultivator.Need(level)) || traitPoints < 0 ||
+                exp < 0 || (level < Cultivator.MaxLevel && exp >= Cultivator.Need(level) && !Cultivator.AtGate(this)) || traitPoints < 0 ||
                 traitPoints > Cultivator.PointsPerLevel * (level - 1) || !Enum.IsDefined(typeof(SeasonResult), result) ||
                 health < 0 || (health == 0) != (result == SeasonResult.Lost) || stones < 0 || stones > MaxStones ||
                 pills < 0 || score < 0 || best < 0 || harvests < 0 || order < 1 || repelled < 0 || savedUtc < 0 || dice == 0 ||
@@ -207,12 +236,13 @@ namespace CelestialFarm
                 !InRange(sowCooldown, 0, Field.SowDelay) || !InRange(wardCooldown, 0, 3) ||
                 !InRange(springCooldown, 0, Farm.SpringDelay) || !InRange(restCooldown, 0, Farm.RestDelay)) return false;
             var hero = new Cultivator(this);
+            if (journey == null || !journey.Valid(this)) return false;
             if (health > hero.MaxHealth || hero.SpentPoints + traitPoints != Cultivator.PointsPerLevel * (level - 1)) return false;
             foreach (var foe in foes) if (foe == null || !foe.Valid) return false;
             for (int i = 0; i < plots.Length; i++)
             {
                 var plot = plots[i];
-                if (plot == null || plot.kind < -1 || plot.kind >= Herbs.Count) return false;
+                if (plot == null || plot.kind < -1 || plot.kind >= Herbs.Count || plot.signs < 0 || plot.signs > 4095) return false;
                 if (plot.kind < 0)
                 {
                     if (plot.watered || plot.elapsed != 0) return false;

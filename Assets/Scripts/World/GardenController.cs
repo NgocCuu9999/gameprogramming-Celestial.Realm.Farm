@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CelestialFarm
 {
     // Turns input into calls of the rules and shows what came of it. The rules themselves live in Farm.
-    public sealed class GardenController : MonoBehaviour
+    public sealed partial class GardenController : MonoBehaviour
     {
         public GardenMap map;
         public PlayerMotor player;
@@ -20,6 +20,7 @@ namespace CelestialFarm
         public int Hovered { get; private set; } = -1;
         public Station NearStation { get; private set; }
         public string DisplayName => session.DisplayName;
+        public bool Practice => session.Practice;
         public bool NeedsRescue => Farm.Market.NeedsRescue;
         public bool Paused => !session || session.Loading || Farm == null || !State.IsPlaying || Panel != Window.None;
 
@@ -29,8 +30,9 @@ namespace CelestialFarm
         GardenDialogs dialogs;
         GardenEffects fx;
         SkyEffects sky;
-        int queued = -1, preferred = -1, gained;
-        Station queuedStation;
+        int preferred = -1, gained;
+        // What to do at the end of the way.
+        Action plan;
         float sinceSave;
         bool ready, dirty, night;
         Season season;
@@ -63,6 +65,7 @@ namespace CelestialFarm
             sky.Init(Farm, landscape, player.transform);
             gameObject.AddComponent<Wildlife>().Init(this);
             Farm.Hero.LevelGained += OnLevel;
+            InitJourney();
             (season, weather, night) = (Farm.Sky.Season, Farm.Sky.Weather, Farm.Sky.Night);
             if (session.Notice != null) { hud.Toast(session.Notice, 4); session.Notice = null; }
             Look();
@@ -73,6 +76,7 @@ namespace CelestialFarm
         void OnDestroy()
         {
             if (Farm != null) Farm.Hero.LevelGained -= OnLevel;
+            DetachJourney();
             SoundBus.Surround(Ambience.None);
         }
 
@@ -89,9 +93,14 @@ namespace CelestialFarm
             {
                 // Watered plants follow the real clock, no matter which window is open.
                 Farm.Field.Rest(dt);
+                if (Panel == Window.Journal) dialogs.Journal.TickFire(dt);
                 return;
             }
+            State.playerX = player.Position.x;
+            State.playerY = player.Position.y;
             Farm.Tick(dt);
+            TickJourney(dt);
+            if (Paused) return;
             player.speed = Farm.Hero.Speed;
             Battlefield.Tick();
             Announce();
@@ -127,6 +136,8 @@ namespace CelestialFarm
                 return true;
             }
             if (Panel == Window.ConfirmRestart || Panel == Window.ConfirmUproot) return true;
+            if (Farm.Alchemy.Running) return false;
+            if (JourneyShortcuts()) return true;
             if (Controls.Down(KeyCode.B)) return Toggle(Window.Bag);
             if (Controls.Down(KeyCode.M)) return Toggle(Window.Market);
             if (Controls.Down(KeyCode.T)) return Toggle(Window.Herbal);
@@ -148,7 +159,12 @@ namespace CelestialFarm
             if (Controls.Down(KeyCode.R)) Rain();
             if (Controls.Down(KeyCode.G)) Sow();
             if (Controls.Down(KeyCode.F)) Heal();
-            if (Controls.Down(KeyCode.Space)) Ward();
+            if (Controls.Down(KeyCode.Space) || Input.GetKey(KeyCode.Space) && State.wardCooldown <= 0) Ward();
+            if (Controls.Down(KeyCode.V)) Discharge();
+            if (Controls.Down(KeyCode.K)) CastTechnique();
+            for (int i = 0; i < QuickBar.Keys.Length; i++)
+                if (Controls.Down(QuickBar.Keys[i])) QuickCast((Rite)i);
+            if (Paused) return;
             if (Controls.Down(KeyCode.X)) AskUproot();
             for (int i = 0; i < FarmState.QuickSlots; i++)
                 if (Controls.Down(KeyCode.Alpha1 + i)) Select(i);
@@ -156,41 +172,41 @@ namespace CelestialFarm
             if (wheel != 0) Cycle(wheel < 0 ? 1 : -1);
         }
 
-        // What the player is standing next to.
+        // What the player is standing next to. E belongs to the nearest thing, so only one of the three stays set.
+        // The stone from the sky lies there for a minute only, so within reach it comes before everything else.
         void Look()
         {
             NearStation = null;
-            float best = float.MaxValue;
+            NearbyResident = -1;
+            Nearest = AtMeteor ? -1 : Closest();
+            if (AtMeteor) return;
+            float best = Nearest >= 0 ? Vector2.Distance(map.Center(Nearest), player.Position) : float.MaxValue;
             foreach (var station in Stations)
-                if (station.Near(player.Position) && station.Distance(player.Position) < best)
+                if (station.Near(player.Position) && station.Distance(player.Position) <= best)
                 {
                     best = station.Distance(player.Position);
                     NearStation = station;
+                    Nearest = -1;
                 }
-            Nearest = Closest();
-            if (NearStation && Nearest >= 0)
-            {
-                if (Vector2.Distance(map.Center(Nearest), player.Position) < best) NearStation = null;
-                else Nearest = -1;
-            }
+            NearbyResident = life ? life.People.Closest(player.Position, Mathf.Min(TalkReach, best)) : -1;
+            if (NearbyResident < 0) return;
+            NearStation = null;
+            Nearest = -1;
         }
 
         void DropPlans()
         {
-            preferred = queued = -1;
-            queuedStation = null;
+            preferred = -1;
+            plan = null;
         }
 
         void Arrive()
         {
-            if (player.WalkingTo || queued < 0 && !queuedStation) return;
-            int plot = queued;
-            var station = queuedStation;
-            queued = -1;
-            queuedStation = null;
-            if (!player.Arrived) hud.Toast("Đường bị chắn. Hãy đi vòng rồi thử lại.");
-            else if (station) Use(station);
-            else DoPlot(plot);
+            if (player.WalkingTo || plan == null) return;
+            var then = plan;
+            plan = null;
+            if (player.Arrived) then();
+            else hud.Toast("Đường bị chắn. Hãy đi vòng rồi thử lại.");
         }
 
         public void WalkTo(Vector2 point)
@@ -212,18 +228,19 @@ namespace CelestialFarm
                     else player.WalkTo(monster.Position);
                     return;
                 }
+            if (ClickValley(point)) return;
             Station station = null;
             foreach (var s in Stations)
                 if (s.Contains(point) && (!station || s.Position.y < station.Position.y)) station = s;
             if (station)
             {
                 if (station.Near(player.Position)) { player.Stop(); Use(station); return; }
-                queuedStation = station;
                 player.WalkTo(station.Spot);
+                plan = () => Use(station);
                 return;
             }
             int index = map.At(point);
-            if (index < 0) { WalkTo(point); return; }
+            if (index < 0) { if (!ClickPet(point)) WalkTo(point); return; }
             if (!State.Unlocked(index)) { ShowLand(); return; }
             if (CanReach(index))
             {
@@ -231,9 +248,9 @@ namespace CelestialFarm
                 DoPlot(index);
                 return;
             }
-            queued = index;
             var center = map.Center(index);
             player.WalkTo(center + new Vector2(player.Position.x < center.x ? -.52f : .52f, -.52f));
+            plan = () => DoPlot(index);
         }
 
         bool CanReach(int index) => index >= 0 && Vector2.Distance(player.Position, map.Center(index)) < ReachPlot;
@@ -258,9 +275,10 @@ namespace CelestialFarm
         {
             if (Paused) return;
             Look();
-            queued = -1;
-            queuedStation = null;
-            if (NearStation) { player.Stop(); Use(NearStation); }
+            plan = null;
+            if (AtMeteor) { player.Stop(); PickUp(); }
+            else if (NearbyResident >= 0) Meet(NearbyResident);
+            else if (NearStation) { player.Stop(); Use(NearStation); }
             else if (Nearest >= 0) { player.Stop(); DoPlot(Nearest); }
             else hud.Toast("Hãy đến gần ô đất hoặc một nơi có bảng tên.");
         }
@@ -373,10 +391,11 @@ namespace CelestialFarm
                     SoundBus.Play(Cue.Harvest);
                     fx.Burst(pos, Ui.LightGold, 17, .95f);
                     fx.Caption(pos, "+" + Farm.Field.LastAmount + " " + herb.Name + "  ·  +" + Farm.Field.LastExperience + " tu vi", Ui.LightGold);
+                    AnnounceHarvest();
                     break;
                 default: return;
             }
-            player.Act();
+            player.Work(outcome);
             map.Refresh(index);
             dirty = true;
             hud.Refresh();
@@ -388,7 +407,8 @@ namespace CelestialFarm
             if (index < 0 || State.plots[index].kind < 0) { hud.Toast("Đứng cạnh cây muốn nhổ rồi nhấn X."); return; }
             if (State.plots[index].Stage == Stage.Ripe) { DoPlot(index); return; }
             preferred = index;
-            Show(Window.ConfirmUproot, "Nhổ " + Herbs.All[State.plots[index].kind].Name + "? Cây chưa chín và hạt giống sẽ mất.");
+            Show(Window.ConfirmUproot, "Nhổ " + Herbs.All[State.plots[index].kind].Name + "? " + (State.level < Ascension.Required(Rite.Revive) ?
+                "Cây chưa chín và hạt giống sẽ mất." : "Phím " + QuickBar.Signs[(int)Rite.Revive] + " hồi sinh được cây này, cho đến khi bạn nhổ cây khác."));
         }
 
         public void Uproot()
@@ -425,7 +445,7 @@ namespace CelestialFarm
         void Announce()
         {
             var now = Farm.Sky;
-            SoundBus.Surround(now.Raining ? Ambience.Rain : now.Night && now.Season != Season.Winter ? Ambience.Crickets : Ambience.None);
+            SoundBus.Surround(now.Raining || State.journey.Trial ? Ambience.Rain : now.Night && now.Season != Season.Winter ? Ambience.Crickets : Ambience.None);
             if (now.Season != season) hud.Toast("Sang mùa " + Herbs.Name(now.Season) + ". Cây mùa " + Herbs.Name(now.Season) + " lớn nhanh hơn 25%.", 3.5f);
             else if (now.Weather != weather) hud.Toast(Almanac.Name(now.Weather) + "  ·  " + Almanac.Effect(now.Weather), 3.2f);
             else if (now.Night != night) hud.Toast(now.Night ? "Trời tối. Yêu quái mạnh và hung hơn, thưởng cũng nhiều hơn." : "Trời sáng. Một ngày mới trong cốc.", 3.2f);
@@ -441,6 +461,7 @@ namespace CelestialFarm
             Everywhere(at => fx.Burst(at, Ui.Mint, 6, .94f));
             hud.Toast("Phong Thuật  ·  Thu " + Farm.Field.LastAmount + " cây  ·  +" + Ui.Number(Farm.Field.LastExperience) + " tu vi");
             Cast();
+            AnnounceHarvest();
         }
 
         public void Rain()
@@ -567,10 +588,10 @@ namespace CelestialFarm
         public void Show(Window panel, string notice = "")
         {
             if (session.Loading || !State.IsPlaying) return;
+            if (panel != Window.Journal && Farm.Alchemy.Running) Farm.Alchemy.Cancel();
             Panel = panel;
             if (panel != Window.None) hud.HideToast();
-            queued = -1;
-            queuedStation = null;
+            plan = null;
             landscape.Frozen = panel != Window.None;
             player.Pause(landscape.Frozen);
             dialogs.Draw(panel, notice);
@@ -579,6 +600,7 @@ namespace CelestialFarm
 
         public void SaveButton()
         {
+            if (Practice) { Show(Window.Pause, "Vườn mẫu chỉ dùng thử và không ghi ra máy."); return; }
             if (Save()) Show(Window.Pause, "Đã lưu vườn trên máy.");
         }
 

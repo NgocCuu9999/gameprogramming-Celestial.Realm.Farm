@@ -37,7 +37,7 @@ namespace CelestialFarm.Editor
             PlayerSettings.runInBackground = false;
             PlayerSettings.forceSingleInstance = true;
             PlayerSettings.SplashScreen.show = false;
-            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.bundleVersion = "3.0.0";
             IncludeRuntimeShaders();
             AppIcon.Install();
             CreateScene(0, "Dawn");
@@ -112,7 +112,8 @@ namespace CelestialFarm.Editor
                 target = BuildTarget.StandaloneWindows64,
                 targetGroup = BuildTargetGroup.Standalone,
                 locationPathName = path + "/CelestialRealmFarm.exe",
-                options = BuildOptions.StrictMode,
+                // Unity keeps scenes from the last build, even broken ones. A player is always made from scratch.
+                options = BuildOptions.StrictMode | BuildOptions.CleanBuildCache,
                 extraScriptingDefines = capture ? new[] { "CELESTIAL_CAPTURE" } : Array.Empty<string>()
             };
             // Several capture modes and window sizes can run side by side. The release stays single instance.
@@ -132,6 +133,9 @@ namespace CelestialFarm.Editor
                 PlayerSettings.productName = product;
             }
             if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException(report.summary.result.ToString());
+            // Unity only warns about a scene that has lost its scripts. The player would then start with an empty menu.
+            if (report.steps.SelectMany(step => step.messages).Any(m => m.content.Contains("no valid script is attached")))
+                throw new BuildFailedException("A scene has lost a script. Let Unity import the project again, then repeat the build.");
             // Players do not need debug symbols, and Windows scans every new file before the first start.
             foreach (string symbols in Directory.GetFiles(path + "/CelestialRealmFarm_Data/Managed", "*.pdb"))
                 File.Delete(symbols);

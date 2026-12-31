@@ -48,7 +48,8 @@ namespace CelestialFarm
             MenuButton("Login", "Đăng nhập", 456, () => Form(false), true);
             MenuButton("Register", "Đăng ký", 543, () => Form(true), false);
             MenuButton("Guest", "Chơi khách", 630, Guest, false);
-            status = Ui.Center(content, "", 26, 715, 630, 51, 20, Ui.Cream, true);
+            Ui.Button(content, "Practice", "Thử vườn mẫu", 180, 715, 320, 53, OpenPractice, Ui.Teal, Ui.Cream, 21, Art.Symbol(Glyph.Meditate));
+            status = Ui.Center(content, "", 26, 769, 630, 30, 17, Ui.Cream, true);
             Ui.Shadow(status, Ui.Deep);
             Ui.Button(foot, "Guide", "Cẩm nang", 62, 805, 178, 54, OpenGuide, Ui.Dark, Ui.Cream, 20, Art.Item(Icon.Scroll));
             Ui.Button(foot, "Music", SoundBus.MusicOn ? "Nhạc bật" : "Nhạc tắt", 252, 805, 160, 54,
@@ -70,6 +71,27 @@ namespace CelestialFarm
                 primary ? Ui.Deep : Ui.Cream, 27);
             for (int i = 0; i < 2; i++)
                 Ui.Image(b.transform, "Star", Art.Sparkle, i == 0 ? 28 : 334, 22, 22, 22, primary ? Ui.Teal : Ui.Gold);
+        }
+
+        void OpenPractice()
+        {
+            if (busy || guide) return;
+            guide = true;
+            var panel = Guide.Modal(overlay, "Practice garden", "Chọn vườn mẫu", 1080, 612, CloseGuide);
+            string[] names = { "Độ thiên kiếp", "Trấn thủ bốn mùa", "Khai tông lập phái" };
+            string[] notes = { "Dùng Y mở cảnh giới. Di chuyển né ba đợt sét để vào Trúc Cơ.", "Chọn đạo tu, lập trận và mang linh thú đi đánh trấn thủ bằng phím I.", "Mở J, đến Tông môn và giao việc cho ba đệ tử. Dùng Y thử đủ phép." };
+            int[] levels = { 20, 61, 201 };
+            Sprite[] icons = { Art.Symbol(Glyph.Storm), Art.SpiritArt(24), Art.SpiritArt(12) };
+            for (int i = 0; i < 3; i++)
+            {
+                int level = levels[i], x = 36 + i * 340;
+                Ui.Box(panel, x, 118, 328, 396, Ui.Paper);
+                Ui.IconImage(panel, icons[i], x + 90, 127, 145);
+                Ui.Center(panel, names[i], x + 12, 276, 304, 48, 24, Ui.Teal, true);
+                Ui.Fit(Ui.Center(panel, notes[i], x + 21, 324, 286, 92, 18, Ui.Ink), 15);
+                Ui.Button(panel, "Sample " + level, "Chơi cấp " + level, x + 20, 435, 288, 58, () => session.TryGarden(level), Ui.Dark, Ui.LightGold, 22);
+            }
+            Ui.Center(panel, "Chơi thử không lưu. Tài khoản và vườn khách giữ nguyên.", 30, 535, 1020, 48, 21, Ui.Teal, true);
         }
 
         void OpenGuide()

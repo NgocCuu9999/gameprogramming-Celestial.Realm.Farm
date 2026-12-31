@@ -37,7 +37,7 @@ namespace CelestialFarm
         {
             if (!s.IsPlaying) return Outcome.None;
             if (Available(brew) < Amount(brew)) return Outcome.NoItems;
-            for (int left = Amount(brew); left > 0; left--) s.stock[Cheapest(brew)]--;
+            for (int left = Amount(brew); left > 0; left--) Produce.Value(s, Cheapest(brew), 1, true);
             if (brew == Brew.Healing) s.pills += PillsPerBatch;
             else s.buffs[(int)brew] = Duration;
             return Outcome.Brew;

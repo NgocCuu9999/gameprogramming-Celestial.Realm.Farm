@@ -15,7 +15,9 @@ namespace CelestialFarm
         public static GameSession Current { get; private set; }
         public LocalStore Store { get; private set; }
         public string Account { get; private set; }
-        public string DisplayName => Account == LocalStore.Guest ? "Khách" : Account;
+        int practiceLevel;
+        public bool Practice => practiceLevel != 0;
+        public string DisplayName => Practice ? "Vườn mẫu" : Account == LocalStore.Guest ? "Khách" : Account;
         public Farm Farm { get; private set; }
         public FarmState State => Farm?.State;
         public bool Loading { get; private set; }
@@ -62,9 +64,22 @@ namespace CelestialFarm
         {
             var data = Store.Load(name, Now, out bool recovered);
             Store.Save(name, data, Now);
+            practiceLevel = 0;
             Account = name;
             Farm = new Farm(data);
             Notice = recovered ? "Đã khôi phục vườn từ bản sao lưu." : null;
+        }
+
+        public void TryGarden(int level)
+        {
+            var garden = PracticeGarden.Create(level);
+            practiceLevel = level;
+            Farm = new Farm(garden);
+            Account = null;
+            Notice = level == 20 ? "Vườn mẫu không lưu  ·  Nhấn Y để độ kiếp." :
+                level == 61 ? "Vườn mẫu không lưu  ·  Nhấn I gọi trấn thủ hoặc J chọn đạo." :
+                "Vườn mẫu không lưu  ·  Nhấn J để khai tông và giao việc.";
+            Enter();
         }
 
         public void Enter() => Travel(State.IsPlaying ? "Garden" : "Result");
@@ -72,7 +87,7 @@ namespace CelestialFarm
         public bool Save(out string error)
         {
             error = null;
-            if (Farm == null) return true;
+            if (Farm == null || Practice) return true;
             try
             {
                 Store.Save(Account, State, Now);
@@ -94,7 +109,7 @@ namespace CelestialFarm
         // The regular save while playing. The disk is slow, so the answer comes later through SaveTrouble.
         public void SaveAside()
         {
-            if (Farm == null || !aside.IsCompleted) return;
+            if (Farm == null || Practice || !aside.IsCompleted) return;
             try { aside = Store.SaveAside(Account, State, Now); }
             catch (ProfileException ex) { aside = Task.FromException(ex); }
         }
@@ -111,7 +126,7 @@ namespace CelestialFarm
         public bool Restart(out string error)
         {
             var previous = Farm;
-            Farm = new Farm(FarmState.NewGame(State, LocalStore.Seed(Now)));
+            Farm = new Farm(Practice ? PracticeGarden.Create(practiceLevel) : FarmState.NewGame(State, LocalStore.Seed(Now)));
             if (!Save(out error)) { Farm = previous; return false; }
             Travel("Garden");
             return true;
@@ -130,6 +145,7 @@ namespace CelestialFarm
         public void LogOut()
         {
             Farm = null;
+            practiceLevel = 0;
             Account = null;
             Notice = null;
             Travel("MainMenu");

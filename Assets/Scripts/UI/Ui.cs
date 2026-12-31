@@ -140,6 +140,28 @@ namespace CelestialFarm
             label.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
+        // How wide a sentence is on one line at the full size of its label.
+        public static float Length(Text label, string sentence)
+        {
+            var settings = label.GetGenerationSettings(Vector2.zero);
+            settings.resizeTextForBestFit = false;
+            return label.cachedTextGeneratorForLayout.GetPreferredWidth(sentence, settings) / label.pixelsPerUnit;
+        }
+
+        // Two lines of about the same length. A message in parts is broken between two of them, a sentence between two words.
+        public static string Halves(string message)
+        {
+            foreach (string gap in new[] { "  ·  ", " " })
+            {
+                int best = -1;
+                float middle = (message.Length - gap.Length) / 2f;
+                for (int at = message.IndexOf(gap); at >= 0; at = message.IndexOf(gap, at + 1))
+                    if (best < 0 || Mathf.Abs(at - middle) < Mathf.Abs(best - middle)) best = at;
+                if (best >= 0) return message.Substring(0, best) + "\n" + message.Substring(best + gap.Length);
+            }
+            return message;
+        }
+
         public static void Shadow(Graphic item, Color color, float x = 0, float y = -3)
         {
             var shadow = item.gameObject.AddComponent<Shadow>();

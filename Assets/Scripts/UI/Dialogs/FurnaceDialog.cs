@@ -28,7 +28,9 @@ namespace CelestialFarm
                 Ui.Available(Ui.Button(card, "Brew " + i, "Luyện", 752, y + 23, 188, 56, () => Game.Brew(brew), Ui.Teal, Ui.Cream, 22, Art.Symbol(Glyph.Cauldron)), have >= need);
             }
             Ui.Notice(card, notice.Length > 0 ? notice : "Lò dùng những cây rẻ nhất trong giỏ trước.", 40, 572, 920, 40, 19);
-            Ui.Button(card, "Return", "Về vườn", 396, 618, 208, 50, Close);
+            Ui.Button(card, "Return", "Về vườn", 200, 618, 225, 50, Close);
+            Ui.Button(card, "Advanced furnace", "Luyện nâng cao   U", 446, 618, 354, 50,
+                () => Game.Journal(JourneyTab.Alchemy), Ui.Gold, Ui.Deep, 21, Art.Symbol(Glyph.Cauldron));
         }
     }
 }

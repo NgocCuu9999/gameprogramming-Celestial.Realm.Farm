@@ -46,15 +46,19 @@ namespace CelestialFarm
             string[] names =
             {
                 "Sinh lực tối đa", "Hồi máu mỗi giây", "Công kích", "Thời gian mỗi đòn", "Chí mạng", "Phòng ngự", "Né tránh", "Tốc độ đi",
-                "Tu vi nhận được", "Tốc độ hồi kỹ năng", "Tốc độ cây lớn", "Cơ hội hái đôi", "Yêu quái đã trấn", "Cây đã hái"
+                "Tu vi nhận được", "Tốc độ hồi kỹ năng", "Tốc độ cây lớn", "Cơ hội hái đôi", "Yêu quái đã trấn", "Cây đã hái",
+                "Đạo tu", "Pháp bảo đang mang"
             };
+            var j = S.journey;
             string[] values =
             {
                 Ui.Number(hero.MaxHealth), Decimal(hero.Recovery), Ui.Number(hero.Attack), Decimal(hero.StrikeDelay) + "s", Percent(hero.Critical),
                 Ui.Number(hero.Defence), Percent(hero.Dodge), Decimal(hero.Speed), Percent(hero.ExperienceFactor),
-                Percent(hero.CooldownFactor), Percent(hero.GrowthFactor), Percent(hero.DoubleHarvest), Ui.Number(S.repelled), Ui.Number(S.harvests)
+                Percent(hero.CooldownFactor), Percent(hero.GrowthFactor), Percent(hero.DoubleHarvest), Ui.Number(S.repelled), Ui.Number(S.harvests),
+                j.path == PathKind.None ? S.level < 21 ? "Mở ở cấp 21" : "Chưa chọn" : Ascension.Paths[(int)j.path] + ", " + Journey.Bits(j.skills) + "/4 chiêu",
+                Journey.Bits(j.equipped) + " / 3 món"
             };
-            for (int i = 0; i < names.Length; i++) Fact(card, names[i], values[i], x + 26, 158 + 38 * i, w - 52);
+            for (int i = 0; i < names.Length; i++) Fact(card, names[i], values[i], x + 26, 155 + 34 * i, w - 52);
         }
     }
 }

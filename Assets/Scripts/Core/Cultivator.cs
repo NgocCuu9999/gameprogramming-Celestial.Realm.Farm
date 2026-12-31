@@ -7,7 +7,7 @@ namespace CelestialFarm
     // Levels, attributes and everything that follows from them.
     public sealed class Cultivator
     {
-        public const int MaxLevel = Herbs.Count - Herbs.Starters + 1, StartHealth = 550, PointsPerLevel = 3, TraitLimit = 100;
+        public const int MaxLevel = Herbs.Classic - Herbs.Starters + 1, StartHealth = 550, PointsPerLevel = 3, TraitLimit = 100;
         static readonly string[] Realms =
         {
             "Luyện Khí", "Trúc Cơ", "Kim Đan", "Nguyên Anh", "Hóa Thần", "Luyện Hư", "Hợp Thể", "Đại Thừa", "Độ Kiếp", "Chân Tiên"
@@ -39,40 +39,77 @@ namespace CelestialFarm
 
         int T(Trait trait) => s.traits[(int)trait];
         public int MaxHealth => StartHealth + 12 * (s.level - 1) + 24 * T(Trait.Body);
-        public int Attack => (int)((45 + 3 * (s.level - 1) + 5 * T(Trait.Power)) * (s.buffs[(int)Brew.Might] > 0 ? 1.3f : 1));
-        public int Defence => 10 + (s.level - 1) + 3 * T(Trait.Guard);
-        public float Speed => 4.8f + .016f * T(Trait.Agility);
+        Journey J => s.journey;
+        public int Attack => (int)((45 + 3 * (s.level - 1) + 5 * T(Trait.Power)) * (s.buffs[(int)Brew.Might] > 0 ? 1.3f : 1) *
+            (1 + .08f * J.Gear(Relic.Sword) + (J.Skill(PathKind.Sword, 0) ? .18f : 0) +
+             (J.fusion > 0 ? .45f : 0) + (J.path == PathKind.Sword && J.techniqueTime > 0 ? .6f : 0)));
+        public int Defence => 10 + (s.level - 1) + 3 * T(Trait.Guard) + J.Gear(Relic.Robe) * (6 + s.level / 3);
+        public float Speed => (4.8f + .016f * T(Trait.Agility)) * (J.mounted && s.level >= 21 ? 1.52f : 1) * (J.snare > 0 ? .55f : 1);
         public float Dodge => .02f + .0033f * T(Trait.Agility);
-        public float Critical => .05f + .004f * T(Trait.Agility);
-        public float StrikeDelay => 1.1f * (1 - .0045f * T(Trait.Agility));
-        public float ExperienceFactor => (1 + .015f * T(Trait.Insight)) * (s.buffs[(int)Brew.Insight] > 0 ? 1.5f : 1);
-        public float CooldownFactor => 1 + .006f * T(Trait.Insight);
-        public float GrowthFactor => 1 + .01f * T(Trait.Root);
-        public float DoubleHarvest => .005f * T(Trait.Root);
+        public float Critical => .05f + .004f * T(Trait.Agility) + (J.Skill(PathKind.Sword, 1) ? .22f : 0);
+        public float StrikeDelay => 1.1f * (1 - .0045f * T(Trait.Agility)) * (J.Skill(PathKind.Sword, 2) ? .8f : 1);
+        public float ExperienceFactor => (1 + .015f * T(Trait.Insight)) * (s.buffs[(int)Brew.Insight] > 0 ? 1.5f : 1) *
+            (J.focus > 0 ? 1.3f : 1) * (Arrays.Has(s, Formation.Insight) ? 1 + .25f * Arrays.Strength(s) : 1);
+        public float CooldownFactor => 1 + .006f * T(Trait.Insight) + J.Gear(Relic.Bell) * .07f;
+        public float GrowthFactor => 1 + .01f * T(Trait.Root) + (J.Skill(PathKind.Wood, 0) ? .25f : 0) + .08f * J.Gear(Relic.Fan);
+        public float DoubleHarvest => .005f * T(Trait.Root) + (J.Skill(PathKind.Wood, 1) ? .18f : 0);
         public float Recovery => MaxHealth * (.0025f + .00006f * T(Trait.Body));
         public int SpentPoints { get { int n = 0; foreach (int t in s.traits) n += t; return n; } }
         public int ResetPrice => 50 * s.level;
         public bool AtPeak => s.level >= MaxLevel;
+        public static bool AtGate(FarmState state) => state.level > 0 && state.level < MaxLevel && state.level % 20 == 0 && state.exp == Need(state.level);
+        public bool Waiting => AtGate(s);
         public float Progress => AtPeak ? 1 : (float)s.exp / Need(s.level);
 
         public int Gain(int experience, float factor = 1)
         {
             int amount = Math.Max(1, (int)Math.Round(experience * ExperienceFactor * factor));
             if (AtPeak) return amount;
-            s.exp += amount;
-            while (!AtPeak && s.exp >= Need(s.level))
-            {
-                s.exp -= Need(s.level);
-                s.level++;
-                s.traitPoints += PointsPerLevel;
-                s.AddScore(LevelBonus(s.level));
-                int herb = Herbs.OpenedAt(s.level);
-                if (herb >= 0) s.seeds[herb] += 2;
-                s.health = MaxHealth;
-                LevelGained?.Invoke(s.level);
-            }
-            if (AtPeak) s.exp = 0;
+            Award(amount, false);
             return amount;
+        }
+
+        // Used only for conversion of version 1 gardens. An existing realm is never taken away.
+        internal void RestoreExperience(int amount) => Award(amount, true);
+
+        internal void Breakthrough()
+        {
+            if (!Waiting) return;
+            int extra = J.gateReserve;
+            J.gateReserve = 0;
+            s.exp = 0;
+            Advance();
+            Award(extra, false);
+        }
+
+        void Award(int amount, bool migration)
+        {
+            long pool = (long)s.exp + amount;
+            while (!AtPeak && pool >= Need(s.level))
+            {
+                pool -= Need(s.level);
+                if (!migration && s.level % 20 == 0)
+                {
+                    s.exp = Need(s.level);
+                    J.gateReserve = (int)Math.Min(s.exp * 2L, J.gateReserve + pool);
+                    return;
+                }
+                Advance();
+            }
+            s.exp = AtPeak ? 0 : (int)pool;
+        }
+
+        void Advance()
+        {
+            s.level++;
+            s.traitPoints += PointsPerLevel;
+            s.AddScore(LevelBonus(s.level));
+            int herb = Herbs.OpenedAt(s.level);
+            if (herb >= 0) s.seeds[herb] += 2;
+            for (int i = 0; i < Herbs.Extra; i++)
+                if (Herbs.BonusLevels[i] == s.level) s.seeds[Herbs.Classic + i] += 2;
+            s.health = MaxHealth;
+            LevelGained?.Invoke(s.level);
         }
 
         public Outcome Raise(Trait trait, int amount = 1)

@@ -18,7 +18,7 @@ namespace CelestialFarm
     // No user credentials, production profiles, or test hooks are included in the release build.
     public sealed class Showcase : MonoBehaviour
     {
-        string output;
+        string output, part = "";
         GardenController garden;
         GameSession Session => GameSession.Current;
         bool recording, finished, fighting, wide;
@@ -50,6 +50,8 @@ namespace CelestialFarm
             DontDestroyOnLoad(driver);
             driver.output = dest;
             driver.recording = args.Contains("-tour");
+            int only = Array.IndexOf(args, "-part");
+            if (only > 0) driver.part = args[only + 1];
             Application.runInBackground = true;
             QualitySettings.vSyncCount = 0;
             Application.logMessageReceived += driver.HandleError;
@@ -98,7 +100,10 @@ namespace CelestialFarm
                 captionText = Ui.Center(caption, "", 20, 0, 812, 52, 23, Ui.LightGold, true);
                 Ui.Fit(captionText, 15);
                 caption.gameObject.SetActive(false);
-                Directory.CreateDirectory(Path.Combine(output, "Frames"));
+                // Pictures of a longer recording must not end up in this one.
+                string stills = Path.Combine(output, "Frames");
+                if (Directory.Exists(stills)) Directory.Delete(stills, true);
+                Directory.CreateDirectory(stills);
                 audio = File.Create(Path.Combine(output, "mix.f32"));
                 bool enabled = AudioRenderer.Start();
                 Debug.Log("Capturing audio: " + enabled + ", rate: " + AudioSettings.outputSampleRate);
@@ -106,22 +111,36 @@ namespace CelestialFarm
             }
 
             yield return new WaitForSeconds(.24f);
-            yield return Opening();
-            yield return Beginner();
-            yield return Master();
-            if (!recording) yield return Endings();
+            // Several processes can each play one part. Without a choice, one process plays them all.
+            if (Plays("start"))
+            {
+                yield return Opening();
+                yield return Beginner();
+            }
+            if (Plays("master")) yield return Master();
+            if (Plays("journey")) yield return NewMechanics();
+            if (Plays("wonders")) yield return Wonders();
+            if (Plays("end"))
+            {
+                if (recording) yield return Finish();
+                else yield return Endings();
+            }
             finished = true;
             yield return null;
             yield return null;
             if (audio != null) { AudioRenderer.Stop(); audio.Dispose(); }
             Task.WaitAll(writes.ToArray());
             if (Directory.Exists(GameSession.TestDirectory)) Directory.Delete(GameSession.TestDirectory, true);
+            // One part ends in the menu, where no garden is open.
+            var last = Session.State;
             string report = "PASS | " + Screen.width + "x" + Screen.height + " | Frames " + frames +
-                " | Audio " + AudioSettings.outputSampleRate + " | Level " + Session.State.level + " | Best " + Session.State.best;
-            File.WriteAllText(Path.Combine(output, "result.txt"), report);
+                " | Audio " + AudioSettings.outputSampleRate + (last == null ? "" : " | Level " + last.level + " | Best " + last.best);
+            File.WriteAllText(Path.Combine(output, "result" + (part.Length > 0 ? "-" + part : "") + ".txt"), report);
             Debug.Log(report);
             Application.Quit();
         }
+
+        bool Plays(string name) => part.Length == 0 || part == name;
 
         IEnumerator Opening()
         {
@@ -239,7 +258,9 @@ namespace CelestialFarm
         {
             var s = FarmState.NewGame(null, 77);
             var farm = new Farm(s);
-            while (s.level < 64) farm.Hero.Gain(Cultivator.Need(s.level) - s.exp);
+            s.level = 64;
+            s.traitPoints = 63 * Cultivator.PointsPerLevel;
+            for (int i = 2; i <= s.level; i++) s.seeds[Herbs.OpenedAt(i)] = 2;
             s.exp = Cultivator.Need(64) / 3;
             int[] spend = { 40, 45, 26, 24, 18, 24 };
             for (int i = 0; i < 6; i++) farm.Hero.Raise((Trait)i, spend[i]);
@@ -293,7 +314,7 @@ namespace CelestialFarm
             yield return Hold(2);
             yield return Tour(new Vector2(3.4f, -2.7f), "14-Plaza");
             yield return Tour(new Vector2(8.7f, 2.7f), "15-East");
-            Say("Dược Phổ: 203 loài, mỗi cấp mở một loài", 4);
+            Say("Dược Phổ: 227 loài, trong đó có 12 dị chủng", 4);
             Click("Herbal");
             yield return Hold(1.4f);
             yield return Photo("16-Herbal");
@@ -357,7 +378,276 @@ namespace CelestialFarm
             yield return new WaitForSeconds(1.4f);
             yield return Photo("28-Night");
             yield return Hold(3);
-            if (recording) yield return Finish();
+        }
+
+        IEnumerator NewMechanics()
+        {
+            fighting = false;
+            var demo = PracticeGarden.Create(20);
+            demo.journey.eventIn = 150;
+            demo.playerX = -5.8f;
+            demo.playerY = -2.55f;
+            yield return Load(demo);
+            Say("Vườn mẫu  ·  Ba cây đúng vị trí tạo thành trận pháp", 3);
+            yield return Hold(1.8f);
+            yield return Photo("34-Arrays");
+            garden.Journal(JourneyTab.Formations);
+            yield return Photo("35-Formations");
+            yield return Hold(2.7f);
+            Click("Tab 2");
+            yield return Photo("36-Laboratory");
+            yield return Hold(1.7f);
+            Say("Giữ kim trong khoảng xanh để luyện đan", 4);
+            Controls.FireAssist = true;
+            Click("Catalyst");
+            yield return Photo("51-Ingredients");
+            yield return Hold(1.2f);
+            Click("Ingredient 203");
+            Click("Manual batch");
+            yield return new WaitForSeconds(2.1f);
+            yield return Photo("37-Heat");
+            yield return new WaitForSeconds(5.3f);
+            Controls.FireAssist = false;
+            Require(garden.Farm.Alchemy.Result == Batch.Perfect, "Heated the furnace by hand");
+            yield return Hold(1);
+            Click("Tab 6");
+            yield return Photo("38-Realm");
+            yield return Hold(2);
+            Click("Begin trial");
+            Require(garden.State.journey.Trial, "Started a trial");
+            Say("Độ thiên kiếp  ·  Di chuyển khỏi vòng sét", 5);
+            for (int i = 0; i < 3; i++)
+            {
+                yield return new WaitForSeconds(.33f);
+                garden.WalkTo(new Vector2(i % 2 == 0 ? -3.2f : -6.2f, -2.61f));
+                if (i == 0) { yield return new WaitForSeconds(.3f); yield return Photo("39-Trial"); }
+                if (i == 1)
+                {
+                    yield return new WaitForSeconds(.3f);
+                    yield return Photo("53-Storm");
+                    while (!garden.State.journey.trialHit) yield return null;
+                    yield return Photo("54-Lightning");
+                }
+                while (garden.State.journey.trialRound == i + 1) yield return null;
+            }
+            Require(garden.State.level == 21 && !garden.State.journey.Trial, "Won trial");
+            yield return new WaitForSeconds(.5f);
+            yield return Photo("55-Breakthrough");
+            yield return Hold(2);
+
+            yield return Load(PracticeGarden.Create(61));
+            Click("Meet fox");
+            yield return Photo("52-Fox");
+            yield return Hold(1.4f);
+            Click("Visit service");
+            yield return Photo("40-Journal");
+            Click("Tab 7");
+            Click("Path 4");
+            Click("Choose path");
+            for (int k = 0; k < 4; k++) Click("Learn " + k);
+            Say("Năm đạo tu với kỹ năng riêng", 2);
+            yield return Photo("41-Paths");
+            yield return Hold(2);
+            Click("Tab 3");
+            Click("Partner 0");
+            Click("Partner 4");
+            Click("Feed 0");
+            yield return Photo("42-Pets");
+            yield return Hold(2.3f);
+            Click("Tab 4");
+            Click("Forge 0");
+            Click("Forge 1");
+            Click("Forge 2");
+            yield return Photo("43-Forge");
+            yield return Hold(2.1f);
+            Click("Tab 8");
+            yield return Photo("44-Awards");
+            Click("Tab 5");
+            yield return Photo("45-Events");
+            yield return Hold(1.3f);
+            Click("Challenge");
+            Require(garden.Farm.Battle.BossActive, "Season boss");
+            Say("Trấn thủ mùa xuân  ·  Linh thú cùng chiến đấu", 3.8f);
+            yield return new WaitForSeconds(1);
+            yield return Photo("46-Boss");
+            garden.Discharge();
+            yield return new WaitForSeconds(.08f);
+            yield return Photo("56-Discharge");
+            fighting = true;
+            yield return Hunt(garden.State.played + 45);
+            Require(!garden.Farm.Battle.BossActive, "Boss defeated");
+            fighting = false;
+            yield return Hold(1);
+            garden.Farm.Events.Begin(Festival.Trader);
+            garden.Journal(JourneyTab.Events);
+            yield return Photo("47-Trader");
+            Click("Event offer 0");
+            Click("Event offer 3");
+            Require(garden.State.journey.enchanted != 0, "Bought the merchant's relic");
+            Click("Close");
+            Click("Herbal");
+            Click("Filter 9");
+            Click("Herb 218");
+            yield return Photo("48-Hybrids");
+            yield return Hold(1.6f);
+            Click("Close");
+            yield return Load(PracticeGarden.Create(201));
+            garden.Journal(JourneyTab.Sect);
+            Say("Tiên Đế  ·  Lập tông môn, giao việc cho đệ tử", 3);
+            Click("Found sect");
+            for (int n = 0; n < 3; n++) { Click("Recruit " + n); Click("Duty " + n + " " + (n+1)); }
+            yield return Photo("49-Sect");
+            yield return Hold(2.5f);
+            Click("Tab 0");
+            Click("Advance story");
+            yield return Photo("50-Epilogue");
+            yield return Hold(2.2f);
+            Click("Close");
+        }
+
+        IEnumerator Walked()
+        {
+            yield return null;
+            while (garden.player.WalkingTo) yield return null;
+            yield return new WaitForSeconds(.3f);
+        }
+
+        // The event that runs ends now, and the next one starts only when it is called.
+        IEnumerator Next(Festival kind)
+        {
+            garden.State.journey.eventLeft = garden.State.journey.festival == Festival.None ? 0 : .01f;
+            yield return new WaitForSeconds(.1f);
+            garden.State.journey.eventIn = 900;
+            garden.State.threatIn = 60;
+            Require(garden.Farm.Events.Begin(kind), "Event " + kind);
+        }
+
+        // Residents, powers and events, each where it happens in the garden.
+        IEnumerator Wonders()
+        {
+            fighting = false;
+            var sect = PracticeGarden.Create(201);
+            var j = sect.journey;
+            j.founded = true;
+            j.students = 7;
+            for (int i = 0; i < 3; i++) j.disciples[i] = i + 1;
+            j.path = PathKind.Sword;
+            j.skills = 15;
+            j.party = 1 << (int)Spirit.Tiger;
+            j.eventIn = 900;
+            sect.threatIn = 60;
+            sect.playerX = 2.6f;
+            sect.playerY = -.3f;
+            yield return Load(sect);
+            Say("Cư dân trong cốc  ·  Đến gần rồi nhấn E để trò chuyện", 3);
+            yield return new WaitForSeconds(.6f);
+            yield return Photo("57-Residents");
+            yield return Hold(1.2f);
+            garden.ClickWorld(garden.People.Feet(1) + Vector2.up * .6f);
+            yield return Walked();
+            yield return Photo("58-Talk");
+            yield return Hold(2);
+            Click("Goodbye");
+            yield return new WaitForSeconds(.4f);
+            yield return Photo("59-Name");
+            Say("Mỗi cảnh giới mở một thần thông, dùng ngay bằng một phím", 4);
+            foreach (var rite in new[] { Rite.Flight, Rite.Blades, Rite.Clone, Rite.Union, Rite.Time })
+            {
+                garden.QuickCast(rite);
+                yield return Hold(.5f);
+            }
+            garden.CastTechnique();
+            garden.State.journey.snare = 6;
+            garden.State.buffs[0] = garden.State.buffs[1] = 120;
+            yield return new WaitForSeconds(.5f);
+            yield return Photo("60-Powers");
+            garden.WalkTo(new Vector2(-3.2f, -2.55f));
+            yield return Walked();
+            yield return Next(Festival.Meteor);
+            Say("Kỳ ngộ  ·  Thiên thạch rơi xuống vườn", 3);
+            yield return new WaitForSeconds(.84f);
+            yield return Photo("61-Falling");
+            yield return new WaitForSeconds(.6f);
+            yield return Photo("62-Landed");
+            garden.WalkToMeteor();
+            yield return Walked();
+            Require(!garden.Farm.Events.Meteor, "Picked up the stone");
+            yield return Hold(1);
+            yield return Next(Festival.BloodMoon);
+            Say("Kỳ ngộ  ·  Huyết Nguyệt nhuộm đỏ dược cốc", 3);
+            yield return new WaitForSeconds(2);
+            yield return Photo("63-BloodMoon");
+            yield return Hold(1);
+            yield return Next(Festival.Bloom);
+            Say("Kỳ ngộ  ·  Linh khí bạo phát, cây lớn nhanh", 3);
+            yield return new WaitForSeconds(2);
+            yield return Photo("64-Bloom");
+            yield return Hold(1);
+            yield return Next(Festival.Visitor);
+            garden.WalkTo(garden.People.Feet(Residents.Beast) + new Vector2(1.7f, .3f));
+            Say("Kỳ ngộ  ·  Thần thú đến kết duyên", 3);
+            yield return Walked();
+            yield return Photo("65-Visitor");
+            yield return Hold(1);
+            yield return Next(Festival.Trader);
+            garden.WalkTo(garden.People.Feet(0) + new Vector2(.5f, -.55f));
+            yield return Walked();
+            yield return new WaitForSeconds(.4f);
+            yield return Photo("66-Trader");
+            yield return Hold(1);
+            yield return Next(Festival.Contest);
+            Say("Đại hội luyện đan  ·  Chấm điểm mẻ luyện tay", 4);
+            garden.Journal(JourneyTab.Events);
+            yield return Photo("67-Contest");
+            yield return Hold(1);
+            Click("Contest");
+            Click("Formula 2");
+            Controls.FireAssist = true;
+            Click("Catalyst");
+            Click("Ingredient 203");
+            Click("Manual batch");
+            yield return new WaitForSeconds(7.3f);
+            Controls.FireAssist = false;
+            Require(garden.State.journey.contestBest > 0, "The batch was judged");
+            yield return Photo("68-Judged");
+            Click("Tab 5");
+            yield return Photo("69-Ranking");
+            yield return Hold(1.6f);
+            Click("Return to garden");
+            yield return Next(Festival.Invasion);
+            Say("Ma khí xâm nhập  ·  Hạ ba yêu quái trước khi hết giờ", 4);
+            // A picture shows two monsters at once. The video does not wait for the second one.
+            float until = garden.State.played + 20;
+            while (garden.State.foes.Count < (recording ? 1 : 2) && garden.State.played < until) yield return null;
+            yield return new WaitForSeconds(1);
+            yield return Photo("70-Invasion");
+            fighting = true;
+            until = garden.State.played + 45;
+            while (garden.State.journey.killsInEvent < 3 && garden.State.played < until)
+            {
+                yield return Hunt(until);
+                yield return null;
+            }
+            Require(garden.State.journey.killsInEvent >= 3, "Drove the monsters out");
+            fighting = false;
+            yield return Hold(1);
+            garden.State.foes.Clear();
+            Click("Shop");
+            Click("Shelf 0");
+            Click("Filter 6");
+            yield return Photo("71-Filters");
+            Click("Close");
+            if (recording) yield break;
+            // The lord of winter, with a low sun and snow.
+            var winter = PracticeGarden.Create(61);
+            winter.clock = 3 * Almanac.SeasonDays * Almanac.DaySeconds + 60;
+            winter.weather = (int)Weather.Snow;
+            winter.weatherLeft = 200;
+            winter.journey.eventIn = 900;
+            yield return Load(winter);
+            garden.Challenge();
+            yield return new WaitForSeconds(1.4f);
+            yield return Photo("72-WinterLord");
         }
 
         // Walks up to the monster with clicks on it, as a person would. The strikes come from Update.
@@ -528,15 +818,22 @@ namespace CelestialFarm
         {
             elapsed += Time.unscaledDeltaTime;
             if (elapsed > 600) { Debug.LogError("Showcase watchdog timeout"); return; }
-            if (fighting && garden && !garden.Paused && garden.Battlefield.InReach && garden.State.wardCooldown <= 0) Click("Ward");
+            if (fighting && garden && !garden.Paused)
+            {
+                var hero = garden.State;
+                if (garden.Battlefield.InReach && hero.wardCooldown <= 0) Click("Ward");
+                if (hero.pills > 0 && hero.health < garden.Farm.Hero.MaxHealth / 2) Click("Pill");
+            }
             if (!cursor) return;
             highlight = Mathf.Max(0, highlight - Time.deltaTime);
             cursor.gameObject.SetActive(highlight > 0);
             cursor.localScale = Vector3.one * Mathf.Lerp(.58f, 1.13f, highlight / .38f);
             captionLeft = Mathf.Max(0, captionLeft - Time.deltaTime);
             caption.gameObject.SetActive(captionLeft > 0);
-            // Below an open window, or just above the tool bar.
-            caption.anchoredPosition = new Vector2(374, garden && garden.Panel == Window.None && !wide ? -640 : -842);
+            if (captionLeft <= 0) return;
+            // Below an open window, or just above the tool bar and the row of powers.
+            bool covered = !garden || garden.Panel != Window.None || wide;
+            caption.anchoredPosition = new Vector2(374, covered ? -842 : GameObject.Find("Powers") ? -596 : -640);
         }
 
         void Flash(RectTransform item)

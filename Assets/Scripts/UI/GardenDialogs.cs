@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    public enum Window { None, Bag, Market, Herbal, Stats, Sky, Orders, Furnace, Guide, Pause, ConfirmRestart, ConfirmUproot }
+    public enum Window { None, Bag, Market, Herbal, Stats, Sky, Orders, Furnace, Guide, Pause, ConfirmRestart, ConfirmUproot, Journal, Conversation }
 
     // Knows which class draws which window. A new window only needs a line here.
     public sealed class GardenDialogs
@@ -12,18 +12,21 @@ namespace CelestialFarm
         readonly Dictionary<Window, Dialog> windows;
         Window open;
         public MarketDialog Market { get; }
+        public JournalDialog Journal { get; }
 
         public GardenDialogs(GardenController game, RectTransform container)
         {
             root = container;
             Market = new MarketDialog(game);
+            Journal = new JournalDialog(game);
             windows = new Dictionary<Window, Dialog>
             {
-                { Window.Bag, new BagDialog(game) }, { Window.Market, Market }, { Window.Herbal, new HerbalDialog(game) },
+                { Window.Conversation, new ResidentDialog(game) }, { Window.Journal, Journal }, { Window.Bag, new BagDialog(game) }, { Window.Market, Market }, { Window.Herbal, new HerbalDialog(game) },
                 { Window.Stats, new StatsDialog(game) }, { Window.Sky, new SkyDialog(game) }, { Window.Orders, new OrdersDialog(game) },
                 { Window.Furnace, new FurnaceDialog(game) }, { Window.Guide, new GuideDialog(game) }, { Window.Pause, new PauseDialog(game) },
                 {
-                    Window.ConfirmRestart, new ConfirmDialog(game, "Chơi lại từ đầu?",
+                    Window.ConfirmRestart, new ConfirmDialog(game, game.Practice ? "Đặt lại vườn mẫu?" : "Chơi lại từ đầu?",
+                        game.Practice ? "Tiến trình thử sẽ được đặt lại. Vườn của tài khoản và vườn khách vẫn giữ nguyên." :
                         "Vườn, giỏ đồ, cấp độ, thuộc tính và linh thạch sẽ mất hết. Bạn chỉ giữ được tài khoản và kỷ lục điểm.", "Chơi lại", Window.Pause, game.Restart)
                 },
                 {

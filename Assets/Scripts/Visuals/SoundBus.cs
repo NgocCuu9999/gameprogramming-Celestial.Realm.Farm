@@ -11,7 +11,12 @@ namespace CelestialFarm
         static SoundBus instance;
         readonly Dictionary<Cue, AudioClip> clips = new Dictionary<Cue, AudioClip>();
         readonly AudioClip[] loops = new AudioClip[3];
-        AudioSource music, effects, ambience;
+        AudioSource music, combat, effects, ambience;
+        bool fighting;
+        float mix, release;
+        float musicLevel, effectLevel;
+        public static int MusicLevel => Mathf.Clamp(PlayerPrefs.GetInt("musicLevel", 70), 0, 100);
+        public static int EffectLevel => Mathf.Clamp(PlayerPrefs.GetInt("effectLevel", 80), 0, 100);
         Ambience wanted;
         public static bool MusicOn => PlayerPrefs.GetInt("music", 1) == 1;
         public static bool EffectsOn => PlayerPrefs.GetInt("effects", 1) == 1;
@@ -23,10 +28,15 @@ namespace CelestialFarm
             effects = gameObject.AddComponent<AudioSource>();
             music.clip = Resources.Load<AudioClip>("Audio/ThanhAm");
             music.loop = true;
+            combat = gameObject.AddComponent<AudioSource>();
+            combat.clip = Resources.Load<AudioClip>("Audio/ThienKiep");
+            combat.loop = true;
+            combat.volume = 0;
+            combat.mute = !MusicOn;
             music.volume = .32f;
             music.mute = !MusicOn;
             music.Play();
-            effects.volume = .72f;
+            ReadLevels();
             foreach (Cue cue in System.Enum.GetValues(typeof(Cue))) clips[cue] = Synthesize(cue);
             ambience = gameObject.AddComponent<AudioSource>();
             ambience.loop = true;
@@ -39,19 +49,46 @@ namespace CelestialFarm
         {
             // The original recording has a silent tail beyond the last reverberation.
             if (music.isPlaying && music.time > 59.3f) music.time = 0;
+            float dt = Time.unscaledDeltaTime;
+            release = fighting ? 3.5f : Mathf.Max(0, release - dt);
+            bool duel = release > 0;
+            if (duel && !combat.isPlaying) combat.Play();
+            mix = Mathf.MoveTowards(mix, duel ? 1 : 0, dt * (duel ? .85f : .5f));
+            music.volume = musicLevel * .46f * Mathf.Sqrt(1 - mix);
+            combat.volume = musicLevel * .58f * Mathf.Sqrt(mix);
+            if (!duel && mix == 0 && combat.isPlaying) combat.Stop();
             var loop = loops[(int)wanted];
             bool fits = ambience.clip == loop && EffectsOn;
-            ambience.volume = Mathf.MoveTowards(ambience.volume, fits && loop ? wanted == Ambience.Rain ? .30f : .10f : 0, Time.unscaledDeltaTime * .25f);
+            ambience.volume = Mathf.MoveTowards(ambience.volume, fits && loop ? effectLevel * (wanted == Ambience.Rain ? .375f : .125f) : 0, Time.unscaledDeltaTime * .25f);
             if (ambience.clip == loop || ambience.volume > 0) return;
             ambience.clip = loop;
             if (loop) ambience.Play();
+        }
+
+        public static void BattleMusic(bool active)
+        {
+            if (instance) instance.fighting = active;
+        }
+
+        void ReadLevels()
+        {
+            musicLevel = MusicLevel / 100f;
+            effectLevel = EffectLevel / 100f;
+            effects.volume = effectLevel * .9f;
+        }
+
+        public static void Adjust(bool score, int delta)
+        {
+            PlayerPrefs.SetInt(score ? "musicLevel" : "effectLevel", Mathf.Clamp((score ? MusicLevel : EffectLevel) + delta, 0, 100));
+            PlayerPrefs.Save();
+            if (instance) instance.ReadLevels();
         }
 
         public static void ToggleMusic()
         {
             PlayerPrefs.SetInt("music", MusicOn ? 0 : 1);
             PlayerPrefs.Save();
-            if (instance) instance.music.mute = !MusicOn;
+            if (instance) instance.music.mute = instance.combat.mute = !MusicOn;
         }
 
         public static void ToggleEffects()

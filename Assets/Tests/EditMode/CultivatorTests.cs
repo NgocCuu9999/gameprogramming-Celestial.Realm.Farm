@@ -18,7 +18,24 @@ namespace CelestialFarm.Tests
 
         void Level(int level)
         {
-            while (s.level < level) farm.Hero.Gain(Cultivator.Need(s.level) - s.exp);
+            while (s.level < level) NextLevel();
+        }
+
+        void NextLevel()
+        {
+            int before = s.level;
+            farm.Hero.Gain(Cultivator.Need(s.level) - s.exp);
+            if (farm.Hero.Waiting)
+            {
+                s.journey.keys += farm.Ascension.Price;
+                farm.Ascension.Start();
+                for (int i = 0; i < 12 && s.journey.Trial; i++)
+                {
+                    if (!s.journey.trialHit) s.playerX = -s.playerX;
+                    farm.Ascension.Tick(3);
+                }
+            }
+            Assert.AreEqual(before + 1, s.level);
         }
 
         [Test]
@@ -38,13 +55,15 @@ namespace CelestialFarm.Tests
                 int score = s.score, points = s.traitPoints, opened = Herbs.OpenedAt(level + 1), told = 0;
                 Action<int> listen = n => told = n;
                 farm.Hero.LevelGained += listen;
-                farm.Hero.Gain(Cultivator.Need(level) - s.exp);
+                int trials = s.journey.breakthroughs;
+                NextLevel();
                 farm.Hero.LevelGained -= listen;
                 Assert.AreEqual(level + 1, s.level);
                 Assert.AreEqual(level + 1, told);
                 Assert.AreEqual(0, s.exp);
                 Assert.AreEqual(points + Cultivator.PointsPerLevel, s.traitPoints);
-                Assert.AreEqual(score + Cultivator.LevelBonus(level + 1), s.score);
+                int trialReward = s.journey.breakthroughs > trials ? 400 * (trials + 1) : 0;
+                Assert.AreEqual(score + Cultivator.LevelBonus(level + 1) + trialReward, s.score);
                 Assert.AreEqual(2 + (opened < 3 ? 99 : 0), s.seeds[opened]);
                 Assert.AreEqual(farm.Hero.MaxHealth, s.health);
                 Assert.IsNotEmpty(Cultivator.Title(s.level));
@@ -233,6 +252,7 @@ namespace CelestialFarm.Tests
             Assert.IsTrue(farm.Battle.CanSpawn);
             for (int i = 0; i < 50; i++) if (farm.Battle.CanSpawn) farm.Battle.Spawn(0, 0);
             Assert.AreEqual(1, s.foes.Count);
+            s.foes.Clear(); // Resolve the first encounter before starting a trial.
             Level(100);
             for (int i = 0; i < 50; i++) if (farm.Battle.CanSpawn) farm.Battle.Spawn(0, 0);
             Assert.That(s.foes.Count, Is.InRange(3, 4));

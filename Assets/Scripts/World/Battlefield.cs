@@ -7,7 +7,7 @@ namespace CelestialFarm
     public sealed class Battlefield : MonoBehaviour
     {
         // The rift, the bamboo grove and the two southern gates.
-        static readonly Vector2[] Entrances =
+        public static readonly Vector2[] Entrances =
         {
             new Vector2(10.5f, -4.4f), new Vector2(-11.7f, -3.2f), new Vector2(2.4f, -6.1f), new Vector2(-6.4f, -6.1f)
         };
@@ -19,6 +19,9 @@ namespace CelestialFarm
         GardenEffects fx;
 
         public IReadOnlyList<Monster> Bodies => bodies;
+        public GardenController Game => game;
+        public GardenEffects Effects => fx;
+        ValleyLife life;
         public bool Paused => game.Paused;
         // After a bump the monsters hold back for a moment, so the player can get away.
         public bool Hunting => farm.State.grace < Battle.Grace * .55f;
@@ -46,11 +49,24 @@ namespace CelestialFarm
         public void Tick()
         {
             bodies.RemoveAll(b => !b);
+            if (farm.Battle.Assist())
+            {
+                if (!life) life = GetComponent<ValleyLife>();
+                foreach (var hit in farm.Battle.Hits) life.Assist(new Vector2(hit.foe.x, hit.foe.y));
+                Report(player.Position);
+            }
             if (!farm.Battle.CanSpawn || farm.State.threatIn > 0) return;
             var from = Entrances[Random.Range(0, Entrances.Length)];
             foreach (var point in Entrances)
                 if (Vector2.Distance(from, player.Position) < 5) from = point;
             Announce(farm.Battle.Spawn(from.x, from.y));
+        }
+
+        public void Challenge()
+        {
+            Vector2 spot = player.Position + Vector2.right * (player.Position.x > 0 ? -5 : 5);
+            var foe = farm.Battle.Challenge(spot.x, spot.y);
+            if (foe != null) Announce(foe, "đã nhận chiến thư");
         }
 
         public bool Lure(Vector2 rift)
@@ -97,7 +113,7 @@ namespace CelestialFarm
             return true;
         }
 
-        void Report(Vector2 from)
+        public void Report(Vector2 from)
         {
             foreach (var hit in farm.Battle.Hits)
             {
@@ -111,15 +127,19 @@ namespace CelestialFarm
                 fx.Caption(body.Position, "+" + hit.experience + " tu vi  ·  +" + hit.foe.Points + " điểm", Ui.LightGold);
                 SoundBus.Play(Cue.Slay);
                 string loot = "Đã trấn " + hit.foe.Name + "  ·  +" + hit.foe.Stones + " linh thạch";
+                loot += "  ·  +" + hit.cores + " yêu đan";
+                if (hit.ore > 0) loot += "  ·  +" + hit.ore + " quặng";
+                if (hit.foxSeed >= 0) loot += "  ·  Bạch Mi nhặt " + Herbs.All[hit.foxSeed].Name;
+                if (hit.foe.boss > 0) loot += "  ·  +1 đan đột phá";
                 if (hit.seed >= 0) loot += "  ·  1 hạt " + Herbs.All[hit.seed].Name;
                 if (hit.pill) loot += "  ·  1 đan hồi phục";
                 game.Tell(loot, 3);
             }
         }
 
-        public void Bump(Monster monster)
+        public void Bump(Monster monster, float scale = 1, float slow = 0, bool knockback = true)
         {
-            int damage = farm.Battle.Touch(monster.Foe);
+            int damage = farm.Battle.Touch(monster.Foe, scale, slow);
             if (damage < 0) return;
             if (damage == 0)
             {
@@ -128,7 +148,7 @@ namespace CelestialFarm
             }
             fx.Number(player.Position + Vector2.up * 1.1f, "-" + damage, Ui.Coral, true);
             fx.Burst(player.Position, Ui.Coral, 16, .8f);
-            player.Push(monster.Position);
+            if (knockback) player.Push(monster.Position);
             game.landscape.Shake(.13f);
             SoundBus.Play(Cue.Bruise);
             game.Wounded();
@@ -137,6 +157,16 @@ namespace CelestialFarm
         // Called by the storm. Returns where the bolt comes down.
         public Vector2 Bolt()
         {
+            if (!Paused)
+            {
+                int atPlant = Lineage.StrikePlant(farm.State, Lineage.LightningMark, player.Position.x, player.Position.y, 30);
+                if (atPlant >= 0)
+                {
+                    var pos = game.map.Center(atPlant);
+                    fx.Burst(pos, Ui.LightGold, 18, .74f);
+                    if (!farm.State.HasFoes) return pos;
+                }
+            }
             if (Paused || !farm.State.HasFoes)
                 return game.landscape.Center + new Vector2(Random.Range(-6f, 6f), Random.Range(-2f, 3f));
             farm.Battle.Lightning();

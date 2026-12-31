@@ -10,6 +10,7 @@ namespace CelestialFarm
         Rigidbody2D body;
         SpriteRenderer sprite, shadow, aura;
         PlayerMotor target;
+        MonsterIntent intent;
         Battlefield field;
         float hurt, fading, age;
         Vector2 push;
@@ -31,7 +32,8 @@ namespace CelestialFarm
             GetComponent<CircleCollider2D>().radius = .30f * size;
             shadow = Art.Place(transform, "Shadow", Art.Shadow, Vector2.zero, new Vector2(.92f, .26f) * size, 20, Ui.Alpha(Art.ColorOf("3B1643"), .55f));
             if (foe.rank > 1) aura = Art.Place(transform, "Aura", Art.Ring, Vector2.zero, new Vector2(1.35f, .62f) * size, 21, Ui.Tone(foe.rank));
-            sprite = Art.Place(transform, "Art", Art.Monster(foe.species), Vector2.up * .5f * size, Vector2.one * size * (foe.species == 0 ? 1 : 1.12f), 0);
+            intent = new MonsterIntent(this, field);
+            sprite = Art.Place(transform, "Art", foe.boss > 0 ? Art.SpiritArt(23 + foe.boss) : Art.Monster(foe.species), Vector2.up * .5f * size, Vector2.one * size * (foe.species == 0 ? 1 : 1.12f), 0);
         }
 
         public void Hurt(Vector2 from, bool killed)
@@ -39,6 +41,7 @@ namespace CelestialFarm
             hurt = .22f;
             push = (Position - from).normalized * (killed ? 5 : 3.4f / Foe.Size);
             if (!killed) return;
+            intent.Hide();
             fading = .45f;
             GetComponent<CircleCollider2D>().enabled = false;
         }
@@ -65,23 +68,31 @@ namespace CelestialFarm
             float distance = Vector2.Distance(Position, goal);
             // It strolls towards the garden and runs once the player is near.
             float pace = Foe.Speed * (distance < Notice ? 1 : .6f);
+            Vector2 step = intent.Move(goal, pace, dt);
             if (push.sqrMagnitude > .05f)
             {
                 body.MovePosition(Position + push * dt);
                 push = Vector2.Lerp(push, Vector2.zero, 8 * dt);
             }
-            else if (distance > .2f && field.Hunting) body.MovePosition(Vector2.MoveTowards(Position, goal, pace * dt));
+            else if (field.Hunting)
+            {
+                step.x = Mathf.Clamp(step.x, -12.7f, 13.6f);
+                step.y = Mathf.Clamp(step.y, -6.35f, 5.6f);
+                body.MovePosition(step);
+            }
             bool faces = Position.x > goal.x;
             sprite.flipX = Foe.species == 10 ? !faces : faces;
             float hop = Mathf.Abs(Mathf.Sin(age * (3.2f + pace)));
             sprite.transform.localPosition = new Vector3(hurt > 0 ? Mathf.Sin(hurt * 90) * .07f : 0, (.48f + .10f * hop) * size, 0);
             sprite.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(age * 4) * 3);
-            sprite.color = hurt > .1f ? Art.ColorOf("FF8E7A") : Color.white;
+            sprite.color = hurt > .1f ? Art.ColorOf("FF8E7A") : Foe.enraged ? Art.ColorOf("FFD1A1") : Color.white;
             sprite.sortingOrder = Art.Depth(Position.y);
             if (aura) aura.color = Ui.Alpha(Ui.Tone(Foe.rank), .65f + .3f * Mathf.Sin(age * 5));
             Foe.x = Position.x;
             Foe.y = Position.y;
         }
+
+        void OnDestroy() => intent?.Dispose();
 
         void OnTriggerStay2D(Collider2D other)
         {

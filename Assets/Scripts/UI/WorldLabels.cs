@@ -18,15 +18,17 @@ namespace CelestialFarm
             public float next;
         }
 
-        sealed class PlaceTag
+        // The name of a station or of somebody who lives here. Whatever E would use now shows the key instead of its name.
+        sealed class NameTag
         {
             public Station place;
+            public int who = -1;
             public RectTransform root;
             public CanvasGroup group;
             public Image plate;
             public Text name;
             public GameObject key;
-            public bool near;
+            public bool near, close = true;
         }
 
         sealed class FoeTag
@@ -38,9 +40,11 @@ namespace CelestialFarm
             public int shown;
         }
 
-        const float KeyRoom = 30;
+        const float KeyRoom = 30, KnownFrom = 4.4f;
+        // The stone from the sky wears a tag like everybody else and comes after the last of them.
+        const int Stone = Residents.Count;
         readonly PlotTag[] plots = new PlotTag[Beds.Count];
-        readonly List<PlaceTag> places = new List<PlaceTag>();
+        readonly List<NameTag> places = new List<NameTag>(), faces = new List<NameTag>();
         readonly FoeTag[] foes = new FoeTag[6];
         readonly RectTransform[] corners = new RectTransform[4];
         readonly List<Rect> covered = new List<Rect>();
@@ -79,7 +83,8 @@ namespace CelestialFarm
             }
             for (int i = 0; i < plots.Length; i++) plots[i] = MakePlot(i);
             foreach (var place in game.Stations)
-                if (place.place != Place.Dummy || places.TrueForAll(p => p.place.place != Place.Dummy)) places.Add(MakePlace(place));
+                if (place.place != Place.Dummy || places.TrueForAll(p => p.place.place != Place.Dummy)) places.Add(MakeName(place, -1));
+            for (int i = 0; i <= Stone; i++) faces.Add(MakeName(null, i));
             land = Ui.Rect(Layer, "Land for sale", 0, 0, 150, 58);
             landGroup = land.gameObject.AddComponent<CanvasGroup>();
             Ui.Box(land, 0, 0, 150, 58, Ui.Alpha(Ui.Deep, .88f), true);
@@ -101,31 +106,36 @@ namespace CelestialFarm
             return tag;
         }
 
-        PlaceTag MakePlace(Station station)
+        NameTag MakeName(Station station, int who)
         {
-            var tag = new PlaceTag { place = station, root = Ui.Rect(Layer, station.Name, 0, 0, 200, 30) };
+            var tag = new NameTag { place = station, who = who, root = Ui.Rect(Layer, station ? station.Name : who == Stone ? "Fallen stone" : "Person " + who, 0, 0, 200, 30) };
             tag.group = tag.root.gameObject.AddComponent<CanvasGroup>();
             tag.plate = Ui.Box(tag.root, 0, 0, 200, 30, Ui.Alpha(Ui.Deep, .8f), true);
             tag.name = Ui.Center(tag.root, "", 0, -1, 200, 30, 16, Ui.Cream, true);
             tag.key = Ui.Rect(tag.root, "Key", 6, 2, 26, 26).gameObject;
             Ui.Key(tag.key.transform, "E", 0, 0, 26);
-            Caption(tag, false);
+            if (station) Caption(tag, false);
+            else tag.root.gameObject.SetActive(false);
             return tag;
         }
 
-        static void Caption(PlaceTag tag, bool near)
+        void Caption(NameTag tag, bool near)
         {
             tag.near = near;
             tag.key.SetActive(near);
-            tag.name.text = near ? tag.place.Action : tag.place.Name;
+            tag.name.text = near ? Action(tag) : Title(tag);
             tag.name.color = near ? Ui.LightGold : Ui.Cream;
             tag.plate.color = near ? Ui.Teal : Ui.Alpha(Ui.Deep, .78f);
             float shift = near ? KeyRoom : 0, width = Mathf.Ceil(tag.name.preferredWidth) + 22 + shift;
             tag.root.sizeDelta = tag.plate.rectTransform.sizeDelta = new Vector2(width, 30);
             tag.name.rectTransform.sizeDelta = new Vector2(width - shift, 30);
             tag.name.rectTransform.anchoredPosition = new Vector2(shift, 1);
-            Put(tag.root, tag.place.Top, -width / 2, -36);
+            Put(tag.root, Top(tag), -width / 2, -36);
         }
+
+        string Title(NameTag tag) => tag.place ? tag.place.Name : tag.who == Stone ? "Thiên thạch" : game.People.Name(tag.who);
+        string Action(NameTag tag) => tag.place ? tag.place.Action : tag.who == Stone ? "Nhặt đá" : game.People.Action(tag.who);
+        Vector2 Top(NameTag tag) => tag.place ? tag.place.Top : tag.who == Stone ? ValleyLife.StoneTop : game.People.Head(tag.who);
 
         FoeTag MakeFoe()
         {
@@ -158,13 +168,14 @@ namespace CelestialFarm
             foreach (var panel in Panels)
                 if (panel.gameObject.activeInHierarchy) covered.Add(Area(panel));
             foreach (var tag in places) Fade(tag.group, tag.root, tag.near, step);
+            foreach (var tag in faces) Fade(tag.group, tag.root, tag.near, step, tag.close);
             Fade(landGroup, land, false, step);
         }
 
-        void Fade(CanvasGroup group, RectTransform item, bool needed, float step)
+        void Fade(CanvasGroup group, RectTransform item, bool needed, float step, bool wanted = true)
         {
-            bool free = true;
-            if (!needed)
+            bool free = wanted;
+            if (!needed && wanted)
             {
                 var own = Area(item);
                 free = own.xMin > window.xMin && own.yMin > window.yMin && own.xMax < window.xMax && own.yMax < window.yMax;
@@ -185,10 +196,11 @@ namespace CelestialFarm
             var player = game.player.Position;
             foreach (var tag in places)
             {
-                Show(tag.root, !Covered(tag.place));
-                bool near = tag.place.Near(player);
+                Show(tag.root, !Covered(tag.place.Top));
+                bool near = game.NearStation && game.NearStation.place == tag.place.place;
                 if (near != tag.near) Caption(tag, near);
             }
+            foreach (var tag in faces) Person(tag, player);
             Selection();
             int next = game.map.NextLand;
             if (next == landShown) return;
@@ -200,11 +212,28 @@ namespace CelestialFarm
             landPrice.text = Ui.Number(Beds.Price(state.expansions));
         }
 
+        // People are introduced from a few steps away, so a busy garden is not covered with names.
+        void Person(NameTag tag, Vector2 player)
+        {
+            bool stone = tag.who == Stone;
+            bool here = game.People != null && (stone ? game.MeteorLanded : game.People.Here(tag.who)) && !Covered(Top(tag));
+            bool fresh = here && !tag.root.gameObject.activeSelf;
+            if (fresh) tag.group.alpha = 0;
+            Show(tag.root, here);
+            if (!here) return;
+            // A stone that fell into the garden may be seen from anywhere. It lies there for a minute only.
+            tag.close = stone || Vector2.Distance(player, game.People.Feet(tag.who)) < KnownFrom;
+            bool near = stone ? game.AtMeteor : game.NearbyResident == tag.who;
+            if (fresh || near != tag.near) Caption(tag, near);
+            // Somebody at work takes a few steps, and the name goes along.
+            else Put(tag.root, Top(tag), -tag.root.sizeDelta.x / 2, -36);
+        }
+
         // The name and health of a monster win over the sign behind it.
-        bool Covered(Station place)
+        bool Covered(Vector2 top)
         {
             foreach (var body in game.Battlefield.Bodies)
-                if (body && !body.Beaten && Vector2.Distance(body.Head, place.Top) < 1.35f) return true;
+                if (body && !body.Beaten && Vector2.Distance(body.Head, top) < 1.35f) return true;
             return false;
         }
 

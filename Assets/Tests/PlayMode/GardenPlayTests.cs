@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace CelestialFarm.Tests
 {
-    public sealed class GardenPlayTests
+    public sealed partial class GardenPlayTests
     {
         string folder;
         GameSession session;
@@ -34,6 +34,7 @@ namespace CelestialFarm.Tests
         {
             Time.timeScale = 1;
             Controls.TestKey = KeyCode.None;
+            Controls.FireAssist = false;
             Controls.TestMove = Vector2.zero;
             // Waits for a save that is still being written, before its folder is removed.
             if (GameSession.Current) GameSession.Current.Save(out _);
@@ -108,7 +109,14 @@ namespace CelestialFarm.Tests
         {
             var s = FarmState.NewGame(null, seed);
             var hero = new Cultivator(s);
-            while (s.level < level) hero.Gain(Cultivator.Need(s.level) - s.exp);
+            for (int i = 1; i < level; i++)
+            {
+                s.level++;
+                s.AddScore(Cultivator.LevelBonus(s.level));
+                s.traitPoints += Cultivator.PointsPerLevel;
+                s.seeds[Herbs.OpenedAt(s.level)] += 2;
+            }
+            s.health = hero.MaxHealth;
             return s;
         }
 
@@ -154,14 +162,22 @@ namespace CelestialFarm.Tests
         [UnityTest]
         public IEnumerator PanelsKeepToTheEdgesOfAnyWindow()
         {
-            yield return StartGarden();
+            // At the peak with everything running, so that every panel is there and as wide as it gets.
+            var state = Leveled(Cultivator.MaxLevel);
+            var j = state.journey;
+            for (int i = 0; i < state.buffs.Length; i++) state.buffs[i] = Furnace.Duration;
+            j.haste = j.tea = j.focus = j.spectral = j.blades = j.copy = j.fusion = j.techniqueTime = j.snare = 3000;
+            j.path = PathKind.Sword;
+            j.skills = 15;
+            for (int i = 3; i < 6; i++) state.plots[i].Plant(i == 4 ? 2 : 1, true);
+            yield return StartGarden(state);
             var canvas = (RectTransform)GameObject.Find("Garden HUD").transform;
             string[] panels =
             {
                 "Top left corner/Player", "Top left corner/Sky", "Top edge/Quest", "Top right corner/Currency", "Top right corner/Help",
                 "Top right corner/Pause", "Top right corner/Herbal frame", "Top right corner/Inventory frame", "Top right corner/Shop frame",
                 "Top right corner/Stats frame", "Bottom left corner/Fox hint", "Bottom right corner/Minimap", "Bottom edge/Plant in focus",
-                "Bottom edge/Actions"
+                "Bottom edge/Actions", "Top left corner/Journey", "Bottom edge/Powers", "Top left corner/Effects"
             };
             foreach (var size in Shapes)
             {
@@ -201,7 +217,8 @@ namespace CelestialFarm.Tests
                 var label = Placed(canvas, "Layout/World labels/Plot 5");
                 Assert.AreEqual(plant.x * window.x, label.center.x, 1.5f, "Label at " + size);
                 Assert.AreEqual(plant.y * window.y - 34, label.yMax, 1.5f, "Label at " + size);
-                foreach (var open in new[] { Window.Herbal, Window.Stats, Window.Market, Window.Guide, Window.Pause })
+                Assert.AreEqual(11, canvas.Find("Bottom edge/Powers").GetComponentsInChildren<Button>().Length, "Slots at " + size);
+                foreach (var open in new[] { Window.Herbal, Window.Stats, Window.Market, Window.Guide, Window.Pause, Window.Journal, Window.Conversation, Window.Bag, Window.Sky })
                 {
                     game.Show(open);
                     yield return null;
@@ -248,6 +265,7 @@ namespace CelestialFarm.Tests
                     Assert.AreEqual(64, logo.xMin, .5f, "Logo at " + size);
                     Assert.AreEqual(window.y - 96, logo.yMax, .5f, "Logo at " + size);
                     Inside(Placed(canvas, "Top left corner/Content/Guest"), window, "Guest at " + size);
+                    Inside(Placed(canvas, "Top left corner/Content/Practice"), window, "Sample garden at " + size);
                     Assert.AreEqual(41, Placed(canvas, "Bottom left corner/Quit").yMin, .5f, "Lower edge at " + size);
                     var curtain = (RectTransform)GameObject.Find("Transition").transform;
                     var fade = Placed(curtain, "Layout/Fade");
@@ -527,6 +545,22 @@ namespace CelestialFarm.Tests
         }
 
         [UnityTest]
+        public IEnumerator AClickBeyondTheFenceLeadsToTheFence()
+        {
+            yield return StartGarden();
+            S.threatIn = 60;
+            Time.timeScale = 6;
+            // A monster at any entrance can be clicked, and so can the corners of the picture.
+            foreach (var far in Battlefield.Entrances.Concat(new[] { new Vector2(-12, 5.3f), new Vector2(13, 5.3f), new Vector2(13, -6), new Vector2(-12, -6) }))
+            {
+                game.WalkTo(far);
+                Assert.IsTrue(game.player.WalkingTo, "A way towards " + far);
+                yield return Arrive();
+                Assert.Less(Vector2.Distance(game.player.Position, far), 2.6f, "Went towards " + far + ", stands at " + game.player.Position);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PlacesDoWhatTheirSignSays()
         {
             yield return StartGarden(Leveled(4));
@@ -640,7 +674,7 @@ namespace CelestialFarm.Tests
         }
 
         [UnityTest]
-        public IEnumerator BookShowsAll203HerbsWithTheirPictures()
+        public IEnumerator BookShowsAll227HerbsWithTheirPictures()
         {
             var seen = Enumerable.Range(0, Herbs.Count).Select(Art.Crop).Distinct().Count();
             Assert.AreEqual(Herbs.Count, seen, "Every herb has its own picture");

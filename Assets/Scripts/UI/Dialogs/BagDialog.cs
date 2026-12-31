@@ -26,7 +26,9 @@ namespace CelestialFarm
             Ui.Label(card, "Dược liệu đã hái  ·  " + S.StockCount, 604, 104, 330, 46, 21, Ui.Dark, true);
             Grid(card, "Choose seed ", S.seeds, seeds, 40, "Chưa có hạt. Mua ở Dược Các.", kind => Game.Choose(kind));
             Grid(card, "Look at ", S.stock, crops, 604, "Chưa hái cây nào.", kind => Game.Show(Window.Bag,
-                Herbs.All[kind].Name + "  ·  " + S.stock[kind] + " cây  ·  Bán " + Ui.Number(Herbs.All[kind].Price) + " linh thạch mỗi cây"));
+                Herbs.All[kind].Name + "  ·  Hạ " + Produce.Qty(S, kind, 0) + "   Trung " + Produce.Qty(S, kind, 1) +
+                "   Thượng " + Produce.Qty(S, kind, 2) + "   Cực " + Produce.Qty(S, kind, 3) +
+                "  ·  Cả loại " + Ui.Number(Produce.Value(S, kind, S.stock[kind])) + " linh thạch"));
             Ui.Divider(card, 47, 606, 1086);
             Ui.IconImage(card, Art.Item(Icon.Pill), 48, 625, 74);
             Ui.Label(card, "Đan hồi phục  ×" + S.pills, 134, 626, 300, 36, 22, Ui.Ink, true);

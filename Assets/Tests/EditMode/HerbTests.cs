@@ -3,13 +3,13 @@ using NUnit.Framework;
 
 namespace CelestialFarm.Tests
 {
-    // The table of 203 herbs is generated, so its promises are checked here.
+    // The table of 227 herbs is generated, so its promises are checked here.
     public class HerbTests
     {
         [Test]
-        public void EveryLevelOpensExactlyOneNewHerb()
+        public void EveryLevelOpensOneClassicHerbAndSpecialSeedsHaveTheirOwnConditions()
         {
-            Assert.AreEqual(203, Herbs.All.Length);
+            Assert.AreEqual(227, Herbs.All.Length);
             Assert.AreEqual(-1, Herbs.OpenedAt(1));
             for (int level = 2; level <= Cultivator.MaxLevel; level++)
             {
@@ -21,6 +21,9 @@ namespace CelestialFarm.Tests
             var s = FarmState.NewGame();
             Assert.AreEqual(3, s.OpenHerbs);
             s.level = Cultivator.MaxLevel;
+            Assert.AreEqual(Herbs.Secret, s.OpenHerbs);
+            Assert.IsFalse(s.Opened(Herbs.Count - 1));
+            for (int k = Herbs.Secret; k < Herbs.Count; k++) Lineage.Discover(s, k);
             Assert.AreEqual(Herbs.Count, s.OpenHerbs);
             Assert.IsTrue(s.Opened(Herbs.Count - 1));
         }

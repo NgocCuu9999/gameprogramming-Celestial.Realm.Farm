@@ -41,24 +41,27 @@ namespace CelestialFarm
     {
         static readonly string[] Titles = { "Ấu ", "", "Tinh Anh ", "Thủ Lĩnh ", "Yêu Vương " };
         static readonly float[] HealthBy = { .6f, 1, 1.8f, 3.2f, 6 }, AttackBy = { .7f, 1, 1.25f, 1.5f, 1.9f }, RewardBy = { .6f, 1, 2.2f, 4.5f, 10 };
-        public int species, rank, level, health;
+        public int species, rank, level, health, boss;
+        public float special;
+        public bool enraged;
+        public static readonly string[] Lords = { "", "Cổ Mộc Vương", "Xích Diệm Hầu", "Bạch Cốt Tướng", "Hàn Sương Chủ" };
         public float vigour = 1, x, y;
         public bool night;
 
         public Breed Breed => Breed.All[species];
         public FoeRank Rank => (FoeRank)rank;
-        public string Name => Titles[rank] + Breed.Name;
+        public string Name => boss > 0 ? Lords[boss] : Titles[rank] + Breed.Name;
         float Might => vigour * (night ? 1.2f : 1);
         public int MaxHealth => (int)((135 + 24 * (level - 1)) * Breed.Health * HealthBy[rank] * Might);
         public int Attack => (int)((58 + 5.2f * (level - 1)) * Breed.Attack * AttackBy[rank] * Might);
         public float Speed => Math.Min(2.6f, (.95f + .004f * level) * Breed.Speed * (rank == 4 ? .85f : 1));
-        public float Size => 1 + .14f * (rank - 1);
+        public float Size => boss > 0 ? 1.82f : 1 + .14f * (rank - 1);
         float Reward => RewardBy[rank] * (night ? 1.25f : 1);
         public int Experience => (int)((6 + .9f * level) * (1 + level / 60f) * Reward);
         public int Points => (int)((20 + 3 * level) * Reward);
         public int Stones => (int)((3 + .8f * level) * (1 + level / 60f) * Reward);
 
-        public bool Valid => species >= 0 && species < Breed.All.Length && rank >= 0 && rank < 5 && level > 0 &&
+        public bool Valid => boss >= 0 && boss <= 4 && special >= 0 && special < 30 && species >= 0 && species < Breed.All.Length && rank >= 0 && rank < 5 && level > 0 &&
             level <= Cultivator.MaxLevel + 5 && vigour >= .5f && vigour <= 1.5f && health > 0 && health <= MaxHealth * 1.01f + 1 &&
             Math.Abs(x) <= 20 && Math.Abs(y) <= 12;
     }
@@ -66,7 +69,7 @@ namespace CelestialFarm
     public struct Hit
     {
         public Foe foe;
-        public int damage, seed, experience;
+        public int damage, seed, foxSeed, experience, cores, ore;
         public bool critical, killed, pill;
     }
 
@@ -88,12 +91,33 @@ namespace CelestialFarm
 
         public int Limit => (s.level < 6 ? 1 : s.level < 30 ? 2 : 3) + (s.level >= 15 && sky.Night ? 1 : 0);
         public float SpawnDelay => Math.Max(22, 30 - .08f * s.level) * (sky.Night ? .7f : 1);
-        public bool CanSpawn => s.harvests > 0 && s.foes.Count < Limit;
+        Journey J => s.journey;
+        public bool BossActive => s.foes.Exists(foe => foe.boss > 0);
+        public bool CanSpawn => s.harvests > 0 && !J.Trial && s.foes.Count < Limit && !BossActive;
+        public int CurrentSeason => sky.Day / Almanac.SeasonDays;
+        public bool CanDuel => s.IsPlaying && !s.HasFoes && s.level >= 5 && !J.Trial && J.seasonChallenge != CurrentSeason;
+
+        public Foe Challenge(float x, float y)
+        {
+            if (!CanDuel) return null;
+            int season = (int)sky.Season;
+            var foe = new Foe {
+                x = x, y = y, species = new[] { 6, 1, 9, 7 }[season], boss = season + 1, rank = (int)FoeRank.King,
+                level = s.level, vigour = 1.05f, special = 1.5f
+            };
+            foe.health = foe.MaxHealth;
+            s.foes.Add(foe);
+            return foe;
+        }
 
         public void Tick(float seconds)
         {
             s.wardCooldown = Math.Max(0, s.wardCooldown - seconds);
             s.grace = Math.Max(0, s.grace - seconds);
+            J.assistWait = Math.Max(0, J.assistWait - seconds);
+            J.arrayWait = Math.Max(0, J.arrayWait - seconds);
+            J.arrayPower = Math.Max(0, J.arrayPower - seconds);
+            J.snare = Math.Max(0, J.snare - seconds);
             if (CanSpawn) s.threatIn = Math.Max(0, s.threatIn - seconds);
         }
 
@@ -108,19 +132,20 @@ namespace CelestialFarm
             var foe = new Foe
             {
                 species = Pick(), rank = (int)r, level = Math.Max(1, s.level + s.Dice(5) - 2), vigour = .9f + s.Dice(21) * .01f,
-                night = sky.Night && s.level > 1, x = x, y = y
+                night = (sky.Night || J.festival == Festival.BloodMoon) && s.level > 1, x = x, y = y, special = 1.75f
             };
             if (s.level < 3) foe.level = s.level;
+            if (J.festival == Festival.BloodMoon) foe.vigour += .14f;
             foe.health = foe.MaxHealth;
             s.foes.Add(foe);
-            s.threatIn = SpawnDelay;
+            s.threatIn = J.festival == Festival.Invasion ? 4 : SpawnDelay;
             return foe;
         }
 
         // At the rift the player picks the moment, and what comes out is at least an elite.
         public Foe Lure(float x, float y)
         {
-            if (!s.IsPlaying || s.HasFoes) return null;
+            if (!s.IsPlaying || s.HasFoes || J.Trial) return null;
             int roll = s.Dice(100);
             return Spawn(x, y, roll < 60 ? FoeRank.Elite : roll < 90 ? FoeRank.Chief : FoeRank.King);
         }
@@ -181,37 +206,124 @@ namespace CelestialFarm
             Wound(i, Math.Max(1, s.foes[i].MaxHealth / 4), true);
         }
 
+        // The same reward path is used for a sword, a formation, guardians, weather and spells.
+        public void Volley(float power)
+        {
+            Hits.Clear();
+            if (!s.IsPlaying) return;
+            for (int i = s.foes.Count - 1; i >= 0; i--) Wound(i, Math.Max(1, (int)(hero.Attack * power)), true);
+        }
+
+        public bool Discharge()
+        {
+            Hits.Clear();
+            if (!s.IsPlaying || J.arrayWait > 0 || !s.HasFoes) return false;
+            float force = Arrays.Strength(s);
+            for (int i = s.foes.Count - 1; i >= 0; i--)
+            {
+                Foe foe = s.foes[i];
+                float power = 0;
+                for (int line = 0; line < 6 + s.expansions; line++)
+                {
+                    int kind = Arrays.Pattern(s, line);
+                    if (kind == (int)Formation.Thunder) power += 1.6f;
+                    if (kind != (int)Formation.Fire) continue;
+                    int mid = Arrays.At(line, 1);
+                    float dx = foe.x - Arrays.X(mid), dy = foe.y - Arrays.Y(mid);
+                    if (dx * dx + dy * dy <= 25) power += 3;
+                }
+                if (power > 0) Wound(i, (int)(hero.Attack * Math.Min(5, power) * force), true);
+            }
+            if (Hits.Count == 0) return false;
+            J.arrayPower = .85f;
+            J.arrayWait = J.Skill(PathKind.Array, 1) ? 6 : 12;
+            return true;
+        }
+
+        public bool Assist()
+        {
+            Hits.Clear();
+            if (!s.IsPlaying || !s.HasFoes || J.assistWait > 0) return false;
+            float nearest = 64, power = 0;
+            int target = -1;
+            bool tiger = J.With(Spirit.Tiger), fire = J.With(Spirit.Phoenix);
+            if (tiger) power += .56f + .09f * Companions.Level(s, Spirit.Tiger);
+            if (J.blades > 0) power += 1.15f;
+            if (J.path == PathKind.Beast && J.techniqueTime > 0) power += 1.2f;
+            if (power <= 0 && !fire) return false;
+            for (int i = 0; i < s.foes.Count; i++)
+            {
+                float dx = s.foes[i].x - s.playerX, dy = s.foes[i].y - s.playerY, d = dx * dx + dy * dy;
+                if (d < nearest) { nearest = d; target = i; }
+            }
+            if (target < 0) return false;
+            Foe anchor = s.foes[target];
+            for (int i = s.foes.Count - 1; i >= 0; i--)
+            {
+                var foe = s.foes[i];
+                float dx = anchor.x - foe.x, dy = anchor.y - foe.y;
+                float hit = i == target ? power : 0;
+                if (fire && dx * dx + dy * dy <= 9) hit += .38f + .07f * Companions.Level(s, Spirit.Phoenix);
+                if (hit > 0) Wound(i, (int)(hero.Attack * hit), false);
+            }
+            J.assistWait = J.blades > 0 || (J.path == PathKind.Beast && J.techniqueTime > 0) ? .85f : 2.7f;
+            return true;
+        }
+
         void Wound(int index, int damage, bool critical)
         {
             var foe = s.foes[index];
             foe.health = Math.Max(0, foe.health - damage);
-            var hit = new Hit { foe = foe, damage = damage, critical = critical, seed = -1, killed = foe.health == 0 };
+            var hit = new Hit { foe = foe, damage = damage, critical = critical, seed = -1, foxSeed = -1, killed = foe.health == 0 };
             if (hit.killed)
             {
                 s.foes.RemoveAt(index);
                 s.repelled++;
+                hit.cores = 1 + foe.rank / 2 + (J.festival == Festival.BloodMoon ? 1 : 0);
+                hit.ore = foe.boss > 0 ? 8 : foe.rank >= 2 ? foe.rank : s.Chance(.22f) ? 1 : 0;
+                J.cores += hit.cores;
+                J.ore += hit.ore;
+                if (foe.boss > 0)
+                {
+                    J.bossKills++;
+                    J.bosses |= 1 << (foe.boss - 1);
+                    J.seasonChallenge = CurrentSeason - ((CurrentSeason % 4 - (foe.boss - 1) + 4) % 4);
+                    J.incense++;
+                    J.keys++;
+                }
+                Lineage.StrikePlant(s, Lineage.DemonMark, foe.x, foe.y, 3.6f);
+                Companions.Loot(s, foe, ref hit);
                 s.stones = Math.Min(FarmState.MaxStones, s.stones + foe.Stones);
                 s.AddScore(foe.Points);
                 if (s.Chance(.10f + .08f * foe.rank))
                 {
-                    int open = Math.Min(Herbs.Count, Herbs.Starters + s.level - 1);
+                    int open = Math.Min(Herbs.Classic, Herbs.Starters + s.level - 1);
                     hit.seed = open - 1 - s.Dice(Math.Min(open, 12));
                     s.seeds[hit.seed]++;
                 }
                 if (s.Chance(.05f + .06f * foe.rank)) { hit.pill = true; s.pills++; }
                 s.threatIn = Math.Max(s.threatIn, 6);
-                hit.experience = hero.Gain(foe.Experience, sky.ExperienceFactor);
+                Phenomena.Defeat(s);
+                hit.experience = hero.Gain(foe.Experience + (foe.boss > 0 ? Cultivator.Need(s.level) / 2 : 0), sky.ExperienceFactor);
             }
             Hits.Add(hit);
         }
 
         // Returns the damage taken, 0 for a dodge and -1 when nothing happened.
-        public int Touch(Foe foe)
+        public static float Protected(FarmState state)
+        {
+            var j = state.journey;
+            return (1 - Arrays.Shield(state)) * (j.petGuard > 0 ? .68f : 1) * (j.spectral > 0 ? .72f : 1) *
+                (j.fusion > 0 ? .65f : 1) * (1 - .04f * j.Gear(Relic.Mirror)) * (1 - .06f * j.Workers(Job.Guard));
+        }
+
+        public int Touch(Foe foe, float scale = 1, float slow = 0)
         {
             if (!s.IsPlaying || s.grace > 0 || !s.foes.Contains(foe)) return -1;
             s.grace = Grace;
             if (s.Chance(hero.Dodge)) return 0;
-            int damage = Damage(foe.Attack, hero.Defence);
+            int damage = Math.Max(1, (int)(Damage(foe.Attack, hero.Defence) * scale * Protected(s)));
+            J.snare = Math.Max(J.snare, slow);
             s.health = Math.Max(0, s.health - damage);
             if (s.health == 0) s.result = SeasonResult.Lost;
             return damage;

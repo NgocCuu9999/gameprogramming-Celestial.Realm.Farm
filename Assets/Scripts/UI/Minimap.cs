@@ -13,6 +13,7 @@ namespace CelestialFarm
         GardenController game;
         readonly Image[] plots = new Image[Beds.Count], foes = new Image[6];
         RectTransform player, view;
+        Image wonder;
 
         public static float FrameWidth => Wide + 16;
         public static float FrameHeight => High + 16;
@@ -31,6 +32,7 @@ namespace CelestialFarm
             foreach (var station in game.Stations)
                 if (station.place != Place.Rift) map.Dot(station.Name, Art.Circle, station.Position + Vector2.up * .5f, 7, 7, Ui.LightGold);
             for (int i = 0; i < map.foes.Length; i++) map.foes[i] = map.Dot("Monster", Art.Circle, Vector2.zero, 9, 9, Ui.Coral);
+            map.wonder = map.Dot("Visitor or meteor", Art.Sparkle, Vector2.zero, 22, 22, Ui.LightGold);
             map.view = Ui.Rect(area, "View", 0, 0, 10, 10);
             for (int i = 0; i < 4; i++)
             {
@@ -68,6 +70,16 @@ namespace CelestialFarm
             {
                 foes[i].enabled = i < state.foes.Count;
                 if (foes[i].enabled) foes[i].rectTransform.anchoredPosition = At(new Vector2(state.foes[i].x, state.foes[i].y), 9, 9);
+            }
+            // Something to walk up to: the fallen stone, the trader or the beast that came to visit.
+            var festival = state.journey.festival;
+            int guest = festival == Festival.Trader ? 0 : festival == Festival.Visitor ? Residents.Beast : -1;
+            bool person = guest >= 0 && game.People != null && game.People.Here(guest);
+            wonder.enabled = person || game.Farm.Events.Meteor;
+            if (wonder.enabled)
+            {
+                wonder.rectTransform.anchoredPosition = At(person ? game.People.Feet(guest) : ValleyLife.Meteor, 22, 22);
+                wonder.color = Ui.Alpha(Ui.LightGold, .65f + .35f * Mathf.Sin(state.played * 5));
             }
             player.anchoredPosition = At(game.player.Position + Vector2.up * .3f, 10, 10);
             Vector2 size = game.landscape.HalfView * 2 * Scale;

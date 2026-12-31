@@ -15,13 +15,16 @@ namespace CelestialFarm
         int direction, corner;
         float stepTime, pathTime, actionTime;
         bool paused;
-        SpriteRenderer blade;
+        SpriteRenderer blade, tool, crescent;
+        FarmState farm;
+        Outcome work;
         public bool WalkingTo { get; private set; }
         public Vector2 Position => body.position;
         public bool Arrived => !WalkingTo && Vector2.Distance(Position, destination) < .16f;
 
         public void Init(FarmState state, Walkway ways)
         {
+            farm = state;
             walkway = ways;
             body = GetComponent<Rigidbody2D>();
             var start = Limit(new Vector2(state.playerX, state.playerY));
@@ -72,7 +75,14 @@ namespace CelestialFarm
             if (paused) Stop();
         }
 
-        public void Act() => actionTime = .25f;
+        public void Act() { work = Outcome.None; actionTime = .25f; }
+        public void Work(Outcome task)
+        {
+            work = task;
+            actionTime = .44f;
+            if (!tool) tool = Art.Place(transform, "Garden tool", Art.SpiritArt(36), Vector2.zero, Vector2.one * .72f, 1710);
+            tool.sprite = Art.SpiritArt(task == Outcome.Plant ? 36 : task == Outcome.Water ? 37 : 38);
+        }
         public void Push(Vector2 from) => push = (Position - from).normalized * 7;
 
         void FixedUpdate()
@@ -111,9 +121,22 @@ namespace CelestialFarm
             bodyArt.sortingOrder = Art.Depth(Position.y);
             if (direction != 1) bodyArt.flipX = frame == 2;
             actionTime = Mathf.Max(0, actionTime - dt);
-            float hop = Mathf.Sin(actionTime * Mathf.PI / .25f);
+            float duration = work == Outcome.None ? .25f : .44f;
+            float hop = Mathf.Sin(actionTime * Mathf.PI / duration);
+            if (tool)
+            {
+                tool.enabled = actionTime > 0 && work != Outcome.None;
+                if (tool.enabled)
+                {
+                    float side = bodyArt.flipX ? -1 : 1;
+                    tool.flipX = side < 0;
+                    float lift = work == Outcome.Harvest ? .5f - actionTime : -.26f * hop;
+                    tool.transform.localPosition = new Vector3(side * (.38f + .15f * hop), .5f + lift, 0);
+                    tool.transform.localRotation = Quaternion.Euler(0, 0, side * (work == Outcome.Harvest ? 9 : -65) * hop);
+                }
+            }
             float sway = stepTime == 0 ? 0 : Mathf.Sin(stepTime * 16);
-            bodyArt.transform.localPosition = Vector3.up * (.04f * Mathf.Abs(sway) + .09f * hop);
+            bodyArt.transform.localPosition = Vector3.up * (.04f * Mathf.Abs(sway) + (work == Outcome.None ? .09f : -.08f) * hop + (farm.journey.mounted ? .26f : 0));
             bodyArt.transform.localRotation = Quaternion.Euler(0, 0, 3 * sway - 12 * hop);
             if (blade) Swing(dt);
         }
@@ -125,7 +148,8 @@ namespace CelestialFarm
         {
             if (!blade)
             {
-                blade = Art.Place(transform, "Sword", Art.Symbol(Glyph.Sword), Vector2.zero, Vector2.one * .8f, 1950);
+                crescent = Art.Place(transform, "Sword trail", Art.SpiritArt(39), Vector2.zero, Vector2.one * (Battle.Range * 1.94f), 1949);
+                blade = Art.Place(transform, "Sword", Art.SpiritArt(18), Vector2.zero, Vector2.one * .8f, 1950);
                 blade.enabled = false;
             }
             swing = .30f;
@@ -134,12 +158,15 @@ namespace CelestialFarm
 
         void Swing(float dt)
         {
-            blade.enabled = swing > 0;
+            blade.enabled = crescent.enabled = swing > 0;
             if (swing <= 0) return;
             swing -= dt;
             float turn = (1 - swing / .30f) * 380 - 60;
             blade.transform.localPosition = Quaternion.Euler(0, 0, -turn) * Vector3.up * 1.05f + Vector3.up * .45f;
             blade.transform.localRotation = Quaternion.Euler(0, 0, -turn - 45);
+            crescent.transform.localPosition = Vector3.up * .3f;
+            crescent.transform.localRotation = Quaternion.Euler(0, 0, -turn - 15);
+            crescent.color = Ui.Alpha(Color.white, Mathf.Clamp01(swing * 7) * .78f);
         }
     }
 }

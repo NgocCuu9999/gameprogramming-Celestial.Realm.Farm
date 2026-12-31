@@ -37,6 +37,11 @@ namespace CelestialFarm
             Ui.Label(card, Ui.Number(stones), 88, 29, 230, 39, 25, Ui.Teal, true);
         }
 
+        // The five ranks and the four newer groups. The book and the market sort their herbs the same way.
+        protected static readonly string[] Shelves = { "Tất cả", "Phàm", "Linh", "Huyền", "Địa", "Thiên", "Trà", "Quả", "Thủy", "Dị chủng" };
+        protected static bool OnShelf(int kind, int shelf) => shelf < 0 || shelf < 5 && (int)Herbs.All[kind].Rank == shelf ||
+            shelf == 5 && Lineage.Tea(kind) || shelf == 6 && Lineage.Fruit(kind) || shelf == 7 && Lineage.Water(kind) || shelf == 8 && kind >= Herbs.Secret;
+
         // A square with a picture and a number, framed in the colour of the rank.
         protected static Button Cell(Transform parent, string name, Sprite sprite, float x, float y, float size, int rank,
             string corner, bool chosen, Action click, bool unknown = false)

@@ -10,6 +10,9 @@ namespace CelestialFarm
         public static Vector2 TestMove { get; set; }
 #endif
 
+#if UNITY_EDITOR || CELESTIAL_CAPTURE
+        public static bool FireAssist { get; set; }
+#endif
         public static Vector2 Move
         {
             get
