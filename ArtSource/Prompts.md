@@ -1,13 +1,15 @@
 # Nhật ký tạo tài nguyên
 
-Năm hình được tạo bằng OpenAI Image Generation và bản nhạc được tạo bằng OpenAI Sound. Phần dưới ghi nguyên văn yêu cầu của từng tệp. Dawn, Hero, Items và Logo nằm trong Assets/Resources/Art, tranh vườn gốc nằm ngay trong thư mục này. Sprite nhân vật và vật phẩm được cắt khung bằng mã Unity khi chơi.
+Năm hình được tạo bằng OpenAI Image Generation và hai bản nhạc được tạo bằng OpenAI Sound. Phần dưới ghi nguyên văn yêu cầu của từng tệp. Dawn, Hero, Items và Logo nằm trong Assets/Resources/Art, tranh vườn gốc nằm ngay trong thư mục này. Sprite nhân vật và vật phẩm được cắt khung bằng mã Unity khi chơi.
 
 Các hình còn lại không tạo bằng AI mà vẽ bằng chương trình Python trong [draw](draw).
 
 | Tệp | Chương trình vẽ |
 |---|---|
 | Herbs0.png đến Herbs3.png, gồm 200 linh dược, 12 dáng cây non, 11 yêu quái và 8 loài vật | plants.py, catalog.py, creatures.py |
-| Icons.png, 37 biểu tượng | icons.py |
+| HerbsValley.png, gồm 24 loài của nhóm sơn trà, linh quả, thủy sinh và dị chủng | valley.py |
+| Spirits.png, gồm sáu linh thú và dạng tiến hóa, bốn trấn thủ, cư dân, pháp bảo, sáu trận và dụng cụ | spirits.py |
+| Icons.png, 40 biểu tượng | icons.py |
 | Assets/Art/Props, 42 vật trang trí và công trình | props.py |
 | Garden.png, tranh vườn gốc được nối rộng thêm rồi vẽ lối đi, sân đá và viền ruộng | widen.py, garden.py |
 
@@ -36,3 +38,9 @@ Use case: illustration-story. An original ornate yet very readable Vietnamese ti
 Bản nhạc được tạo riêng bằng Sound (AudioGen), không dùng bản thu tham chiếu. Lưu bản WAV gốc trong Assets/Resources/Audio và tệp đồng hành ThanhAm.dat ở thư mục này. Yêu cầu 72 giây, phần ngân nhẹ cuối bản được xử lý khi lặp.
 
 Completely original looping instrumental score for a warm and relaxed Vietnamese xianxia 2D farming game. A quiet misty herb garden at sunrise, immediately melodic and welcoming. Sweet expressive bamboo flute in short phrases, softly plucked đàn tranh zither with spacious answering guqin arpeggios, warm soft sustained strings, very gentle wooden percussion. Moderate slow walking pace, soft dynamics, clear and transparent acoustic studio sound, hopeful and comforting. No vocals or speech. No loud accents, no dramatic crescendo, no sound effects. End on a quiet resolved tonic with a short natural decay for a smooth loop.
+
+## ThienKiep.wav
+
+Bản nhạc chiến đấu và độ kiếp, tạo riêng bằng Sound (AudioGen), không dùng bản thu tham chiếu. Lưu bản WAV gốc trong Assets/Resources/Audio. Yêu cầu 32 giây, thể loại instrumental và game soundtrack, nhạc cụ pipa, erhu, bamboo flute, drums, strings.
+
+Original instrumental fantasy RPG encounter music for a mountain herb garden and a celestial storm trial. Tight energetic 120 BPM in 4/4. Plucked pipa and low strings trade a syncopated minor pentatonic pattern over deep measured Chinese war drums. A bright bamboo flute answers in the second phrase, with short bowed erhu accents. Heroic and nimble, a little mysterious, acoustic sound, enough space for gameplay cues. Enter the full rhythmic pattern immediately and return to the opening tonic pulse in the last measure for a seamless 16 bar loop. No speech, no vocals, no thunder effects, no long outro or silence.

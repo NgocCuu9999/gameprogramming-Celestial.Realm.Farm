@@ -1,7 +1,9 @@
 """Vẽ lại toàn bộ hình do dự án tự tạo và ghi vào thư mục Assets.
 
     python make.py            vẽ tất cả
-    python make.py herbs      chỉ linh dược, yêu quái, thú và bảng số liệu
+    python make.py herbs      chỉ 200 linh dược, yêu quái, thú và bảng số liệu
+    python make.py extra      24 loài của bốn nhóm mới và bảng số liệu của chúng
+    python make.py companions linh thú, trấn thủ, cư dân, pháp bảo và hình trận
     python make.py icons | props | garden
 """
 import sys
@@ -74,6 +76,34 @@ def herbs(pool):
         '\n        };\n    }\n}\n', encoding='utf-8')
 
 
+def extra(pool):
+    import valley
+    sheet = np.zeros((3 * CELL, SIDE * CELL, 4), np.uint8)
+    rows = []
+    for i, (row, level) in enumerate(zip(valley.CROPS, valley.LEVELS)):
+        cell = catalog.paint(row, 203 + i)
+        y, x = i // SIDE * CELL, i % SIDE * CELL
+        sheet[y:y + CELL, x:x + CELL] = bleed(cell)
+        cost, price, seconds, exp, points = catalog.numbers(level, row)
+        rows.append(f'            new Herb("{row.name}", "{row.note}", {cost}, {price}, {seconds}, {exp}, {points}, '
+                    f'{row.rank}, {row.season}, {FAMILIES.index(row.family)}, {str(row.night).lower()}),')
+    Image.fromarray(sheet).save(ART / 'HerbsValley.png', optimize=True)
+    (ROOT / 'Assets/Scripts/Core/ValleyTable.cs').write_text(
+        '// Sinh từ ArtSource/draw/valley.py bằng make.py extra.\n'
+        'namespace CelestialFarm\n{\n    static class ValleyTable\n    {\n'
+        '        public static readonly Herb[] New =\n        {\n' + '\n'.join(rows).rstrip(',') +
+        '\n        };\n    }\n}\n', encoding='utf-8')
+
+
+def companions(pool):
+    from spirits import sprite
+    sheet = np.zeros((6 * CELL, SIDE * CELL, 4), np.uint8)
+    for i, cell in enumerate(pool.map(sprite, range(48), chunksize=5)):
+        y, x = i // SIDE * CELL, i % SIDE * CELL
+        sheet[y:y + CELL, x:x + CELL] = bleed(cell)
+    Image.fromarray(sheet).save(ART / 'Spirits.png', optimize=True)
+
+
 def icon(index):
     c = Canvas(index + 1, 48, 48)
     icons.ICONS[index][1](c)
@@ -106,7 +136,7 @@ def write_garden(_):
     Image.fromarray(garden.build(ROOT / 'ArtSource/Garden-goc.png')).save(ART / 'Garden.png', optimize=True)
 
 
-STEPS = dict(herbs=herbs, icons=write_icons, props=write_props, garden=write_garden)
+STEPS = dict(herbs=herbs, extra=extra, companions=companions, icons=write_icons, props=write_props, garden=write_garden)
 
 if __name__ == '__main__':
     with ProcessPoolExecutor(6) as pool:

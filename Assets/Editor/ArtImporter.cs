@@ -18,7 +18,7 @@ namespace CelestialFarm.Editor
             if (!prop && !assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
             bool garden = assetPath.EndsWith("/Garden.png"), backdrop = garden || assetPath.EndsWith("/Dawn.png");
-            bool sheet = assetPath.Contains("/Herbs") || assetPath.EndsWith("/Icons.png");
+            bool sheet = assetPath.Contains("/Herbs") || assetPath.EndsWith("/Icons.png") || assetPath.EndsWith("/Spirits.png");
             texture.textureType = backdrop || prop ? TextureImporterType.Sprite : TextureImporterType.Default;
             if (backdrop || prop)
             {
@@ -56,7 +56,7 @@ namespace CelestialFarm.Editor
 
         void OnPreprocessAudio()
         {
-            if (!assetPath.EndsWith("ThanhAm.wav", StringComparison.Ordinal)) return;
+            if (!assetPath.StartsWith("Assets/Resources/Audio/", StringComparison.Ordinal)) return;
             var music = (AudioImporter)assetImporter;
             var settings = music.defaultSampleSettings;
             settings.loadType = AudioClipLoadType.CompressedInMemory;

@@ -278,6 +278,42 @@ def plus(c):
     c.facet([(20, 9), (28, 9), (28, 39), (20, 39)], .6, C['lime'], None)
 
 
+def blade(c, hilt, tip, tint, wide):
+    """Một thanh kiếm mũi nhọn từ chuôi đến mũi: hai mặt lưỡi, chắn tay và cán."""
+    n = math.dist(hilt, tip)
+    ux, uy = (tip[0] - hilt[0]) / n, (tip[1] - hilt[1]) / n
+    at = lambda d, side=0.: (hilt[0] + ux * d - uy * side, hilt[1] + uy * d + ux * side)
+    for side, light in ((-1, .82), (1, .5)):
+        c.facet([at(10), at(10, side * wide), at(n - wide * 2, side * wide), at(n)], light, C[tint])
+    c.stroke([at(10, -wide * 1.9), at(10), at(10, wide * 1.9)], 2.5, C['gold'], 'even')
+    c.stroke([at(9), at(6), at(3)], 2.7, C['crimson'], 'even')
+    c.ball(*at(1.4), 2.4, None, C['gold'])
+
+
+def ride(c):        # Ngự kiếm: thanh kiếm bay ngang trên mây, kéo theo gió
+    for y, x0, x1 in ((8, 9, 23), (14, 3, 15)):
+        c.stroke([(x0, y), ((x0 + x1) / 2, y - 1), (x1, y)], 2, 'BFE3D6', 'even', .08)
+    cloud(c, 24, 38, .9, 'E4F1F6')
+    blade(c, (3, 27), (46, 17), 'silver', 4.4)
+
+
+def volley(c):      # Phi kiếm: ba thanh kiếm xòe ra
+    blade(c, (18, 44), (6, 11), 'cyan', 3.7)
+    blade(c, (30, 44), (42, 11), 'cyan', 3.7)
+    blade(c, (24, 46), (24, 3), 'silver', 4)
+
+
+def double(c):      # Phân thân: một người và bóng của mình
+    def person(x, robe, hair, skin, sash):
+        c.facet([(x - 10, 45), (x - 5, 21), (x + 5, 21), (x + 10, 45)], .55, robe)
+        c.stroke([(x - 7, 33), (x, 35), (x + 7, 33)], 2.6, sash, 'even')
+        c.ball(x, 14, 6.6, 7, skin, gloss=False)
+        c.ball(x, 9.4, 6.6, 4.4, hair, gloss=False, line=None)
+        c.ball(x, 4.4, 2.8, None, hair, gloss=False)
+    person(34, '8FDCCB', '5FB5A6', 'CDF3E8', 'DDFBF2')
+    person(17, '3F7F6E', '2A2030', 'F0C9A0', C['gold'])
+
+
 # Thứ tự này phải khớp enum Glyph trong Art.cs
 ICONS = (
     ('Clear', lambda c: sunny(c)), ('Cloudy', lambda c: (sunny(c, 32, 14, 7, 8), cloud(c, 21, 28, 1.15))), ('Rain', rain), ('Storm', lambda c: rain(c, True)),
@@ -286,5 +322,5 @@ ICONS = (
     ('Body', bone), ('Power', core), ('Guard', shield), ('Agility', boot), ('Insight', eye), ('Root', sprout),
     ('Book', book), ('Cauldron', cauldron), ('Fountain', fountain), ('Meditate', hut), ('Orders', orders), ('Sky', orrery), ('Monster', ghost),
     ('Star', star), ('Essence', essence), ('Sword', sword), ('Lock', lock), ('Pouch', pouch), ('Shovel', shovel), ('Gift', gift), ('Crown', crown),
-    ('Arrow', arrow), ('Plus', plus),
+    ('Arrow', arrow), ('Plus', plus), ('Ride', ride), ('Volley', volley), ('Double', double),
 )
