@@ -10,11 +10,26 @@ Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. 
 1. Nhấp cây hoa trắng đã chín để hái.
 2. Chọn hạt bằng phím 1 đến 5 rồi nhấp một ô trống để gieo. Nhấp lại để tưới. Mỗi cây chỉ cần tưới một lần.
 3. Trỏ chuột vào cây hoặc đứng cạnh ô đất để xem tiến độ. Giọt nước xanh báo cần tưới. Khi thấy ngôi sao vàng, nhấp cây để hái và nhận tu vi, điểm. Cây đã tưới vẫn lớn khi thoát game.
-4. Nhấn M để bán cây, mua hạt, mua đan và mở thêm ruộng. Hạt dư bán lại được nửa giá mua và không tính vào đơn hàng.
-5. Khi yêu quái tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Hạ được nó sẽ nhận tu vi, điểm thưởng, linh thạch và yêu đan. Thấy vùng đỏ trên đất thì chạy ra ngoài. Nhấn F dùng đan để hồi 40% máu.
+4. Nhấn M để bán cây, mua hạt, mua đan dược và mở thêm ruộng. Hạt dư bán lại được nửa giá mua và không tính vào đơn hàng.
+5. Khi yêu quái tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Hạ được nó sẽ nhận tu vi, điểm thưởng, nguyên thạch và yêu đan. Thấy vùng đỏ trên đất thì chạy ra ngoài. Nhấn F dùng đan để hồi 40% máu.
 6. Mỗi lần lên cấp mở thêm một loài cây và tặng 3 điểm thuộc tính. Nhấn C để nâng, nhấn T để xem đủ 227 loài.
 
-Mục tiêu đơn hàng đầu là bán 12 cây, đủ 3 loài và mở một khu đất mới. Giao xong thì nhận đơn kế tiếp hoặc chăm vườn tự do. Hết máu là thua. Chơi lại mất một phần năm linh thạch và tiến độ đơn hàng, còn cấp độ, thuộc tính, ruộng, giỏ đồ và Tiên lộ vẫn giữ.
+Mục tiêu đơn hàng đầu là bán 12 cây, đủ 3 loài và mở một khu đất mới. Giao xong thì nhận đơn kế tiếp hoặc chăm vườn tự do. Hết máu là thua. Bạn tỉnh lại ở Tế Đàn Hồi Sinh và tụt cấp, còn nguyên thạch, đơn hàng, thuộc tính, ruộng, giỏ đồ và Tiên lộ vẫn giữ.
+
+CẢNH GIỚI VÀ ĐỘ KIẾP
+Mỗi cảnh giới có tầng 1 đến tầng 9 rồi tới viên mãn. Khi viên mãn và đầy tu vi, nhấn Y để độ kiếp. Mỗi lần độ kiếp tốn một viên đan của cảnh giới kế tiếp, ví dụ từ Luyện Khí lên Trúc Cơ cần Trúc Cơ Đan.
+Đan tự luyện bằng phím U hoặc mua ở Dược Các, quầy Đan dược, bằng nguyên thạch hoặc linh tinh.
+Né hết các vòng sét đỏ là lên cảnh giới mới và học một thần thông. Thất bại chỉ mất viên đan, không tụt cấp.
+
+ĐẠI YÊU VÀ LINH TINH
+Từ cấp 10, cứ vài phút có 4 đến 5 đại yêu kéo tới, cao hơn bạn 4 đến 5 cấp. Chỉ đại yêu mới rơi linh tinh.
+Bạn có 12 giây chuẩn bị và 90 giây để hạ hết cả bầy. Kịp thì được thưởng thêm 3 linh tinh.
+Không kịp thì chúng phá lò đan và vài ô đất, hồi gần đầy máu và đánh đau hơn 35%. Bạn còn 60 giây nữa để hạ. Hết giờ chúng cười nhạo rồi bỏ đi.
+Sửa ô đất bằng phím E, dựng lại lò khi đứng cạnh lò, hoặc nhấn I để sửa hết một lượt. Sửa chữa tốn nguyên thạch.
+Khi đủ sức, nhấn I và chọn Khiêu chiến ngay để gọi chúng tới sớm. Nên chia hết điểm thuộc tính và mang sẵn đan hồi phục.
+
+KHI BỊ HẠ
+Bạn tụt 1 cấp ở Luyện Khí, 2 cấp ở Trúc Cơ và thêm 1 cấp sau mỗi cảnh giới, nhiều nhất là 5 cảnh giới nhỏ. Cấp có thể rớt về cảnh giới trước, khi đó phải độ kiếp lại. Đứng trước tế đàn và nhấn E để xem trước sẽ tụt mấy cấp.
 
 GIAO DIỆN TRONG VƯỜN
 Nút Thêm ở góc dưới bên phải hoặc phím Tab mở bảng 12 biểu tượng và lời gợi ý của Bạch Mi. Nhấn Esc để đóng. Giỏ đồ, chợ và các thao tác thường dùng luôn ở mép dưới. Phím P mở hàng phép khi đã có phép dùng được.
@@ -29,8 +44,8 @@ Trận pháp, phím Z: ba cây đã tưới thẳng hàng tạo thành trận. V
 Lai tạo: trồng Hỏa Linh Chi cạnh Bích Tâm Liên hoặc đón giông, trăng tròn, tuyết để tìm 12 dị chủng. Dược Phổ có gợi ý.
 Luyện đan, phím U: giữ Space để tăng nhiệt, thả tay để hạ, giữ kim trong vùng xanh.
 Linh thú, phím N: sáu linh thú giúp nhặt hạt, tưới cây, che chắn hoặc đánh yêu quái.
-Cảnh giới, phím Y: cứ 20 cấp phải luyện đan đột phá rồi né sét thiên kiếp. Vượt qua thì học một thần thông. Thất bại không mất cấp.
-Kỳ ngộ, phím I: bảy sự kiện tự tới khi đang chơi. Từ cấp 5 có thể gọi trấn thủ của mùa để thách đấu.
+Cảnh giới, phím Y: xem đang ở tầng mấy, độ kiếp và dùng thần thông.
+Thiên biến, phím I: bảy kỳ ngộ tự tới khi đang chơi, lịch của đại yêu và nút sửa vườn. Từ cấp 5 có thể gọi trấn thủ của mùa để thách đấu.
 Muốn xem nhanh các phần này, chọn Thử vườn mẫu ở trình đơn. Vườn mẫu không lưu và không đụng tới vườn của bạn.
 
 PHÍM
@@ -50,7 +65,7 @@ T, B, M                         Dược Phổ, giỏ đồ, chợ
 C, L, H                         Thuộc tính, thiên thời, cẩm nang
 J                               Tiên lộ, cốt truyện
 Z, U, N                         Trận pháp, lò đan nâng cao, linh thú
-Y, I                            Cảnh giới và độ kiếp, kỳ ngộ và trấn thủ
+Y, I                            Cảnh giới và độ kiếp, kỳ ngộ và đại yêu
 V, K                            Kích trận, tuyệt kỹ của đạo tu
 6 7 8 9 0 - = [ ]               Thần thông của từng cảnh giới
 Esc                             Đóng bảng, tạm dừng, lưu, về trình đơn
@@ -58,13 +73,13 @@ Alt + Enter                     Toàn màn hình hoặc cửa sổ
 
 TRONG DƯỢC CỐC
 Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh hơn 25%. Mưa tự tưới cả vườn. Yêu quái ban đêm mạnh hơn và thưởng nhiều hơn.
-Đi quanh vườn có Lò Luyện Đan, Linh Tuyền hồi đầy máu, Đình Tọa Thiền để chờ tối hoặc sáng, Mộc Nhân tập ra đòn và Khe Yêu Khí để dụ yêu quái mạnh.
+Đi quanh vườn có Lò Luyện Đan, Linh Tuyền hồi đầy máu, Đình Tọa Thiền để chờ tối hoặc sáng, Mộc Nhân tập ra đòn, Khe Yêu Khí để dụ yêu quái mạnh và Tế Đàn Hồi Sinh giữa hai luống phía nam.
 
 VỊ TRÍ LƯU
 Dán đường dẫn này vào thanh địa chỉ của File Explorer
 %USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles
 
-Vườn được lưu bằng JSON trên máy. Khi chuyển máy hãy sao lưu cả thư mục Profiles. Không có đồng bộ trực tuyến. Mỗi tài khoản có vườn riêng. Chế độ khách dùng cùng một vườn cho người chơi chung hồ sơ Windows. Vườn của phiên bản cũ được chuyển sang định dạng mới khi mở, không mất hạt, cây, cấp độ hay linh thạch.
+Vườn được lưu bằng JSON trên máy. Khi chuyển máy hãy sao lưu cả thư mục Profiles. Không có đồng bộ trực tuyến. Mỗi tài khoản có vườn riêng. Chế độ khách dùng cùng một vườn cho người chơi chung hồ sơ Windows. Vườn của phiên bản cũ được chuyển sang định dạng mới khi mở, không mất hạt, cây, cấp độ hay nguyên thạch.
 
 TÀI NGUYÊN
 Nhân vật, ba linh dược đầu, vật phẩm, logo, tranh nền và nhạc được tạo riêng bằng OpenAI Image Generation và Sound. 224 linh dược, yêu quái, linh thú, cư dân, muông thú, công trình, biểu tượng, ô đất và hiệu ứng âm thanh được vẽ và tạo bằng mã nguồn của dự án. Bản quyền Be Vietnam Pro và Lora thuộc các tác giả được ghi trong thư mục Licenses.

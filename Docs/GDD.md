@@ -11,10 +11,10 @@
 2. Chọn hạt, đến ô đất và gieo. Tưới một lần để cây bắt đầu lớn. Giọt nước xanh đánh dấu cây khô, ngôi sao vàng đánh dấu cây chín. Chỉ hiện thanh tiến độ và thời gian còn lại của cây đang trỏ chuột hoặc cây gần nhân vật nhất nếu chuột ở ngoài luống.
 3. Hái cây chín để nhận dược liệu, tu vi và điểm. Mỗi lần lên cấp mở thêm một loài, nhận 3 điểm thuộc tính và điểm thưởng.
 4. Bán dược liệu ở Dược Các, mua hạt, mua đan và mở ruộng từ 9 lên 30 ô.
-5. Từ lần hái đầu tiên, yêu quái tìm đến vườn. Trấn yêu để nhận tu vi, điểm thưởng, linh thạch, yêu đan, tinh quặng và đôi khi cả hạt giống hoặc đan.
+5. Từ lần hái đầu tiên, yêu quái tìm đến vườn. Trấn yêu để nhận tu vi, điểm thưởng, nguyên thạch, yêu đan, tinh quặng và đôi khi cả hạt giống hoặc đan. Từ cấp 10, từng bầy đại yêu kéo tới. Chỉ chúng mới rơi linh tinh, và nếu không bị hạ kịp thì chúng phá vườn.
 6. Xếp cây thành trận pháp, luyện đan, nuôi linh thú, rèn pháp bảo và đón kỳ ngộ. Mười một chương cốt truyện dẫn người chơi qua từng phần.
-7. Cứ 20 cấp phải vượt một lần thiên kiếp để vào cảnh giới mới và học một thần thông.
-8. **Thắng** khi giao đủ đơn hàng, sau đó nhận đơn kế tiếp hoặc chăm vườn tự do. **Thua** khi hết sinh lực. Chơi lại mất một phần năm linh thạch, điểm của lượt và tiến độ đơn hàng, còn cấp độ, thuộc tính, ruộng, giỏ đồ, Tiên lộ và kỷ lục được giữ.
+7. Mỗi cảnh giới có 9 tầng rồi tới viên mãn. Từ viên mãn phải có đúng đan của cảnh giới kế tiếp và vượt thiên kiếp mới lên được. Mỗi lần vượt học một thần thông.
+8. **Thắng** khi giao đủ đơn hàng, sau đó nhận đơn kế tiếp hoặc chăm vườn tự do. **Thua** khi yêu quái đánh hết sinh lực. Người chơi tỉnh lại ở Tế Đàn Hồi Sinh và tụt cấp, tu vi càng cao tụt càng nhiều. Vườn, giỏ đồ, nguyên thạch, linh tinh, đơn hàng, thuộc tính, Tiên lộ và kỷ lục được giữ.
 
 ## Linh dược
 
@@ -80,7 +80,13 @@ Với *n* = cấp hiện tại − 1, tu vi cần để lên cấp tiếp theo l
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Tu vi cần | 30 | 70 | 435 | 1.898 | 5.202 | 39.829 | 173.247 | 521.705 |
 
-Mỗi 20 cấp là một cảnh giới: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Chân Tiên. Cấp 201 là Tiên Đế. Điểm thưởng khi đạt cấp *L* là 40 + 10*L*. Lên cấp hồi đầy sinh lực và tặng 2 hạt của mỗi loài vừa mở.
+Mỗi 20 cấp là một cảnh giới: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần, Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp, Chân Tiên. Trong một cảnh giới, cứ 2 cấp là một tầng, riêng tầng 9 có 3 cấp. Cấp thứ 20 là viên mãn. Cấp 201 là Tiên Đế.
+
+| Cấp trong cảnh giới | 1–2 | 3–4 | 5–6 | 7–8 | 9–10 | 11–12 | 13–14 | 15–16 | 17–19 | 20 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Tên gọi | Tầng 1 | Tầng 2 | Tầng 3 | Tầng 4 | Tầng 5 | Tầng 6 | Tầng 7 | Tầng 8 | Tầng 9 | Viên mãn |
+
+Ví dụ cấp 101 là Luyện Hư tầng 1, cấp 119 là Luyện Hư tầng 9, cấp 120 là Luyện Hư viên mãn. Điểm thưởng khi đạt cấp *L* là 40 + 10*L*. Lên cấp hồi đầy sinh lực và tặng 2 hạt của mỗi loài vừa mở.
 
 | Thuộc tính | Mỗi điểm |
 |---|---|
@@ -91,7 +97,7 @@ Mỗi 20 cấp là một cảnh giới: Luyện Khí, Trúc Cơ, Kim Đan, Nguy�
 | Ngộ Tính | +1,5% tu vi, kỹ năng hồi nhanh hơn 0,6% |
 | Linh Căn | Cây lớn nhanh hơn 1%, +0,5% cơ hội hái đôi |
 
-Chỉ số gốc ở cấp 1 là 550 sinh lực, 45 công kích, 10 phòng ngự. Mỗi cấp tự thêm 12 sinh lực, 3 công kích, 1 phòng ngự. Mỗi thuộc tính nâng tối đa 100 điểm nên người chơi phải chọn hướng phát triển. Tẩy điểm giá 50 linh thạch nhân với cấp.
+Chỉ số gốc ở cấp 1 là 550 sinh lực, 45 công kích, 10 phòng ngự. Mỗi cấp tự thêm 12 sinh lực, 3 công kích, 1 phòng ngự. Mỗi thuộc tính nâng tối đa 100 điểm nên người chơi phải chọn hướng phát triển. Tẩy điểm giá 50 nguyên thạch nhân với cấp.
 
 | Kỹ năng | Phím | Mở ở cấp | Hồi chiêu | Tác dụng |
 |---|---|---:|---:|---|
@@ -100,14 +106,40 @@ Chỉ số gốc ở cấp 1 là 550 sinh lực, 45 công kích, 10 phòng ngự
 | Địa Thuật | G | 5 | 8 giây | Gieo hạt đang cầm vào mọi ô trống |
 | Trấn Yêu | Space | 1 | 1,1 giây | Đánh mọi yêu quái trong tầm kiếm |
 
+### Ngã xuống và hồi sinh
+
+Bị yêu quái hạ thì người chơi tỉnh lại ở Tế Đàn Hồi Sinh, đầy sinh lực nhưng tụt cấp.
+
+| Cảnh giới | Luyện Khí | Trúc Cơ | Kim Đan | Nguyên Anh | Hóa Thần | Luyện Hư | Hợp Thể | Đại Thừa | Độ Kiếp | Chân Tiên, Tiên Đế |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Số cấp mất | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+
+- **Giới hạn** · không bao giờ rớt quá 5 cảnh giới nhỏ. Mỗi tầng và viên mãn được tính là một cảnh giới nhỏ. Vì vậy riêng cấp 189 chỉ mất 9 cấp.
+- **Rớt cảnh giới** · số cấp mất tính lùi qua cả cửa cảnh giới. Trúc Cơ tầng 1 ở cấp 21 về Luyện Khí tầng 9 ở cấp 19, muốn trở lại Trúc Cơ phải độ kiếp lần nữa. Thần thông cao hơn cảnh giới hiện tại tạm khóa.
+- **Không mất** · vườn, giỏ đồ, nguyên thạch, linh tinh, đơn hàng, điểm thuộc tính, loài đã mở, đạo tu và tông môn. Thanh tu vi giữ nguyên tỉ lệ.
+- **Lấy lại cấp cũ** · hồi đầy sinh lực như bình thường nhưng không tặng lại điểm và hạt.
+
 ## Thiên kiếp và cảnh giới
 
-Đến cấp 20, 40, 60 và tiếp tục tới 200, tu vi dừng ở mức đầy. Phần nhận thêm được để dành, tối đa hai lần mức cần. Muốn đi tiếp phải luyện đan đột phá, trấn hết yêu quái rồi mở Cảnh giới bằng phím Y.
+Ở viên mãn, tức cấp 20, 40, 60 và tiếp tục tới 200, tu vi dừng ở mức đầy. Phần nhận thêm được để dành, tối đa hai lần mức cần. Muốn đi tiếp phải có đan của cảnh giới kế tiếp, trấn hết yêu quái rồi mở Cảnh giới bằng phím Y.
 
-- **Đan** · 1 viên tới cấp 80, 2 viên từ cấp 100, 3 viên từ cấp 180. Mỗi cảnh giới có tên đan riêng, từ Trúc Cơ Đan tới Tiên Đế Đan.
+| Đang ở | Đan cần có | Giá linh tinh | Giá nguyên thạch |
+|---|---|---:|---:|
+| Luyện Khí viên mãn | Trúc Cơ Đan | 8 | 610 |
+| Trúc Cơ viên mãn | Kết Kim Đan | 10 | 1.400 |
+| Kim Đan viên mãn | Ngưng Anh Đan | 12 | 2.450 |
+| Nguyên Anh viên mãn | Hóa Thần Đan | 14 | 3.750 |
+| Hóa Thần viên mãn | Luyện Hư Đan | 16 | 5.310 |
+| Luyện Hư viên mãn | Hợp Thể Đan | 18 | 7.130 |
+| Hợp Thể viên mãn | Đại Thừa Đan | 20 | 9.200 |
+| Đại Thừa viên mãn | Độ Kiếp Đan | 22 | 11.530 |
+| Độ Kiếp viên mãn | Chân Tiên Đan | 24 | 14.110 |
+| Chân Tiên viên mãn | Tiên Đế Đan | 26 | 16.950 |
+
+- **Đan** · mỗi lần thử tốn một viên. Tự luyện ở lò nâng cao, mua ở Dược Các hoặc nhận từ trấn thủ. Đan của cửa khác không dùng thay được.
 - **Thử thách** · 3 đến 6 đợt sét. Vòng đỏ hiện dưới chân người chơi, thu lại trong 1,8 giây ở cấp 20 và nhanh dần tới 1,25 giây ở cấp 200. Ra khỏi vòng là an toàn.
 - **Trúng sét** · mất 40% sinh lực tối đa ở cấp 20, tăng dần tới 50% ở cấp 200. Hộ Sơn, Kính Hộ Tâm, Huyền Vũ và Kim Cương Đan giảm được một phần.
-- **Thất bại** · mất một viên đan, giữ nguyên cấp, còn một phần ba sinh lực và có thể thử lại.
+- **Thất bại** · mất viên đan vừa dùng, giữ nguyên cấp, còn một phần ba sinh lực và có thể thử lại.
 - **Thành công** · vào cảnh giới mới, nhận 3 tinh quặng, điểm thưởng và một thần thông.
 
 | Cấp | Cảnh giới | Thần thông | Phím | Tác dụng | Hồi |
@@ -158,12 +190,28 @@ Phím U mở lò nâng cao. Mỗi mẻ cháy 7 giây. Giữ Space để tăng nh
 
 | Đan | Bạch Linh Thảo | Hỏa Linh Chi | Bích Tâm Liên | Yêu đan | Tác dụng |
 |---|---:|---:|---:|---:|---|
-| Đan đột phá | 3 | 2 | 1 | 1 | Mở thử thách độ kiếp |
+| Đan độ kiếp | 3 | 2 | 1 | 1 | Độ kiếp vào cảnh giới kế tiếp |
 | Chuyển Đạo Đan | 2 | 1 | 2 | 2 | Đổi đạo và hoàn điểm kỹ năng |
 | Ngự Linh Hoàn | 2 | 1 | | | 3 mật linh nuôi linh thú |
 | Kim Cương Đan | 1 | 2 | 1 | 1 | Giảm 28% sát thương trong 90 giây |
 | Ngọc Lộ | 2 | | 2 | | Dễ lên phẩm và thêm 30% tu vi trong 3 phút |
 | Tật Phong Đan | | 3 | 2 | 1 | Cây lớn nhanh gấp bốn trong 45 giây |
+
+Lò luôn ra đan độ kiếp của cửa đang đứng trước. Nguyên liệu của đan này gấp đôi từ cấp 61, gấp ba từ cấp 121 và gấp bốn từ cấp 181. Khi lò bị đại yêu phá thì không luyện được mẻ nào cho tới lúc dựng lại.
+
+### Mua đan dược
+
+Dược Các có quầy Đan dược cho người không muốn tự luyện. Mỗi loại trả được bằng nguyên thạch hoặc linh tinh. Giá nguyên thạch tăng theo cấp, giá linh tinh giữ nguyên, trừ đan độ kiếp tăng 2 viên sau mỗi cửa.
+
+| Đan | Linh tinh | Cấp 20 | Cấp 60 | Cấp 100 | Cấp 200 |
+|---|---:|---:|---:|---:|---:|
+| Đan độ kiếp | 8 đến 26 | 610 | 2.450 | 5.310 | 16.950 |
+| Hồi Nguyên Đan, 3 viên hồi phục | 1 | 207 | 567 | 927 | 1.827 |
+| Thần Lực Đan, Kim Cương Đan | 2 | 150 | 610 | 1.330 | 4.240 |
+| Ngự Linh Hoàn | 2 | 130 | 510 | 1.110 | 3.530 |
+| Tụ Linh Đan, Sinh Cơ Dịch | 3 | 200 | 820 | 1.770 | 5.650 |
+| Ngọc Lộ, Tật Phong Đan | 3 | 180 | 710 | 1.550 | 4.940 |
+| Chuyển Đạo Đan | 4 | 300 | 1.220 | 2.660 | 8.480 |
 
 ## Linh thú và pháp bảo
 
@@ -224,9 +272,35 @@ Pháp bảo rèn bằng tinh quặng, tối đa bậc 5, mỗi bậc giá 2 qu�
 - **Chiến lợi phẩm** · yêu đan từ mọi con, tinh quặng từ Tinh Anh trở lên và đôi khi từ con thường.
 - **Khe Yêu Khí** · chủ động dụ một con từ Tinh Anh trở lên khi đã đủ cấp.
 
-Từ cấp 5, mỗi mùa có thể gọi một **trấn thủ** ở bảng Thiên biến: Cổ Mộc Vương mùa xuân, Xích Diệm Hầu mùa hạ, Bạch Cốt Tướng mùa thu, Hàn Sương Chủ mùa đông. Trấn thủ có sinh lực và công kích của Yêu Vương, còn nửa máu thì cuồng nộ, đi nhanh hơn 1,5 lần và ra đòn dồn dập. Phần thưởng là 8 tinh quặng, 1 đan đột phá, 1 nén hương và nửa cấp tu vi. Mỗi mùa thắng một lần.
+Từ cấp 5, mỗi mùa có thể gọi một **trấn thủ** ở bảng Thiên biến: Cổ Mộc Vương mùa xuân, Xích Diệm Hầu mùa hạ, Bạch Cốt Tướng mùa thu, Hàn Sương Chủ mùa đông. Trấn thủ có sinh lực và công kích của Yêu Vương, còn nửa máu thì cuồng nộ, đi nhanh hơn 1,5 lần và ra đòn dồn dập. Phần thưởng là 8 tinh quặng, 1 đan độ kiếp của cửa đang đứng trước, 1 nén hương và nửa cấp tu vi. Mỗi mùa thắng một lần.
 
-Đan hồi phục hồi 40% sinh lực, giá 12 linh thạch và tăng 3 mỗi cấp.
+Đan hồi phục hồi 40% sinh lực, giá 12 nguyên thạch và tăng 3 mỗi cấp.
+
+## Đại yêu và linh tinh
+
+Từ cấp 10, cứ 5 đến 6 phút chơi lại có một bầy 4 hoặc 5 đại yêu kéo tới, con nào cũng cao hơn người chơi 4 hoặc 5 cấp. Con cầm đầu mang danh Vạn Niên, những con còn lại là Thiên Niên. Đây là nguồn linh tinh duy nhất.
+
+| Giai đoạn | Thời gian | Điều xảy ra |
+|---|---:|---|
+| Báo trước | 12 giây | Trời sẫm lại, có thời gian hồi máu và uống đan |
+| Tấn công | 90 giây | Hạ hết cả bầy trong lúc này thì không mất gì, thưởng thêm 3 linh tinh và 300 điểm |
+| Cuồng nộ | 60 giây | Những con còn sống phá vườn, sinh lực trở lại ít nhất 90% và đánh mạnh hơn 35%. Hạ được thì vẫn nhận linh tinh |
+| Bỏ đi | | Hết giờ mà còn con nào thì chúng biến mất, để lại vài câu chế giễu |
+
+| Cấp người chơi | Con cầm đầu | Những con còn lại | Linh tinh cả bầy |
+|---|---|---|---:|
+| 10 đến 19 | Tinh Anh | Thường | 5 – 6 |
+| 20 đến 39 | Thủ Lĩnh | Thường | 6 – 7 |
+| Từ 40 | Thủ Lĩnh | Tinh Anh | 9 – 11 |
+
+- **Phá hoại** · con cầm đầu phá Lò Luyện Đan. Mỗi con còn lại phá ô có cây gần nó nhất, cây trong ô mất theo. Hộ Sơn Trận cứu được một ô và luôn còn ít nhất nửa số ô lành để kiếm tiền sửa.
+- **Xây lại** · nhấn E ở ô bị phá, tới lò để dựng lại hoặc sửa hết một lượt trong bảng Thiên biến. Một ô giá 30 nguyên thạch ở cấp 10, 50 ở cấp 20, 200 ở cấp 60, 440 ở cấp 100 và 1.410 ở cấp 200. Lò đắt gấp năm lần một ô.
+- **Khiêu chiến** · khi vườn yên tĩnh có thể gọi chúng tới sớm trong bảng Thiên biến để săn linh tinh, sớm nhất là 90 đến 150 giây sau đợt trước.
+- **Ngã xuống** · bị hạ giữa đợt thì đợt đó kết thúc, chúng không phá thêm gì.
+- **Nhường nhau** · trong lúc đại yêu ở vườn thì yêu quái thường, kỳ ngộ, trấn thủ và thiên kiếp đều chờ.
+- **Rời tay khỏi máy** · khi giao diện đang ẩn hoặc 20 giây không thao tác, đồng hồ chờ đại yêu và yêu quái thường đứng lại, nên ngắm vườn không bị đánh úp.
+
+Độ khó được đo bằng người chơi giả lập ở cấp 10, 20, 45, 100 và 201. Người đã chia điểm thuộc tính quét sạch bầy trong 20 đến 50 giây với nhiều nhất 4 đan hồi phục. Người bỏ quên điểm thì từ cấp 20 trở lên ngã trước khi hết 90 giây.
 
 ## Kỳ ngộ
 
@@ -239,8 +313,8 @@ Kỳ ngộ đầu đến 65 giây sau lần hái đầu tiên, các lần sau c�
 | Thương nhân thần bí | Vân Du bán hạt dị chủng, tinh quặng, hương và một pháp bảo có ấn |
 | Linh Khí Bạo Phát | Cây lớn nhanh hơn 65%, dễ lên phẩm và có hạt lai |
 | Thần Thú Giáng Lâm | Một linh thú chưa có xin kết duyên miễn phí |
-| Đại Hội Luyện Đan | Mẻ đan luyện tay được chấm điểm cùng ba đan sư, vượt mỗi người nhận 1 tinh quặng, 50 linh thạch và 100 điểm, đứng đầu thêm 1 nén hương |
-| Ma Khí Xâm Nhập | Hạ ba yêu quái trong 85 giây để nhận 4 tinh quặng, 1 nén hương, 150 linh thạch và 500 điểm |
+| Đại Hội Luyện Đan | Mẻ đan luyện tay được chấm điểm cùng ba đan sư, vượt mỗi người nhận 1 tinh quặng, 50 nguyên thạch và 100 điểm, đứng đầu thêm 1 nén hương |
+| Ma Khí Xâm Nhập | Hạ ba yêu quái trong 85 giây để nhận 4 tinh quặng, 1 nén hương, 150 nguyên thạch và 500 điểm |
 
 Sáu kỳ ngộ còn lại kéo dài 60 giây.
 
@@ -262,7 +336,7 @@ Phím J mở Tiên lộ, nơi gom cốt truyện, trận pháp, luyện đan, li
 | 10 | Con đường phi thăng | Đạt Tiên Đế |
 | 11 | Một mái nhà | Khai tông và giao việc cho ba đệ tử |
 
-Mỗi chương thưởng 2 tinh quặng, 1 nén hương, 30 linh thạch và 100 điểm nhân với số chương. Mục tiêu làm trước vẫn được tính. 14 thành tựu, từ hái 10 lần tới thu đủ 227 loài, mỗi cái tặng 3 tinh quặng, 1 nén hương, 2 mật linh và 500 điểm.
+Mỗi chương thưởng 2 tinh quặng, 1 nén hương, 30 nguyên thạch và 100 điểm nhân với số chương. Mục tiêu làm trước vẫn được tính. 14 thành tựu, từ hái 10 lần tới thu đủ 227 loài, mỗi cái tặng 3 tinh quặng, 1 nén hương, 2 mật linh và 500 điểm.
 
 ## Tông môn
 
@@ -292,11 +366,12 @@ Một ngày dài 3 phút, trong đó ban đêm chiếm 40%. Hai ngày là một 
 
 | Nơi | Tác dụng |
 |---|---|
-| Dược Các | Mua hạt, bán dược liệu, mua đan, mở ruộng |
+| Dược Các | Mua hạt, bán dược liệu, mở ruộng, mua đan dược |
 | Bảng Đơn Hàng | Xem đơn của môn phái và phần thưởng |
 | Hồn Thiên Nghi | Xem mùa, giờ, thời tiết và ảnh hưởng tới cây |
 | Bia Cảnh Giới | Nâng thuộc tính, xem chỉ số |
-| Lò Luyện Đan | Pha bốn loại đan cơ bản, mở lò nâng cao |
+| Lò Luyện Đan | Pha bốn loại đan cơ bản, mở lò nâng cao, dựng lại sau khi bị đại yêu phá |
+| Tế Đàn Hồi Sinh | Nơi tỉnh lại khi bị yêu quái hạ. Nhấn E để xem trước sẽ tụt mấy cấp |
 | Linh Tuyền | Hồi đầy sinh lực, 90 giây một lần |
 | Đình Tọa Thiền | Bỏ qua thời gian tới tối hoặc sáng, vườn lớn theo, 120 giây một lần |
 | Mộc Nhân | Tập ra đòn |
@@ -306,24 +381,26 @@ Ngoài ra vườn có rừng trúc, thác và hồ sen, giàn phơi thuốc, t�
 
 ## Kinh tế
 
-Vốn ban đầu là 36 linh thạch, 6, 3 và 2 hạt của ba loài đầu, một viên đan. Vườn có sẵn một cây chín, một cây đang lớn và một cây cần nước để minh họa ba trạng thái. Hạt bán lại được nửa giá mua. Khi hết tiền, hạt, cây và dược liệu, Bạch Mi tặng 2 hạt.
+Có hai loại tiền. Nguyên thạch kiếm từ bán dược liệu, đơn hàng và yêu quái, dùng cho mọi việc mua bán, sửa vườn và tẩy điểm. Linh tinh chỉ rơi từ đại yêu, dùng để mua đan dược.
+
+Vốn ban đầu là 36 nguyên thạch, 6, 3 và 2 hạt của ba loài đầu, một viên đan. Vườn có sẵn một cây chín, một cây đang lớn và một cây cần nước để minh họa ba trạng thái. Hạt bán lại được nửa giá mua. Khi hết tiền, hạt, cây và dược liệu, Bạch Mi tặng 2 hạt.
 
 | Khu đất mở thêm | Nam Uyển | Trung Uyển | Hạ Uyển | Liên Uyển | Đông Uyển | Trúc Uyển | Đan Uyển |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Giá linh thạch | 60 | 90 | 250 | 600 | 1.500 | 4.000 | 10.000 |
+| Giá nguyên thạch | 60 | 90 | 250 | 600 | 1.500 | 4.000 | 10.000 |
 
-Đơn hàng thứ *n* cần bán 6 + 6*n* cây, tối đa 60, thuộc 2 + *n* loài, tối đa 12, và đã mở *n* khu đất, tối đa 7. Phần thưởng là 60*n* linh thạch và 200*n* điểm.
+Đơn hàng thứ *n* cần bán 6 + 6*n* cây, tối đa 60, thuộc 2 + *n* loài, tối đa 12, và đã mở *n* khu đất, tối đa 7. Phần thưởng là 60*n* nguyên thạch và 200*n* điểm.
 
 ## Trải nghiệm
 
-Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Chân dung, cấp, thanh sinh lực và tu vi ở góc trên trái. Trỏ chuột vào chân dung để xem chi tiết tu vi hoặc vào linh thạch để xem điểm và kỷ lục. Mép dưới dành cho hạt đã gắn, thao tác theo vị trí, kỹ năng làm vườn đã mở, trấn yêu, hồi máu, giỏ đồ, chợ và nút **Thêm**.
+Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Chân dung, cấp, thanh sinh lực và tu vi ở góc trên trái. Trỏ chuột vào chân dung để xem chi tiết tu vi hoặc vào số tiền để xem điểm và kỷ lục. Linh tinh hiện dưới nguyên thạch từ cấp 10. Mép dưới dành cho hạt đã gắn, thao tác theo vị trí, kỹ năng làm vườn đã mở, trấn yêu, hồi máu, giỏ đồ, chợ và nút **Thêm**.
 
 - **Thêm** hoặc **Tab** mở bảng 12 biểu tượng có nhãn và gợi ý của Bạch Mi. **O** mở đơn hàng, **F2** mở bản đồ. **P** mở hàng phép nếu có trận công kích, tuyệt kỹ hoặc thần thông. Phím tắt của phép vẫn dùng được khi thu hàng này.
-- Mỗi lần chỉ mở một trong ba bảng nổi. Bấm **Esc** để thu lại. Cảnh báo ở giữa mép trên dành cho thiên kiếp, trấn thủ hoặc kỳ ngộ khi có sự kiện.
+- Mỗi lần chỉ mở một trong ba bảng nổi. Bấm **Esc** để thu lại. Cảnh báo ở giữa mép trên dành cho thiên kiếp, trấn thủ, đại yêu hoặc kỳ ngộ khi có sự kiện.
 - Biểu tượng con mắt hoặc **F9** ẩn cả giao diện và nhãn trên đất. Vẫn đi được bằng WASD hoặc mũi tên. Nhấn **F9**, **Esc** hoặc nhấp chuột để hiện lại. Cú nhấp đầu được dành cho việc hiện giao diện.
-- Sau 60 giây không thao tác và không di chuyển, giao diện tự ẩn. Rê chuột hoặc nhấn phím để hiện lại. Tùy chọn này mặc định bật, có thể đổi trong **Tạm dừng** và được lưu riêng trên máy. Khi mở hộp thoại, thời gian chờ bắt đầu lại sau khi đóng.
+- Sau 60 giây không thao tác và không di chuyển, giao diện tự ẩn. Rê chuột hoặc nhấn phím để hiện lại. Tùy chọn này mặc định bật, có thể đổi trong **Tạm dừng** và được lưu riêng trên máy. Khi mở hộp thoại, thời gian chờ bắt đầu lại sau khi đóng. Đang có yêu quái, đại yêu hay thiên kiếp thì giao diện không tự ẩn.
 
-Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Khi nhiều tiếng chồng lên nhau, phần quá lớn được nén mềm để không bị rè. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
+Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Khi nhiều tiếng chồng lên nhau, phần quá lớn được nén mềm để không bị rè. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ hoặc đại yêu, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
 
 Mỗi bảng bám vào một mép hoặc một góc cửa sổ nên giữ nguyên chỗ khi kéo giãn, phóng to hay thu nhỏ. Cửa sổ hẹp thì chữ và nút lớn hơn so với khung hình, cửa sổ cao hoặc rộng thì thấy thêm vườn. Đã xem từ 800 × 480 tới 21:9.
 
@@ -331,4 +408,4 @@ Trình đơn có mục **Thử vườn mẫu** với ba khu vườn chuẩn bị
 
 ## Phạm vi dữ liệu
 
-Hồ sơ cục bộ theo từng tài khoản, lưu JSON trên máy. Tự lưu khi tiến độ thay đổi, có lưu thủ công và bản sao dự phòng. Vườn của hai phiên bản trước được chuyển sang định dạng mới khi mở, không mất hạt, cây hay linh thạch. Khi mở hộp thoại như Giỏ đồ hoặc Tạm dừng, yêu quái, kỳ ngộ, đồng hồ và kỹ năng dừng lại, riêng cây đã tưới vẫn lớn. Ẩn giao diện hoặc mở Thêm, bản đồ, hàng phép vẫn cho phép thế giới tiếp tục chạy. Thoát giữa thiên kiếp thì lần sau tiếp tục đúng đợt sét đó. Yêu quái không gây sát thương ngoại tuyến. Không cần máy chủ.
+Hồ sơ cục bộ theo từng tài khoản, lưu JSON trên máy. Tự lưu khi tiến độ thay đổi, có lưu thủ công và bản sao dự phòng. Vườn của ba phiên bản trước được chuyển sang định dạng mới khi mở, không mất hạt, cây hay nguyên thạch. Đan đột phá của bản cũ thành đan độ kiếp của cửa đang đứng trước. Khi mở hộp thoại như Giỏ đồ hoặc Tạm dừng, yêu quái, kỳ ngộ, đồng hồ và kỹ năng dừng lại, riêng cây đã tưới vẫn lớn. Ẩn giao diện hoặc mở Thêm, bản đồ, hàng phép vẫn cho phép thế giới tiếp tục chạy. Thoát giữa thiên kiếp thì lần sau tiếp tục đúng đợt sét đó. Yêu quái không gây sát thương ngoại tuyến. Không cần máy chủ.
