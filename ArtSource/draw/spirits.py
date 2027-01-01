@@ -231,8 +231,72 @@ def item(c,k):
         jewel(c,48,48,16,tint)
 
 
+# Aura and light of the ten gate pills, from Trúc Cơ Đan to Tiên Đế Đan.
+PILLS = (('4FB25C','C9F29A'), ('EBA72C','FFF0A0'), ('E56A86','FFD3DA'), ('9A5BDD','E3C4FF'), ('3C6FD6','B6D6FF'),
+         ('22A79C','B5F5E4'), ('EC7430','FFD9A0'), ('3F9FE8','F4FBFF'), ('CDD6E4','FFF6D8'), ('CF2F3C','FFD76A'))
+
+
+def pill(c,k):
+    """A pill on a small dish. The number of gold beads on its rim tells which gate it opens."""
+    body, light = PILLS[k]
+    c.ball(48,82,29,7,GOLD,gloss=False)
+    c.ball(48,79,24,4.6,'7A4A1E',gloss=False,line=None)
+    for s in (-1,1): c.stroke([(48+s*17,84),(48+s*31,80),(48+s*38,68)],5,GOLD,'petal')
+    c.ball(48,48,29,29,body)
+    # One long breath of spirit cloud winds around it.
+    c.stroke([(20,55),(33,64),(48,55),(62,44),(76,47)],3.2,light,'leaf',.18,line=None)
+    c.stroke([(27,64),(40,71),(54,64),(68,58)],2.2,light,'leaf',.1,line=None)
+    c.stroke([(36,36),(50,33),(63,30)],1.8,light,'leaf',.12,line=None)
+    c.ball(36,32,6.5,4.4,CREAM,turn=-35,gloss=False,line=None,tone=.35)
+    for n in range(k+1):
+        a=pi*(1.5+(n-k/2)*.155)
+        c.ball(48+36.5*cos(a),48+36.5*sin(a),3.5,None,GOLD)
+    return c.image(light,.55,2+k//3,light)
+
+
+def shard(c,x,y,a,h,w,colour):
+    """One prism of a crystal: a bright face, a dark face and a cut tip."""
+    from math import radians
+    r=radians(a); ux,uy=sin(r),-cos(r); nx,ny=cos(r),sin(r)
+    at=lambda s,d: (x+ux*h*s+nx*w*d, y+uy*h*s+ny*w*d)
+    c.facet([at(0,-1),at(.74,-1),at(1,-.1),at(.74,1),at(0,1)],.42,colour)
+    c.facet([at(0,-1),at(.74,-1),at(1,-.1),at(.66,-.1),at(0,-.1)],.72,colour,None)
+    c.facet([at(.74,-1),at(1,-.1),at(.66,-.1)],.95,colour,None)
+    c.facet([at(.66,-.1),at(1,-.1),at(.74,1)],.62,colour,None)
+
+
+def crystal_star(c):
+    """Linh tinh. Violet, so that it is never taken for the green source stone."""
+    for x,y,a,h,w,t in ((34,76,-36,38,7.5,'8E4FE0'),(63,77,38,36,7.5,'B35BE6'),(39,80,-15,55,9.5,'A457EA'),(58,80,17,50,9,'7B54E8'),(49,84,2,72,12,'C46BF2')):
+        shard(c,x,y,a,h,w,t)
+    for x,y,rx in ((32,82,11),(64,83,12),(48,86,14)): c.ball(x,y,rx,5.5,'4B3A78',gloss=False)
+    return c.image('D9A2FF',.6,5,'FFF0FF')
+
+
+def ruin(c):
+    """Lies on the soil of a plot: cracks from one heavy step, loose clods, stones and what is left of the plant."""
+    for a,n,w in ((.25,45,4),(1.25,34,3.4),(2.2,38,3.8),(2.95,46,4),(3.85,40,3.6),(4.75,33,3.2),(5.6,42,3.8)):
+        p=[(47+cos(a+.22*sin(5*t+a))*n*t, 50+sin(a+.22*sin(5*t+a))*n*t*.8) for t in (.1,.35,.6,.82,1.0)]
+        c.stroke(p,w,'241418','stem',-.25,line=None)
+        q=[(p[2][0],p[2][1]),(p[2][0]+cos(a+.9)*n*.22,p[2][1]+sin(a+.9)*n*.18),(p[2][0]+cos(a+.7)*n*.36,p[2][1]+sin(a+.7)*n*.3)]
+        c.stroke(q,w*.55,'241418','stem',-.25,line=None)
+    c.ball(47,50,17,11,'2C191A',gloss=False,flat=.7,line=None)
+    c.ball(46,51,11,7,'190D13',gloss=False,flat=.7,line=None)
+    for x,y,rx,ry in ((25,38,10,7),(16,45,5,3.6),(70,66,11,7.5),(81,60,5,3.6),(63,26,7,5),(35,75,8,5.4),(45,78,4,3)):
+        c.ball(x,y,rx,ry,'93623E',gloss=False)
+    for x,y,r in ((71,38,8),(28,62,6.5),(53,70,5)):
+        c.facet([(x-r,y+r*.5),(x-r*.5,y-r*.6),(x+r*.5,y-r*.8),(x+r,y+r*.3),(x+r*.3,y+r*.8)],.5,'8C8C98')
+        c.facet([(x-r,y+r*.5),(x-r*.5,y-r*.6),(x+r*.5,y-r*.8),(x,y)],.8,'8C8C98',None)
+    c.stroke([(44,54),(50,42),(60,46),(66,52)],2.4,'6E7A34','stem')
+    for x,y,a,n in ((64,51,125,13),(54,43,-25,12),(49,46,-70,11),(38,56,-115,12)): c.leaf(x,y,a,n,3.8,'94913C',.5)
+    return c.image()
+
+
 def sprite(k):
     c=Canvas(720+k)
+    if k==48: return crystal_star(c)
+    if k==49: return ruin(c)
+    if k>=50: return pill(c,k-50)
     if k<12: pet(c,k//2,k%2)
     elif k<18: pet(c,k-12,0,True)
     elif k<24: equipment(c,k-18)

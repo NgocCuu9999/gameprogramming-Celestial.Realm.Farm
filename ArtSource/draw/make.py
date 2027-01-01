@@ -3,7 +3,7 @@
     python make.py            vẽ tất cả
     python make.py herbs      chỉ 200 linh dược, yêu quái, thú và bảng số liệu
     python make.py extra      24 loài của bốn nhóm mới và bảng số liệu của chúng
-    python make.py companions linh thú, trấn thủ, cư dân, pháp bảo và hình trận
+    python make.py companions linh thú, trấn thủ, cư dân, pháp bảo, hình trận, linh tinh, đất vỡ và đan độ kiếp
     python make.py icons | props | garden
 """
 import sys
@@ -97,8 +97,8 @@ def extra(pool):
 
 def companions(pool):
     from spirits import sprite
-    sheet = np.zeros((6 * CELL, SIDE * CELL, 4), np.uint8)
-    for i, cell in enumerate(pool.map(sprite, range(48), chunksize=5)):
+    sheet = np.zeros((8 * CELL, SIDE * CELL, 4), np.uint8)
+    for i, cell in enumerate(pool.map(sprite, range(60), chunksize=5)):
         y, x = i // SIDE * CELL, i % SIDE * CELL
         sheet[y:y + CELL, x:x + CELL] = bleed(cell)
     Image.fromarray(sheet).save(ART / 'Spirits.png', optimize=True)

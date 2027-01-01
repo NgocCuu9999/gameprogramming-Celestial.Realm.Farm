@@ -445,6 +445,64 @@ def weeds(c, k=0):          # Cỏ dại trên đất chưa khai khẩn, 76 x 56
         c.ball(58, 40, 4, 4.4, 'D2A15E', gloss=False)
 
 
+def altar(c):               # Tế Đàn Hồi Sinh, 92 x 108
+    c.ball(46, 97, 43, 10, SLATE, gloss=False)
+    c.ball(46, 92, 41, 9, STONE, gloss=False)
+    c.ball(46, 90, 37, 7.4, STONE, gloss=False, line=None, tone=.14)
+    for a in range(12):                 # vòng chữ khắc phát sáng
+        q = math.pi * a / 6
+        c.ball(46 + 31 * math.cos(q), 90 + 5.6 * math.sin(q), 2, 1.2, C['cyan'], gloss=False, line=None, tone=.2)
+    c.ball(46, 82, 24, 6.4, STONE, gloss=False)
+    c.ball(46, 80.5, 20, 4.6, '2E9FB0', gloss=False, line=None, flat=.7, tone=.1)
+    for s in (-1, 1):                   # hai sừng đá ôm lấy viên hồn châu
+        c.stroke([(46 + s * 27, 88), (46 + s * 35, 62), (46 + s * 29, 36), (46 + s * 15, 20)], 6.4, SLATE, 'stem')
+        c.stroke([(46 + s * 26, 84), (46 + s * 32, 62), (46 + s * 27, 40)], 1.6, C['cyan'], 'leaf', .2, 0, None)
+        c.ball(46 + s * 15, 19, 4.6, None, C['gold'])
+        c.ball(46 + s * 28, 89, 8, 4.4, STONE, gloss=False)
+        flame(c, 46 + s * 37, 90, 4.4, 13, 'cyan', 'white')
+    c.stroke([(46, 80), (45, 66), (48, 54), (46, 44)], 9, 'BDF1F2', 'flame', .1, 0, None)
+    c.ball(46, 44, 12.4, None, C['cyan'])
+    c.ball(46, 44, 7, None, 'E8FFF8', gloss=False, line=None, tone=.3)
+    c.stroke([(46, 31), (46, 22), (46, 13)], 3, C['cyan'], 'flame', .2, 0, 'soft')
+    tufts(c, ((6, 100), (86, 101), (22, 105)))
+
+
+def ruined_furnace(c):      # Lò đan vỡ, cùng khổ với Lò Luyện Đan
+    c.ball(62, 121, 50, 9, STONE, gloss=False)
+    c.ball(62, 118, 46, 7, '5A4A48', gloss=False, line=None, tone=.05)
+    for x, y, r in ((40, 117, 9), (58, 120, 12), (80, 118, 10)):        # tro nguội
+        c.ball(x, y, r, 4, '4A4046', gloss=False, line='soft')
+    for s, lean in ((-1, 0), (1, 5)):
+        c.stroke([(62 + s * 27, 88), (62 + s * 36 + lean, 102), (62 + s * 30 + lean, 120)], 6, BRONZE, 'stem')
+        c.ball(62 + s * 30 + lean, 119, 7.4, 4.4, BRONZE, gloss=False)
+    c.ball(18, 74, 8, 9.4, BRONZE, gloss=False)
+    c.ball(18, 74, 4, 5, '3A2A1A', gloss=False, line=None)
+    # Thành lò phía sau cháy đen, thành phía trước vỡ răng cưa.
+    c.ball(62, 74, 37, 23, '3A2422', gloss=False, flat=.5)
+    c.ball(62, 82, 27, 12, 'B8481E', gloss=False, line=None, flat=.5)
+    c.ball(62, 84, 19, 8, C['orange'], gloss=False, line=None, flat=.6, tone=.1)
+    front = Canvas(7, c.w, c.h)
+    front.ball(62, 78, 41, 27, BRONZE, pattern=lambda u, v, z: -.16 * ((abs(v + .05) < .04) | (abs(v - .42) < .04)))
+    for k in range(-3, 4):
+        front.ball(62 + k * 11, 84 - abs(k) * .5, 3.4, None, C['jade'] if k % 2 == 0 else C['red'], gloss=False, line='soft')
+    edge = np.interp(c.x[0], (18, 26, 33, 41, 47, 56, 62, 70, 77, 85, 92, 100, 106), (58, 66, 60, 74, 68, 84, 76, 88, 72, 76, 62, 68, 60))
+    keep = c.y > edge[None, :]
+    mask = front.alpha & keep
+    c.rgb[mask], c.alpha = front.rgb[mask], c.alpha | mask
+    rim = mask & ~np.roll(keep, 2, 0)
+    c.rgb[rim] = ramp(BRONZE).tones[5]
+    for pts in ([(56, 84), (52, 91), (57, 97), (53, 104)], [(70, 88), (74, 94), (70, 101)], [(41, 74), (37, 82), (41, 88)], [(85, 76), (89, 84), (85, 90)]):
+        c.lines(list(zip(pts, pts[1:])), '3A2A1A', 0)
+        c.lines([((x0 + 1, y0), (x1 + 1, y1)) for (x0, y0), (x1, y1) in zip(pts, pts[1:])], BRONZE, 5)
+    # Nắp lò văng xuống đất.
+    c.ball(103, 113, 19, 8.6, BRONZE, turn=-16, gloss=False)
+    c.ball(101, 107, 12, 6, BRONZE, turn=-16)
+    c.ball(99, 99, 5, 5.6, C['gold'])
+    for x, y, r in ((14, 112, 7), (28, 124, 6), (74, 125, 7), (50, 127, 5)):
+        c.facet([(x - r, y + r * .5), (x - r * .4, y - r * .7), (x + r * .6, y - r * .6), (x + r, y + r * .5)], .5, BRONZE)
+        c.facet([(x - r, y + r * .5), (x - r * .4, y - r * .7), (x + r * .1, y + r * .1)], .78, BRONZE, None)
+
+
 PROPS = dict(
     LoLuyenDan=(124, 132, furnace), DinhToaThien=(216, 196, pavilion), BangDonHang=(104, 108, board), NhatQuy=(84, 104, armillary),
     MocNhan=(72, 96, dummy), GianPhoi=(132, 88, rack), LinhTuyen=(116, 84, spring), BiaCanhGioi=(72, 104, stele), KheYeuKhi=(132, 92, rift),
@@ -458,5 +516,5 @@ PROPS = dict(
     CoDai1=(76, 56, lambda c: weeds(c, 0)), CoDai2=(76, 56, lambda c: weeds(c, 1)), CoDai3=(76, 56, lambda c: weeds(c, 2)),
     CayDao=(96, 96, lambda c: tree(c, 'fresh', None, 'round', flower='pink', r=6, n=11)), CayTung=(96, 96, lambda c: tree(c, 'pine', None, 'pine')),
     CayPhong=(96, 96, lambda c: tree(c, 'E0762F', None, 'cloud')), CayQua=(96, 96, lambda c: tree(c, 'fresh', 'red', 'round', r=4.4, n=9)),
-    LinhThach=(96, 96, lambda c: crystal(c, 'cyan', second='jade')),
+    LinhThach=(96, 96, lambda c: crystal(c, 'cyan', second='jade')), TeDan=(92, 108, altar), LoDanVo=(124, 132, ruined_furnace),
 )
