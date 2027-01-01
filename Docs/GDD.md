@@ -8,7 +8,7 @@
 ## Một lượt chơi
 
 1. Tạo tài khoản hoặc đăng nhập để tiếp tục đúng khu vườn của mình. Khách có một vườn riêng trên máy.
-2. Chọn hạt, đến ô đất và gieo. Tưới một lần để cây bắt đầu lớn. Mỗi ô có hình cây, thanh tiến độ và thời gian còn lại.
+2. Chọn hạt, đến ô đất và gieo. Tưới một lần để cây bắt đầu lớn. Giọt nước xanh đánh dấu cây khô, ngôi sao vàng đánh dấu cây chín. Chỉ hiện thanh tiến độ và thời gian còn lại của cây đang trỏ chuột hoặc cây gần nhân vật nhất nếu chuột ở ngoài luống.
 3. Hái cây chín để nhận dược liệu, tu vi và điểm. Mỗi lần lên cấp mở thêm một loài, nhận 3 điểm thuộc tính và điểm thưởng.
 4. Bán dược liệu ở Dược Các, mua hạt, mua đan và mở ruộng từ 9 lên 30 ô.
 5. Từ lần hái đầu tiên, yêu quái tìm đến vườn. Trấn yêu để nhận tu vi, điểm thưởng, linh thạch, yêu đan, tinh quặng và đôi khi cả hạt giống hoặc đan.
@@ -316,7 +316,14 @@ Vốn ban đầu là 36 linh thạch, 6, 3 và 2 hạt của ba loài đầu, m�
 
 ## Trải nghiệm
 
-Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Thanh sinh lực và tu vi có số, thanh công cụ ghi phím tắt, bản đồ nhỏ chỉ vị trí người chơi, cây chín và yêu quái. Hàng thần thông chỉ hiện khi đã học được phép đầu tiên, mỗi ô ghi phím và thời gian hồi. Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Khi nhiều tiếng chồng lên nhau, phần quá lớn được nén mềm để không bị rè. Bạch Mi luôn nhắc việc nên làm tiếp. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
+Phong cách pixel art tươi sáng, nhà thuốc mái ngọc, đào nở và thác nước. Chân dung, cấp, thanh sinh lực và tu vi ở góc trên trái. Trỏ chuột vào chân dung để xem chi tiết tu vi hoặc vào linh thạch để xem điểm và kỷ lục. Mép dưới dành cho hạt đã gắn, thao tác theo vị trí, kỹ năng làm vườn đã mở, trấn yêu, hồi máu, giỏ đồ, chợ và nút **Thêm**.
+
+- **Thêm** hoặc **Tab** mở bảng 12 biểu tượng có nhãn và gợi ý của Bạch Mi. **O** mở đơn hàng, **F2** mở bản đồ. **P** mở hàng phép nếu có trận công kích, tuyệt kỹ hoặc thần thông. Phím tắt của phép vẫn dùng được khi thu hàng này.
+- Mỗi lần chỉ mở một trong ba bảng nổi. Bấm **Esc** để thu lại. Cảnh báo ở giữa mép trên dành cho thiên kiếp, trấn thủ hoặc kỳ ngộ khi có sự kiện.
+- Biểu tượng con mắt hoặc **F9** ẩn cả giao diện và nhãn trên đất. Vẫn đi được bằng WASD hoặc mũi tên. Nhấn **F9**, **Esc** hoặc nhấp chuột để hiện lại. Cú nhấp đầu được dành cho việc hiện giao diện.
+- Sau 60 giây không thao tác và không di chuyển, giao diện tự ẩn. Rê chuột hoặc nhấn phím để hiện lại. Tùy chọn này mặc định bật, có thể đổi trong **Tạm dừng** và được lưu riêng trên máy. Khi mở hộp thoại, thời gian chờ bắt đầu lại sau khi đóng.
+
+Mỗi thao tác chính có phản hồi bằng hình, chữ hoặc âm thanh. Khi nhiều tiếng chồng lên nhau, phần quá lớn được nén mềm để không bị rè. Nhạc chiến đấu nổi lên khi độ kiếp, đánh trấn thủ, trong Huyết Nguyệt hay ma khí xâm nhập và mỗi lần gặp yêu quái từ cấp 5.
 
 Mỗi bảng bám vào một mép hoặc một góc cửa sổ nên giữ nguyên chỗ khi kéo giãn, phóng to hay thu nhỏ. Cửa sổ hẹp thì chữ và nút lớn hơn so với khung hình, cửa sổ cao hoặc rộng thì thấy thêm vườn. Đã xem từ 800 × 480 tới 21:9.
 
@@ -324,4 +331,4 @@ Trình đơn có mục **Thử vườn mẫu** với ba khu vườn chuẩn bị
 
 ## Phạm vi dữ liệu
 
-Hồ sơ cục bộ theo từng tài khoản, lưu JSON trên máy. Tự lưu khi tiến độ thay đổi, có lưu thủ công và bản sao dự phòng. Vườn của hai phiên bản trước được chuyển sang định dạng mới khi mở, không mất hạt, cây hay linh thạch. Mở bảng sẽ dừng yêu quái, kỳ ngộ, đồng hồ và kỹ năng, riêng cây đã tưới vẫn lớn. Thoát giữa thiên kiếp thì lần sau tiếp tục đúng đợt sét đó. Yêu quái không gây sát thương ngoại tuyến. Không cần máy chủ.
+Hồ sơ cục bộ theo từng tài khoản, lưu JSON trên máy. Tự lưu khi tiến độ thay đổi, có lưu thủ công và bản sao dự phòng. Vườn của hai phiên bản trước được chuyển sang định dạng mới khi mở, không mất hạt, cây hay linh thạch. Khi mở hộp thoại như Giỏ đồ hoặc Tạm dừng, yêu quái, kỳ ngộ, đồng hồ và kỹ năng dừng lại, riêng cây đã tưới vẫn lớn. Ẩn giao diện hoặc mở Thêm, bản đồ, hàng phép vẫn cho phép thế giới tiếp tục chạy. Thoát giữa thiên kiếp thì lần sau tiếp tục đúng đợt sét đó. Yêu quái không gây sát thương ngoại tuyến. Không cần máy chủ.

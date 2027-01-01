@@ -6,7 +6,7 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 
 | Vườn trồng | Dược Phổ 227 loài | Bảng thuộc tính |
 |---|---|---|
-| ![Màn hình chơi với thanh sinh lực, đơn hàng và thanh công cụ](Docs/Images/Garden.jpg) | ![Dược Phổ liệt kê linh dược theo phẩm và cấp mở khóa](Docs/Images/Herbal.jpg) | ![Sáu thuộc tính cùng các chỉ số hiện tại](Docs/Images/Stats.jpg) |
+| ![Vườn trồng với thanh sinh lực và các nút thao tác gọn ở mép dưới](Docs/Images/Garden.jpg) | ![Dược Phổ liệt kê linh dược theo phẩm và cấp mở khóa](Docs/Images/Herbal.jpg) | ![Sáu thuộc tính cùng các chỉ số hiện tại](Docs/Images/Stats.jpg) |
 | **Trấn yêu ở Khe Yêu Khí** | **Ban đêm** | **Mùa đông** |
 | ![Yêu quái tinh anh trồi lên từ khe](Docs/Images/Battle.jpg) | ![Đèn lồng và đom đóm trong vườn ban đêm](Docs/Images/Night.jpg) | ![Tuyết phủ khu vườn](Docs/Images/Winter.jpg) |
 | **Trận pháp** | **Luyện đan** | **Thiên kiếp** |
@@ -50,6 +50,16 @@ Số liệu và công thức đầy đủ nằm trong [GDD](Docs/GDD.md).
 
 ## Điều khiển
 
+| Thêm (Tab) | Xem tiến độ cây | Ẩn giao diện (F9) |
+|---|---|---|
+| ![Bảng 12 biểu tượng có nhãn và gợi ý của Bạch Mi](Docs/Images/Menu.jpg) | ![Trỏ vào một ô để xem cây và thời gian còn lại](Docs/Images/Plot.jpg) | ![Vườn khi ẩn toàn bộ giao diện](Docs/Images/Scenery.jpg) |
+
+**Trỏ vào cây hoặc đi tới gần** để xem tiến độ của một ô. Giọt nước xanh báo cây khô, sao vàng báo cây chín. Thanh dưới chỉ hiện những hạt đã gắn và kỹ năng đã mở. Nút **Thêm** ở góc dưới bên phải mở các chức năng còn lại.
+
+**Bấm hình con mắt ở góc trên bên phải hoặc F9** để ngắm vườn. Bạn vẫn đi được bằng WASD hoặc mũi tên. Nhấn F9, Esc hoặc nhấp chuột để hiện lại. Cú nhấp đầu chỉ hiện giao diện.
+
+Sau **60 giây** đứng yên và không thao tác, giao diện tự ẩn. Rê chuột hoặc nhấn phím để hiện lại. Nhấn **Esc** trong vườn để đổi tùy chọn tự ẩn. Cây và yêu quái vẫn hoạt động trong lúc ẩn, nên hãy dùng **Tạm dừng** khi cần rời máy.
+
 | Phím | Thao tác |
 |---|---|
 | WASD, mũi tên hoặc nhấp vào bãi cỏ | Di chuyển. Khi nhấp chuột, nhân vật tự tìm đường vòng qua vật cản |
@@ -61,7 +71,9 @@ Số liệu và công thức đầy đủ nằm trong [GDD](Docs/GDD.md).
 | Space · Trấn Yêu | Vung kiếm vào yêu quái trong vòng tròn quanh nhân vật |
 | F | Dùng đan, hồi 40% sinh lực |
 | X | Nhổ cây chưa chín |
-| T / B / M | Dược Phổ, giỏ đồ, Dược Các |
+| Tab / F2 / P | Mở hoặc thu bảng Thêm, bản đồ, hàng phép. Phím tắt dùng phép vẫn hoạt động khi thu hàng |
+| F9 | Ẩn hoặc hiện toàn bộ giao diện khi đang ở vườn |
+| T / B / M / O | Dược Phổ, giỏ đồ, Dược Các, đơn hàng |
 | C / L / H | Bảng thuộc tính, thiên thời, cẩm nang |
 | Mũi tên trái phải, lăn chuột khi mở bảng | Lật trang |
 | J | Tiên lộ, mở ở trang cốt truyện |
@@ -106,7 +118,7 @@ Số liệu và công thức đầy đủ nằm trong [GDD](Docs/GDD.md).
 
 ## Tài khoản và dữ liệu
 
-Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles` trên Windows. Mỗi tài khoản có hồ sơ và vườn JSON riêng, kèm bản sao `.bak` của lần lưu hợp lệ trước. Khách dùng `guest.json` chung trên máy. Tùy chọn âm thanh lưu trong PlayerPrefs. Không dùng SQLite, máy chủ, dịch vụ tài khoản trực tuyến hay đồng bộ giữa máy.
+Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles` trên Windows. Mỗi tài khoản có hồ sơ và vườn JSON riêng, kèm bản sao `.bak` của lần lưu hợp lệ trước. Khách dùng `guest.json` chung trên máy. Tùy chọn âm thanh và tự ẩn giao diện được lưu trong PlayerPrefs. Không dùng SQLite, máy chủ, dịch vụ tài khoản trực tuyến hay đồng bộ giữa máy.
 
 Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn của hai phiên bản trước được chuyển sang định dạng mới ngay lần mở đầu, giữ nguyên hạt, cây, linh thạch, cấp độ và kỷ lục.
 
@@ -128,7 +140,7 @@ Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn c
 ## Hồ sơ và công cụ
 
 - [GDD ngắn](Docs/GDD.md) · [Kế hoạch 4 tuần](Docs/Ke-hoach-4-tuan.md)
-- [74 tình huống thử](Docs/TestCases.md) · [103 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [35 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
+- [77 tình huống thử](Docs/TestCases.md) · [103 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [39 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
 - [Màn hình chợ](Docs/Images/Market.jpg) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
 
 Đóng cửa sổ Editor đang mở dự án này và để Unity Hub chạy với giấy phép hợp lệ. Dùng PowerShell từ thư mục dự án để chạy kiểm thử và build Windows.
@@ -164,4 +176,4 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Tour
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Encode.ps1 -FFmpeg "ffmpeg.exe"
 ```
 
-Gallery xuất 72 ảnh các trạng thái của game, chia thành năm phần chạy cạnh nhau. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng, `-Parts journey,wonders` để chỉ chụp một số phần, `-AtOnce 2` để giảm số cửa sổ chạy cùng lúc. Tour ghi hình và âm thanh của một tài khoản mới từ đăng ký tới cấp 2, sau đó giới thiệu các vườn mẫu qua bốn mùa, trận pháp, luyện đan, thiên kiếp, trấn thủ, tông môn và bảy kỳ ngộ. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
+Gallery xuất 78 ảnh các trạng thái của game, chia thành sáu phần. Dùng `-Parts hud` để chụp riêng giao diện vườn. Dùng `-Parts idle -Name Idle` để kiểm tra tự ẩn sau một phút thực, cây tiếp tục lớn và rê chuột hiện giao diện. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng, `-Parts journey,wonders` để chỉ chụp một số phần, `-AtOnce 2` để giảm số cửa sổ chạy cùng lúc. Tour ghi hình và âm thanh của một tài khoản mới từ đăng ký tới cấp 2, sau đó giới thiệu các vườn mẫu qua bốn mùa, trận pháp, luyện đan, thiên kiếp, trấn thủ, tông môn và bảy kỳ ngộ. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.

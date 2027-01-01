@@ -9,12 +9,19 @@ Chọn Chơi khách để vào ngay hoặc Đăng ký để có vườn riêng. 
 
 1. Nhấp cây hoa trắng đã chín để hái.
 2. Chọn hạt bằng phím 1 đến 5 rồi nhấp một ô trống để gieo. Nhấp lại để tưới. Mỗi cây chỉ cần tưới một lần.
-3. Chờ thanh tiến độ đầy rồi nhấp cây để lấy dược liệu, tu vi và điểm. Cây đã tưới vẫn lớn khi thoát game.
+3. Trỏ chuột vào cây hoặc đứng cạnh ô đất để xem tiến độ. Giọt nước xanh báo cần tưới. Khi thấy ngôi sao vàng, nhấp cây để hái và nhận tu vi, điểm. Cây đã tưới vẫn lớn khi thoát game.
 4. Nhấn M để bán cây, mua hạt, mua đan và mở thêm ruộng. Hạt dư bán lại được nửa giá mua và không tính vào đơn hàng.
 5. Khi yêu quái tới gần và nút Trấn Yêu chuyển đỏ, nhấn Space. Hạ được nó sẽ nhận tu vi, điểm thưởng, linh thạch và yêu đan. Thấy vùng đỏ trên đất thì chạy ra ngoài. Nhấn F dùng đan để hồi 40% máu.
 6. Mỗi lần lên cấp mở thêm một loài cây và tặng 3 điểm thuộc tính. Nhấn C để nâng, nhấn T để xem đủ 227 loài.
 
 Mục tiêu đơn hàng đầu là bán 12 cây, đủ 3 loài và mở một khu đất mới. Giao xong thì nhận đơn kế tiếp hoặc chăm vườn tự do. Hết máu là thua. Chơi lại mất một phần năm linh thạch và tiến độ đơn hàng, còn cấp độ, thuộc tính, ruộng, giỏ đồ và Tiên lộ vẫn giữ.
+
+GIAO DIỆN TRONG VƯỜN
+Nút Thêm ở góc dưới bên phải hoặc phím Tab mở bảng 12 biểu tượng và lời gợi ý của Bạch Mi. Nhấn Esc để đóng. Giỏ đồ, chợ và các thao tác thường dùng luôn ở mép dưới. Phím P mở hàng phép khi đã có phép dùng được.
+
+Bấm hình con mắt ở góc trên bên phải hoặc nhấn F9 để ẩn toàn bộ giao diện. Bạn vẫn có thể đi bằng WASD hoặc các phím mũi tên. Nhấn F9, Esc hoặc nhấp chuột một lần để hiện lại. Lần nhấp đó chỉ hiện giao diện.
+
+Đứng yên và không thao tác 60 giây thì giao diện tự ẩn. Rê chuột hoặc nhấn phím để hiện lại. Nhấn Esc trong vườn để bật hoặc tắt tùy chọn này. Trong lúc ẩn, cây vẫn lớn và yêu quái vẫn hoạt động. Nếu cần rời máy, hãy dùng Tạm dừng.
 
 TIÊN LỘ, PHÍM J
 Cốt truyện có 11 chương, làm theo từng chương sẽ biết hết các phần dưới đây. Đến gần cư dân và nhấn E để trò chuyện.
@@ -36,6 +43,9 @@ Q                               Hái mọi cây chín, từ cấp 2
 R                               Tưới cả vườn, từ cấp 3
 G                               Gieo hạt đang cầm vào mọi ô trống, từ cấp 5
 X                               Nhổ cây chưa chín
+Tab                             Mở hoặc đóng bảng Thêm
+F2, O, P                        Bản đồ, đơn hàng, hàng phép
+F9                              Ẩn hoặc hiện giao diện
 T, B, M                         Dược Phổ, giỏ đồ, chợ
 C, L, H                         Thuộc tính, thiên thời, cẩm nang
 J                               Tiên lộ, cốt truyện
