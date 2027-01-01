@@ -104,6 +104,7 @@ namespace CelestialFarm
                     Harvest(plot);
                     Arrays.Sync(s);
                     return Outcome.Harvest;
+                case Stage.Ruined: return Raid.Mend(s, index);
                 default: return Outcome.Waiting;
             }
         }
@@ -156,6 +157,7 @@ namespace CelestialFarm
             if (j.lastSeed < 0 || !s.Unlocked(j.lastPlot)) return "Chưa có cây vừa nhổ.";
             string name = Herbs.All[j.lastSeed].Name;
             var p = s.plots[j.lastPlot];
+            if (p.broken) return "Ô cũ đang vỡ nên chưa hồi sinh được. Hãy sửa ô đất trước.";
             bool occupied = p.kind >= 0;
             if (occupied) s.seeds[j.lastSeed]++;
             else
@@ -210,7 +212,7 @@ namespace CelestialFarm
             LastAmount = 0;
             for (int i = 0; i < s.plots.Length && s.seeds[s.selected] > 0; i++)
             {
-                if (!s.Unlocked(i) || s.plots[i].kind >= 0) continue;
+                if (!s.Unlocked(i) || s.plots[i].Stage != Stage.Empty) continue;
                 s.plots[i].Plant(s.selected);
                 s.seeds[s.selected]--;
                 LastAmount++;

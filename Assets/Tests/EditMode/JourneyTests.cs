@@ -266,13 +266,20 @@ namespace CelestialFarm.Tests
             Assert.That(f.Hero.Waiting);
             Assert.AreEqual(88, j.gateReserve);
             Assert.IsFalse(f.Ascension.Ready);
-            j.keys = 2;
+            j.gatePills[1] = 9;
+            StringAssert.Contains("Trúc Cơ Đan", f.Ascension.Start());
+            Assert.IsFalse(j.Trial, "Only the pill of the next realm opens this gate");
+            j.gatePills[0] = 2;
             f.Battle.Spawn(0, 0);
             f.Ascension.Start();
-            Assert.That(!j.Trial && j.keys == 2);
+            Assert.That(!j.Trial && j.gatePills[0] == 2);
             s.foes.Clear();
+            j.raid = RaidPhase.Warning;
             f.Ascension.Start();
-            Assert.AreEqual(1, j.keys);
+            Assert.That(!j.Trial && j.gatePills[0] == 2);
+            j.raid = RaidPhase.None;
+            f.Ascension.Start();
+            Assert.AreEqual(1, j.gatePills[0]);
             Assert.That(j.Trial && !f.Battle.CanSpawn);
             f.Field.Rest(15000);
             Assert.AreEqual(1, j.trialRound);
@@ -291,7 +298,8 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(21, s.level);
             Assert.AreEqual(88, s.exp);
             Assert.AreEqual(0, j.gateReserve);
-            Assert.AreEqual(0, j.keys);
+            Assert.AreEqual(0, j.gatePills[0]);
+            Assert.AreEqual(9, f.Ascension.Pills, "The pill of the second gate was kept for it");
             Reload();
         }
 
@@ -462,7 +470,7 @@ namespace CelestialFarm.Tests
                 Assert.IsFalse(f.Battle.CanDuel);
             }
             Assert.AreEqual(15, j.bosses);
-            Assert.AreEqual(4, j.keys);
+            Assert.AreEqual(4, j.gatePills[0]);
             Assert.That(f.Chronicle.Earned(8));
             int ore = j.ore;
             f.Chronicle.Claim(8);

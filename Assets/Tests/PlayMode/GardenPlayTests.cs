@@ -77,7 +77,7 @@ namespace CelestialFarm.Tests
         static InputField Field(string id) => GameObject.Find(id).GetComponent<InputField>();
 
         static bool Shows(string part) =>
-            UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.Contains(part));
+            UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None).Any(t => t.text.Replace('\n', ' ').Contains(part));
 
         // Held for exactly one Update, like a quick tap.
         static IEnumerator Press(KeyCode key)
@@ -232,7 +232,7 @@ namespace CelestialFarm.Tests
                     Assert.IsFalse(description.Overlaps(at[i]), panels[i] + " covers the description at " + size);
                 // A single harvest may trigger a level, an event and a seed discovery together.
                 var hud = game.GetComponent<GardenHud>();
-                hud.LevelUp(state.level, 1);
+                hud.LevelUp(state.level, 1, 1);
                 hud.Toast("Hạt dị chủng  ·  Âm Dương Liên");
                 hud.Refresh();
                 var notices = new[] { "Top edge/Warning", "Top edge/Level up", "Top edge/Notification",
@@ -581,7 +581,7 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(Stage.Dry, S.plots[i].Stage, "Planted plot " + i + ", stands at " + game.player.Position);
                 S.seeds[S.selected]++;
             }
-            Assert.AreEqual(9, Enum.GetValues(typeof(Place)).Length);
+            Assert.AreEqual(10, Enum.GetValues(typeof(Place)).Length);
             foreach (Place place in Enum.GetValues(typeof(Place))) Assert.IsTrue(game.Stations.Any(s => s.place == place), place.ToString());
         }
 
@@ -592,7 +592,8 @@ namespace CelestialFarm.Tests
             S.threatIn = 60;
             Time.timeScale = 6;
             // A monster at any entrance can be clicked, and so can the corners of the picture.
-            foreach (var far in Battlefield.Entrances.Concat(new[] { new Vector2(-12, 5.3f), new Vector2(13, 5.3f), new Vector2(13, -6), new Vector2(-12, -6) }))
+            var doors = Enumerable.Range(0, Battle.Doors.GetLength(0)).Select(i => new Vector2(Battle.Doors[i, 0], Battle.Doors[i, 1]));
+            foreach (var far in doors.Concat(new[] { new Vector2(-12, 5.3f), new Vector2(13, 5.3f), new Vector2(13, -6), new Vector2(-12, -6) }))
             {
                 game.WalkTo(far);
                 Assert.IsTrue(game.player.WalkingTo, "A way towards " + far);
@@ -615,6 +616,14 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(panel, game.Panel, place.ToString());
                 game.Show(Window.None);
             }
+            yield return Stand(game.Stations.First(s => s.place == Place.Altar).Spot);
+            yield return Press(KeyCode.E);
+            Assert.AreEqual(Window.None, game.Panel);
+            Assert.IsTrue(Shows("tụt 1 cấp, vẫn ở Luyện Khí tầng 2"), "The altar tells what a death costs");
+            S.level = 3;
+            yield return Press(KeyCode.E);
+            Assert.IsTrue(Shows("tụt 1 cấp, về Luyện Khí tầng 1"), "And names the layer below");
+            S.level = 4;
             S.health = 50;
             yield return Stand(game.Stations.First(s => s.place == Place.Spring).Spot);
             yield return Press(KeyCode.E);
@@ -630,7 +639,7 @@ namespace CelestialFarm.Tests
         }
 
         [UnityTest]
-        public IEnumerator MonsterContactDrainsTheBarAndLosingKeepsTheLevel()
+        public IEnumerator MonsterContactDrainsTheBarAndTheDeadWakeAtTheAltarOneLevelLower()
         {
             yield return StartGarden(Leveled(6));
             S.stones = 100;
@@ -659,13 +668,20 @@ namespace CelestialFarm.Tests
             }
             yield return WaitScene("Result");
             Assert.AreEqual(SeasonResult.Lost, S.result);
-            Assert.IsTrue(Shows("thất thủ"));
+            Assert.IsTrue(Shows("Bạn đã ngã xuống"));
+            Assert.IsTrue(Shows("Cấp 6") && Shows("Cấp 5"), "From this level to that one");
+            Assert.IsTrue(Shows("Tụt 1 cấp, vẫn ở Luyện Khí tầng 3"));
+            Assert.IsTrue(Taunts.Victory.Any(Shows), "The winner has something to say");
             Click("Again");
             yield return WaitScene("Garden");
-            Assert.AreEqual(6, S.level);
+            Assert.AreEqual(5, S.level);
+            Assert.AreEqual(6, S.Peak);
             Assert.AreEqual(game.Farm.Hero.MaxHealth, S.health);
-            Assert.AreEqual(80, S.stones);
+            Assert.AreEqual(100, S.stones, "Only the cultivation suffers");
             Assert.AreEqual(0, game.Battlefield.Bodies.Count);
+            Assert.AreEqual(Place.Altar, game.NearStation.place, "Awake in front of the altar");
+            Assert.IsTrue(Shows("Bạn tỉnh lại ở Tế Đàn"));
+            Assert.IsFalse(session.Revived, "The light shines once");
         }
 
         [UnityTest]

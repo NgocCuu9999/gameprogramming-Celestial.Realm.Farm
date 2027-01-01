@@ -29,7 +29,7 @@ namespace CelestialFarm
         protected override void Build(string notice)
         {
             var card = Open("Herbal", "Dược Phổ", 1240, 786);
-            Purse(card, S.stones);
+            Purse(card);
             Ui.Label(card, "Đã mở " + S.OpenHerbs + " / " + Herbs.Count + " loài", 900, 30, 260, 39, 19, Ui.Stone, true, TextAnchor.MiddleRight);
             for (int i = 0, left = 36; i < Shelves.Length; left += Widths[i++] + 4)
             {

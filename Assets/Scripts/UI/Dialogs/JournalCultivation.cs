@@ -13,14 +13,19 @@ namespace CelestialFarm
         {
             var a = Farm.Ascension;
             bool peak = Farm.Hero.AtPeak;
+            bool complete = Cultivator.Complete(S.level);
+            int gate = Ascension.Gate(S.level);
             Paper(0, 0, 990, 162, true);
-            Picture(Art.Symbol(peak ? Glyph.Crown : Glyph.Storm), 22, 23, 108);
-            Line(Cultivator.Title(S.level) + "   ·   Cấp " + S.level, 148, 11, 546, 45, 25, true, Ui.LightGold);
-            string next = peak ? "Viên mãn. Mở Tông môn để nhận đệ tử." : Farm.Hero.Waiting ?
-                "Đủ tu vi   ·   Dự trữ " + Ui.Number(J.gateReserve) + "   ·   " + a.Waves + " đợt lôi kiếp" :
-                "Tu vi " + Ui.Number(S.exp) + " / " + Ui.Number(Cultivator.Need(S.level)) + "   ·   Độ kiếp ở cấp " + ((S.level + 19) / 20 * 20);
-            Line(next, 148, 57, 548, 42, 18, false, Ui.Cream);
-            Line(peak ? "Bạn có thể tiếp tục chơi tự do." : "Đan đột phá " + J.keys + " / " + a.Price + (S.HasFoes ? "   ·   Hãy trấn hết yêu quái." : "   ·   Thất bại mất một viên."), 148, 101, 548, 40, 18, true, Ui.Mint);
+            Picture(peak ? Art.Symbol(Glyph.Crown) : GatePill(S.level), 22, 23, 108);
+            Line(Cultivator.Title(S.level) + "   ·   Cấp " + S.level, 148, peak ? 11 : 4, 546, 42, 25, true, Ui.LightGold);
+            if (!peak) Layers(complete);
+            string tried = Ui.Number(S.exp) + " / " + Ui.Number(Cultivator.Need(S.level));
+            string next = peak ? "Đã lên tới đỉnh. Mở Tông môn để nhận đệ tử." : Farm.Hero.Waiting ?
+                "Đầy tu vi   ·   Dự trữ " + Ui.Number(J.gateReserve) + "   ·   " + a.Waves + " đợt lôi kiếp" :
+                "Tu vi " + tried + "   ·   " + (complete ? "Tích đầy để độ kiếp vào " + Cultivator.Realm(S.level + 1) : "Viên mãn ở cấp " + (gate + 1) * Cultivator.RealmLevels);
+            Line(next, 148, peak ? 57 : 78, 548, peak ? 42 : 34, 18, false, Ui.Cream);
+            Line(peak ? "Bạn có thể tiếp tục chơi tự do." : "Có " + a.Pills + " " + Alchemy.GatePill(S.level) +
+                (S.HasFoes ? "   ·   Hãy trấn hết yêu quái." : J.raid != RaidPhase.None ? "   ·   Đại yêu sắp tới." : "   ·   Mỗi lần thử tốn một viên."), 148, peak ? 101 : 114, 548, peak ? 40 : 36, 18, true, Ui.Mint);
             if (peak) Act("Go sect", "Tông môn", 715, 54, 246, () => Go(JourneyTab.Sect), true, true);
             else
             {
@@ -29,7 +34,8 @@ namespace CelestialFarm
                     // A live trial immediately shows its own countdown and instructions.
                     Say(J.Trial ? null : text, J.Trial);
                 }, a.Ready, true);
-                Act("Make gate pill", "Luyện đan", 715, 88, 246, () => { recipe = Formula.Ascent; Go(JourneyTab.Alchemy); });
+                Act("Make gate pill", "Luyện đan", 715, 88, 118, () => { recipe = Formula.Ascent; Go(JourneyTab.Alchemy); });
+                Act("Buy gate pill", "Mua đan", 843, 88, 118, Game.ShowMedicine);
             }
 
             for (int i = 0; i < 10; i++)
@@ -87,6 +93,19 @@ namespace CelestialFarm
             }, unlocked && wait <= 0 && (power != Rite.Revive || J.lastSeed >= 0) && (power != Rite.Field || J.pocket.kind < 0 || J.pocket.Stage == Stage.Ripe), true, 60);
         }
 
+        // Nine layers and the completion in front of the gate. Everything that is behind the hero is filled.
+        void Layers(bool complete)
+        {
+            int layer = Cultivator.Layer(S.level);
+            for (int i = 1; i <= Cultivator.Layers + 1; i++)
+            {
+                bool last = i > Cultivator.Layers, now = last ? complete : !complete && i == layer, done = !last && (complete || i < layer);
+                float x = 148 + 50 * (i - 1), wide = last ? 92 : 44;
+                Ui.Box(body, x, 48, wide, 26, now ? Ui.LightGold : done ? Ui.Mint : Ui.Teal, true);
+                Line(last ? "Viên mãn" : i.ToString(), x, 47, wide, 26, 15, true, now || done ? Ui.Deep : Ui.Pale, true);
+            }
+        }
+
         void Paths()
         {
             var a = Farm.Ascension;
@@ -100,10 +119,10 @@ namespace CelestialFarm
             bool here = J.path == selectedPath;
             bool change = J.path != PathKind.None && !here;
             Line("Hiện tại   ·   " + Ascension.Paths[(int)J.path], 25, 89, 642, 42, 22, true, Ui.LightGold);
-            Line(S.level < 21 ? "Cần vượt thiên kiếp ở cấp 20 để nhập đạo." : "Còn " + a.SkillPoints + " điểm   ·   " + J.changes + " Chuyển Đạo Đan" +
+            Line(S.Peak < 21 ? "Cần độ kiếp vào Trúc Cơ để nhập đạo." : "Còn " + a.SkillPoints + " điểm   ·   " + J.changes + " Chuyển Đạo Đan" +
                 (change ? "   ·   Đổi đạo hoàn điểm cũ." : ""), 25, 133, 642, 35, 18, false, Ui.Cream);
             Act("Choose path", here ? "Đang tu" : change ? "Đổi đạo   ·   1 đan" : "Nhập đạo miễn phí",
-                691, 105, 272, () => Say(a.Follow(selectedPath)), !here && S.level >= 21 && (!change || J.changes > 0), true);
+                691, 105, 272, () => Say(a.Follow(selectedPath)), !here && S.Peak >= 21 && (!change || J.changes > 0), true);
             // Vertical stem, two branches, one capstone.
             Ui.Box(body, 491, 268, 8, 252, Ui.Line, true);
             Ui.Box(body, 227, 312, 536, 6, Ui.Line, true);

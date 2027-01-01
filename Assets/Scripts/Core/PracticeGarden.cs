@@ -26,7 +26,9 @@ namespace CelestialFarm
             s.threatIn = 55;
             s.clock = 35;
             s.weatherLeft = 100;
-            j.keys = 4;
+            Ascension.Grant(s, 4);
+            j.crystals = 20;
+            j.raidIn = 120;
             j.changes = 6;
             j.cores = 56;
             j.ore = 85;

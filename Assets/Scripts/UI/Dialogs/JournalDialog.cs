@@ -16,8 +16,8 @@ namespace CelestialFarm
             "",
             "Cho ăn dùng một mật linh trước, nếu hết sẽ dùng một dược liệu rẻ nhất.",
             "Mang tối đa 3 pháp bảo. Tìm tinh quặng khi trấn yêu hoặc nhặt thiên thạch.",
-            "Kỳ ngộ chỉ đếm giờ khi bạn đang ở vườn. I mở nhanh trang này.",
-            "Đạt tầng 20 và đầy tu vi để thử thách. Hãy chạy khỏi vùng sét đánh.",
+            "Kỳ ngộ và đại yêu chỉ đếm giờ khi bạn đang ở vườn. I mở nhanh trang này.",
+            "Mỗi cảnh giới có 9 tầng rồi tới viên mãn. Đầy tu vi và có đúng đan, bạn độ kiếp lên cảnh giới kế tiếp.",
             "Mỗi 5 cấp từ Trúc Cơ được 1 điểm, tối đa 4. Nhấn K để dùng tuyệt kỹ đã học.",
             "Mỗi thành tựu tặng một lần 3 tinh quặng, 2 mật linh, 1 hương và 500 điểm.",
             "Khai tông ở cấp 201. Mỗi đệ tử có thể nhận một việc và đổi việc bất kỳ lúc nào."
@@ -69,7 +69,7 @@ namespace CelestialFarm
         protected override void Build(string notice)
         {
             var card = Open("Journal", "Tiên lộ   ·   " + Names[(int)Page], 1320, 832);
-            Purse(card, S.stones);
+            Purse(card);
             Ui.IconImage(card, Art.SpiritArt(46), 980, 27, 41);
             Ui.Fit(Ui.Label(card, "×" + Ui.Number(J.cores), 1024, 26, 78, 44, 19, Ui.Dark, true), 13);
             Ui.IconImage(card, Art.SpiritArt(35), 1105, 27, 42);
@@ -81,7 +81,7 @@ namespace CelestialFarm
                 float y = 115 + i * 62;
                 var button = Ui.Button(card, "Tab " + i, Names[i], 34, y, 222, 53,
                     () => Game.Journal(tab), chosen ? Ui.Dark : Ui.Paper, chosen ? Ui.LightGold : Ui.Dark, 20, TabIcon(i));
-                bool flag = (tab == JourneyTab.Story && Farm.Chronicle.Complete) || (tab == JourneyTab.Events && J.festival != Festival.None) ||
+                bool flag = (tab == JourneyTab.Story && Farm.Chronicle.Complete) || (tab == JourneyTab.Events && (J.festival != Festival.None || J.raid != RaidPhase.None || Raid.Bill(S) > 0)) ||
                     (tab == JourneyTab.Realm && Farm.Hero.Waiting);
                 if (flag && !chosen) Ui.Image(button.transform, "New", Art.Circle, 202, 5, 13, 13, Ui.Red);
                 button.interactable = !Farm.Alchemy.Running;
@@ -156,7 +156,7 @@ namespace CelestialFarm
             for (int i = 0; i < Chronicle.StoryCount; i++) Ui.Capsule(body, 288 + 59 * i, 253, 49, 8, i < n ? Ui.Gold : i == n ? Ui.Mint : Ui.Teal);
             Paper(0, 308, 990, 110);
             Head(final ? "Tiên Đế khai tông" : Farm.Chronicle.Complete ? "Đã đủ điều kiện" : "Đang thực hiện", 24, 317, 605);
-            Line(final ? "Mở Tông môn để tiếp tục phân công đệ tử." : "Thưởng " + (30 * (n + 1)) + " linh thạch, 2 tinh quặng và 1 nén hương.", 24, 360, 650, 40);
+            Line(final ? "Mở Tông môn để tiếp tục phân công đệ tử." : "Thưởng " + (30 * (n + 1)) + " nguyên thạch, 2 tinh quặng và 1 nén hương.", 24, 360, 650, 40);
             if (!final && Farm.Chronicle.Complete)
                 Act("Advance story", "Nhận thưởng", 704, 336, 258, () => Say(Farm.Chronicle.Advance()), true, true);
             else

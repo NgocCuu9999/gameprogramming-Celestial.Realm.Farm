@@ -28,7 +28,7 @@ namespace CelestialFarm
 
         public bool Begin(Festival kind)
         {
-            if (!S.IsPlaying || J.Trial || J.festival != Festival.None || kind <= Festival.None || kind > Festival.Invasion) return false;
+            if (!S.IsPlaying || J.Trial || J.raid != RaidPhase.None || J.festival != Festival.None || kind <= Festival.None || kind > Festival.Invasion) return false;
             J.festival = kind;
             J.eventBag |= 1 << ((int)kind - 1);
             J.eventLeft = Duration(kind);
@@ -52,7 +52,8 @@ namespace CelestialFarm
 
         public string Invite()
         {
-            if (!S.IsPlaying || J.Trial || J.festival != Festival.None || S.harvests == 0) return "Chưa thể thắp hương lúc này.";
+            if (!S.IsPlaying || J.Trial || J.raid != RaidPhase.None || J.festival != Festival.None || S.harvests == 0)
+                return "Chưa thể thắp hương lúc này.";
             if (J.incense == 0 && J.cores < 2) return "Cần một nén hương hoặc hai yêu đan.";
             if (J.incense > 0) J.incense--; else J.cores -= 2;
             Draw();
@@ -94,7 +95,7 @@ namespace CelestialFarm
             if (!S.IsPlaying || J.festival != Festival.Trader || index < 0 || index > 3 || (index == 3 && J.Marked(J.rareItem)) || (J.stockFlags & (1 << index)) != 0)
                 return "Món này đã bán hết.";
             int cost = Price(index);
-            if (S.stones < cost) return "Chưa đủ linh thạch.";
+            if (S.stones < cost) return "Chưa đủ nguyên thạch.";
             S.stones -= cost;
             J.stockFlags |= 1 << index;
             if (index == 0) Lineage.Discover(S, Offer);
@@ -118,9 +119,11 @@ namespace CelestialFarm
             J.tea = Math.Max(0, J.tea - seconds);
             J.focus = Math.Max(0, J.focus - seconds);
             J.spectral = Math.Max(0, J.spectral - seconds);
-            if (J.Trial || S.harvests == 0) return;
+            if (J.Trial || S.harvests == 0 || J.raid != RaidPhase.None) return;
             if (J.festival == Festival.None)
             {
+                // The great demons go first. They wait for a running event, and the next event waits for them.
+                if (Raid.Due(S)) return;
                 J.eventIn = Math.Max(0, J.eventIn - seconds);
                 if (J.eventIn <= 0) Draw();
                 return;

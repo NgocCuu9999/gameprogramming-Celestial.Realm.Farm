@@ -67,6 +67,11 @@ namespace CelestialFarm.Tests
         {
             var f = new Farm(FarmState.NewGame(null, 615));
             int total = 0;
+            string[] pills =
+            {
+                "Trúc Cơ Đan", "Kết Kim Đan", "Ngưng Anh Đan", "Hóa Thần Đan", "Luyện Hư Đan",
+                "Hợp Thể Đan", "Đại Thừa Đan", "Độ Kiếp Đan", "Chân Tiên Đan", "Tiên Đế Đan"
+            };
             for (int gate = 20; gate <= 200; gate += 20)
             {
                 var s = f.State;
@@ -75,13 +80,16 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(gate, s.level);
                 Assert.IsTrue(f.Hero.Waiting);
                 Assert.IsFalse(f.Alchemy.Name(Formula.Ascent).EndsWith("Đan Đan"));
-                s.stock[0] += 9;
-                s.stock[1] += 6;
-                s.stock[2] += 3;
-                s.journey.cores += 3;
-                while (s.journey.keys < f.Ascension.Price) BrewByHand(f, Formula.Ascent);
+                Assert.AreEqual(pills[gate / 20 - 1], f.Alchemy.Name(Formula.Ascent));
+                f.Ascension.Start();
+                Assert.IsFalse(s.journey.Trial, "The pills of the earlier gates open nothing here");
+                for (int k = 0; k < 3; k++) s.stock[k] += f.Alchemy.Need(Formula.Ascent, k);
+                s.journey.cores += f.Alchemy.Need(Formula.Ascent, 3);
+                BrewByHand(f, Formula.Ascent);
+                Assert.AreEqual(2, f.Ascension.Pills, "One perfect batch is enough, with a spare one");
                 f.Ascension.Start();
                 Assert.IsTrue(s.journey.Trial);
+                Assert.AreEqual(1, s.journey.gatePills[gate / 20 - 1]);
                 total += f.Ascension.Waves;
                 f = Reload(f);
                 s = f.State;
@@ -186,7 +194,7 @@ namespace CelestialFarm.Tests
         {
             var s = PracticeGarden.Create(61);
             var f = new Farm(s);
-            s.stock[0] = 3;
+            s.stock[0] = f.Alchemy.Need(Formula.Ascent, 0);
             Assert.IsFalse(f.Alchemy.Enough(Formula.Ascent, 0));
             Assert.AreEqual(0, f.Alchemy.Spare(Formula.Ascent, 0));
             Assert.IsTrue(f.Alchemy.Enough(Formula.Ascent, 207));

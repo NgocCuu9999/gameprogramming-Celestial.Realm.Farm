@@ -22,8 +22,8 @@ namespace CelestialFarm
             banner.group.blocksRaycasts = false;
             Ui.Image(card, "Halo", Art.Circle, 13, 14, 80, 80, Ui.Teal);
             banner.picture = Ui.Image(card, "New herb", Art.Item(Icon.Lotus), 18, 19, 70, 70, Color.white);
-            banner.title = Ui.Label(card, "", 104, 8, 224, 32, 21, Ui.LightGold, true, TextAnchor.MiddleLeft, true);
-            banner.gift = Ui.Label(card, "", 333, 9, 210, 30, 15, Ui.Mint, true, TextAnchor.MiddleRight);
+            banner.title = Ui.Label(card, "", 104, 8, 268, 32, 21, Ui.LightGold, true, TextAnchor.MiddleLeft, true);
+            banner.gift = Ui.Label(card, "", 377, 6, 166, 38, 15, Ui.Mint, true, TextAnchor.MiddleRight);
             banner.herb = Ui.Label(card, "", 104, 39, 439, 28, 18, Ui.Cream, true);
             banner.skill = Ui.Label(card, "", 104, 68, 439, 28, 16, Ui.Pale);
             Ui.Fit(banner.title, 14);
@@ -34,12 +34,22 @@ namespace CelestialFarm
             return banner;
         }
 
-        // Several levels at once are told in one card.
-        public void Show(int level, int count)
+        // Several levels at once are told in one card. Only those that were reached for the first time bring gifts.
+        public void Show(int level, int count, int fresh)
         {
             left = Seconds;
             Panel.gameObject.SetActive(true);
-            title.text = "Đột phá " + Cultivator.Title(level) + "!";
+            string now = Cultivator.Title(level);
+            title.text = now != Cultivator.Title(Mathf.Max(1, level - count)) ? "Đột phá " + now + "!" : "Lên cấp " + level + "  ·  " + now;
+            if (fresh == 0)
+            {
+                picture.sprite = Art.Symbol(Glyph.Meditate);
+                herb.text = "Đã lấy lại tu vi từng mất";
+                gift.text = "";
+                skill.text = "Cấp đã từng đạt thì không tặng lại điểm và hạt giống";
+                return;
+            }
+            count = fresh;
             int kind = Herbs.OpenedAt(level);
             picture.sprite = kind >= 0 ? Art.Crop(kind) : Art.Symbol(Glyph.Crown);
             // Tea, fruit and water plants open beside the herb of the level.
@@ -52,7 +62,7 @@ namespace CelestialFarm
                 "Mở khóa " + Herbs.All[kind].Name + ", tặng 2 hạt";
             int bonus = 0;
             for (int i = 0; i < count; i++) bonus += Cultivator.LevelBonus(level - i);
-            gift.text = "+" + Cultivator.PointsPerLevel * count + " điểm thuộc tính  ·  +" + Ui.Number(bonus) + " điểm";
+            gift.text = "+" + Cultivator.PointsPerLevel * count + " điểm thuộc tính\n+" + Ui.Number(bonus) + " điểm";
             string learned = "";
             for (int i = level - count + 1; i <= level; i++)
                 if (i == Field.WindLevel) learned = "Học được Phong Thuật, nhấn Q để hái mọi cây chín";

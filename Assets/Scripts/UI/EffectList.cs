@@ -17,7 +17,7 @@ namespace CelestialFarm
         }
 
         const int Columns = 6;
-        const float Left = 24, Top = 112, Wide = 44, High = 50, StepX = 48, StepY = 54;
+        const float Left = 24, Top = 134, Wide = 44, High = 50, StepX = 48, StepY = 54;
         readonly List<Effect> effects = new List<Effect>();
         public RectTransform Panel { get; }
         public string Hint { get; private set; }

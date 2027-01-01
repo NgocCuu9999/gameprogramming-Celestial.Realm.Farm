@@ -13,7 +13,7 @@ namespace CelestialFarm
         const float SeedlingShare = .35f;
         static readonly Color Thirsty = Art.ColorOf("DCD0B4");
         readonly SpriteRenderer[] herbs = new SpriteRenderer[Beds.Count], shades = new SpriteRenderer[Beds.Count],
-            weeds = new SpriteRenderer[Beds.Count], glows = new SpriteRenderer[Beds.Count];
+            weeds = new SpriteRenderer[Beds.Count], glows = new SpriteRenderer[Beds.Count], ruins = new SpriteRenderer[Beds.Count];
         readonly Stage[] lastStage = new Stage[Beds.Count];
         readonly float[] size = new float[Beds.Count];
         FarmState state;
@@ -58,6 +58,9 @@ namespace CelestialFarm
             soil.SetTile(Cell(i), open ? tiles[(i + i / 3) % tiles.Length] : null);
             lastStage[i] = plot.Stage;
             weeds[i].enabled = !open && i != NextLand;
+            if (plot.broken && !ruins[i])
+                ruins[i] = Art.Place(herbs[i].transform.parent, "Ruined soil " + i, Art.SpiritArt(49), Center(i), new Vector2(1.58f, 1.58f), 6);
+            if (ruins[i]) ruins[i].enabled = plot.broken;
             herbs[i].enabled = shades[i].enabled = active;
             if (!active) { glows[i].enabled = false; return; }
             bool young = plot.Progress < SeedlingShare;

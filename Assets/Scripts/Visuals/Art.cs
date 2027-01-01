@@ -80,6 +80,7 @@ namespace CelestialFarm
             kind < Herbs.Starters ? Item((Icon)kind) : Cell(kind - Herbs.Starters);
         public static Sprite Seedling(int kind) => kind < 2 ? Item(Icon.Sprout) : Cell(SeedlingCell + Herbs.All[kind].Seedling);
         public static Sprite Monster(int species) => species == 0 ? Item(Icon.Spirit) : Cell(MonsterCell + species - 1);
+        public static Sprite Portrait(Foe foe) => foe.boss > 0 ? SpiritArt(23 + foe.boss) : Monster(foe.species);
         public static Sprite Animal(int animal, int frame) => Cell(AnimalCell + animal * 2 + frame);
 
         public static Sprite Symbol(Glyph glyph)

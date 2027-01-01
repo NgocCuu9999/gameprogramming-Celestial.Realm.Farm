@@ -32,7 +32,7 @@ namespace CelestialFarm
         GardenDialogs dialogs;
         GardenEffects fx;
         SkyEffects sky;
-        int preferred = -1, gained;
+        int preferred = -1, gained, fresh;
         // What to do at the end of the way.
         Action plan;
         float sinceSave;
@@ -69,7 +69,8 @@ namespace CelestialFarm
             Farm.Hero.LevelGained += OnLevel;
             InitJourney();
             (season, weather, night) = (Farm.Sky.Season, Farm.Sky.Weather, Farm.Sky.Night);
-            if (session.Notice != null) { hud.Toast(session.Notice, 4); session.Notice = null; }
+            if (session.Notice != null) { hud.Toast(session.Notice, session.Revived ? 7 : 4); session.Notice = null; }
+            if (session.Revived) Awaken();
             Look();
             hud.Refresh();
             ready = true;
@@ -82,7 +83,11 @@ namespace CelestialFarm
             SoundBus.Surround(Ambience.None);
         }
 
-        void OnLevel(int level) => gained++;
+        void OnLevel(int level, bool first)
+        {
+            gained++;
+            if (first) fresh++;
+        }
 
         void Update()
         {
@@ -100,6 +105,7 @@ namespace CelestialFarm
             }
             State.playerX = player.Position.x;
             State.playerY = player.Position.y;
+            Farm.Battle.Quiet = hud.Calm;
             Farm.Tick(dt);
             TickJourney(dt);
             if (Paused) return;
@@ -303,6 +309,7 @@ namespace CelestialFarm
                 case Place.Rift:
                     if (!Battlefield.Lure(station.Position)) hud.Toast("Hãy trấn hết yêu quái trong vườn trước.");
                     break;
+                case Place.Altar: Altar(); break;
             }
         }
 
@@ -327,7 +334,7 @@ namespace CelestialFarm
             var result = Farm.Meditate();
             if (result != Outcome.Meditate)
             {
-                hud.Toast(result == Outcome.Danger ? "Yêu quái còn trong vườn, chưa thể tọa thiền." :
+                hud.Toast(result == Outcome.Danger ? State.HasFoes ? "Yêu quái còn trong vườn, chưa thể tọa thiền." : "Đại yêu sắp tới, chưa thể tọa thiền." :
                     "Tâm chưa tĩnh lại. Chờ " + Herbs.Time(State.restCooldown) + ".");
                 return;
             }
@@ -383,6 +390,14 @@ namespace CelestialFarm
                 case Outcome.NoSeeds:
                     hud.Toast("Hết hạt " + Herbs.All[State.selected].Name + ". Chọn hạt khác hoặc nhấn M để mua.");
                     return;
+                case Outcome.NoMoney:
+                    hud.Toast("Ô đất này đã vỡ. Cần " + Ui.Number(Raid.PlotPrice(State)) + " nguyên thạch để sửa.");
+                    return;
+                case Outcome.Mend:
+                    SoundBus.Play(Cue.Seed);
+                    fx.Burst(pos, Ui.Gold, 18, .8f);
+                    fx.Caption(pos, "Đã sửa đất  ·  -" + Ui.Number(Raid.PlotPrice(State)), Ui.LightGold);
+                    break;
                 case Outcome.Plant:
                     SoundBus.Play(Cue.Seed);
                     fx.Burst(pos, Ui.Gold, 10, .6f);
@@ -430,8 +445,8 @@ namespace CelestialFarm
         void Celebrate()
         {
             if (gained == 0) return;
-            hud.LevelUp(State.level, gained);
-            gained = 0;
+            hud.LevelUp(State.level, gained, fresh);
+            gained = fresh = 0;
             fx.Burst(player.Position, Ui.Mint, 28, 1.45f);
             fx.Burst(player.Position, Ui.LightGold, 18, 1.1f);
             fx.Wave(player.Position, Ui.LightGold, 2.4f);
@@ -539,6 +554,8 @@ namespace CelestialFarm
         public void BuyPill() => Trade(Farm.Market.BuyPill(), "Đã mua 1 đan hồi phục.");
         public void Expand() => Trade(Farm.Market.Expand(), "Đã mở " + Beds.Name(Mathf.Max(0, State.expansions - 1)) + ", thêm 3 ô đất.");
         public void Rescue() => Trade(Farm.Market.Rescue(), "Bạch Mi tặng bạn 2 hạt " + Herbs.All[0].Name + ".");
+        public void BuyMedicine(Medicine medicine, bool crystals) => Trade(Farm.Pharmacy.Buy(medicine, crystals),
+            "Đã mua " + Farm.Pharmacy.Name(medicine) + ". " + Farm.Pharmacy.Note(medicine) + ".");
         public void Brew(Brew brew) => Trade(Farm.Furnace.Make(brew), "Đã luyện " + Furnace.Name(brew) + ". " + Furnace.Note(brew) + ".");
         public void Raise(Trait trait, int amount) => Trade(Farm.Hero.Raise(trait, amount), Cultivator.Name(trait) + " tăng lên " + State.traits[(int)trait] + ".");
         public void Forget() => Trade(Farm.Hero.Forget(), "Đã lấy lại mọi điểm thuộc tính.");
@@ -547,13 +564,13 @@ namespace CelestialFarm
         {
             int before = State.stones;
             var outcome = Farm.Market.Sell(kind, amount);
-            Trade(outcome, "Đã bán  ·  +" + Ui.Number(State.stones - before) + " linh thạch");
+            Trade(outcome, "Đã bán  ·  +" + Ui.Number(State.stones - before) + " nguyên thạch");
         }
 
         void Trade(Outcome outcome, string message, int seeds = -1)
         {
             bool done = outcome == Outcome.Buy || outcome == Outcome.Sell || outcome == Outcome.SellSeed || outcome == Outcome.Expand ||
-                outcome == Outcome.Rescue || outcome == Outcome.Brew || outcome == Outcome.Raise || outcome == Outcome.Forget;
+                outcome == Outcome.Rescue || outcome == Outcome.Brew || outcome == Outcome.Raise || outcome == Outcome.Forget || outcome == Outcome.Mend;
             Tell(!done ? Message(outcome) : seeds >= 0 ? message + State.seeds[seeds] + " hạt." : message);
             if (!done) return;
             SoundBus.Play(outcome == Outcome.Brew || outcome == Outcome.Raise || outcome == Outcome.Forget ? Cue.Magic : Cue.Coin);
@@ -587,6 +604,12 @@ namespace CelestialFarm
         void ShowLand()
         {
             dialogs.Market.Go(MarketDialog.Shelf.Land);
+            Show(Window.Market);
+        }
+
+        public void ShowMedicine()
+        {
+            dialogs.Market.Go(MarketDialog.Shelf.Medicine);
             Show(Window.Market);
         }
 
@@ -671,7 +694,9 @@ namespace CelestialFarm
         {
             switch (outcome)
             {
-                case Outcome.NoMoney: return "Chưa đủ linh thạch.";
+                case Outcome.NoMoney: return "Chưa đủ nguyên thạch.";
+                case Outcome.NoCrystal: return "Chưa đủ linh tinh. Chỉ đại yêu mới làm rơi linh tinh.";
+                case Outcome.Broken: return "Chưa thể luyện. Lò đan đã vỡ, hãy dựng lại trước.";
                 case Outcome.FullyOpen: return "Vườn đã mở hết 30 ô đất.";
                 case Outcome.NoItems: return "Chưa đủ dược liệu.";
                 case Outcome.NoSeeds: return "Không còn hạt loại này.";

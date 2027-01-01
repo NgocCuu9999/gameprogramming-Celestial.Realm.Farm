@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 
 namespace CelestialFarm.Tests
@@ -27,7 +28,7 @@ namespace CelestialFarm.Tests
             farm.Hero.Gain(Cultivator.Need(s.level) - s.exp);
             if (farm.Hero.Waiting)
             {
-                s.journey.keys += farm.Ascension.Price;
+                Ascension.Grant(s);
                 farm.Ascension.Start();
                 for (int i = 0; i < 12 && s.journey.Trial; i++)
                 {
@@ -53,7 +54,7 @@ namespace CelestialFarm.Tests
                 Assert.Greater(Cultivator.Need(level + 1), Cultivator.Need(level));
                 s.health = 1;
                 int score = s.score, points = s.traitPoints, opened = Herbs.OpenedAt(level + 1), told = 0;
-                Action<int> listen = n => told = n;
+                Action<int, bool> listen = (n, first) => told = first ? n : -n;
                 farm.Hero.LevelGained += listen;
                 int trials = s.journey.breakthroughs;
                 NextLevel();
@@ -234,12 +235,125 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(-1, farm.Battle.Touch(foe));
             s.stones = 100;
             s.sold[0] = 5;
-            s.Recover();
+            Assert.AreEqual(0, s.Recover(), "There is no level below the first");
+            Assert.AreEqual(1, s.level);
             Assert.AreEqual(farm.Hero.MaxHealth, s.health);
-            Assert.AreEqual(80, s.stones);
-            Assert.AreEqual(0, s.TotalSold);
+            Assert.AreEqual(100, s.stones, "Money stays");
+            Assert.AreEqual(5, s.TotalSold, "So does the order");
             Assert.IsFalse(s.HasFoes);
             Assert.That(s.IsPlaying && s.Valid());
+        }
+
+        [Test]
+        public void EveryRealmHasNineLayersAndThenItsCompletion()
+        {
+            for (int realm = 0; realm < Ascension.Gates; realm++)
+            {
+                int start = realm * Cultivator.RealmLevels + 1;
+                string[] titles = Enumerable.Range(start, Cultivator.RealmLevels).Select(Cultivator.Title).Distinct().ToArray();
+                Assert.AreEqual(Cultivator.Layers + 1, titles.Length);
+                for (int i = 0; i < Cultivator.Layers; i++) Assert.AreEqual(Cultivator.Realm(start) + " tầng " + (i + 1), titles[i]);
+                Assert.AreEqual(Cultivator.Realm(start) + " viên mãn", titles[Cultivator.Layers]);
+                for (int level = start; level < start + Cultivator.RealmLevels; level++)
+                    Assert.AreEqual(level == start + Cultivator.RealmLevels - 1, Cultivator.Complete(level), "Only the last level waits for a trial");
+            }
+            Assert.AreEqual("Luyện Khí tầng 9", Cultivator.Title(19));
+            Assert.AreEqual("Luyện Khí viên mãn", Cultivator.Title(20));
+            Assert.AreEqual("Trúc Cơ tầng 1", Cultivator.Title(21));
+            Assert.AreEqual("Luyện Hư tầng 2", Cultivator.Title(103));
+            Assert.AreEqual("Tiên Đế", Cultivator.Title(201));
+        }
+
+        [Test]
+        public void ADeathCostsMoreInHigherRealmsButNeverMoreThanFiveSmallRealms()
+        {
+            // Every new title on the way up is one small realm.
+            for (int level = 2; level <= Cultivator.MaxLevel; level++)
+                Assert.AreEqual(Cultivator.Title(level) != Cultivator.Title(level - 1) ? 1 : 0, Cultivator.Step(level) - Cultivator.Step(level - 1), "Level " + level);
+            Assert.AreEqual(0, Cultivator.Toll(1));
+            int most = 0;
+            for (int level = 2; level <= Cultivator.MaxLevel; level++)
+            {
+                int toll = Cultivator.Toll(level), fall = Cultivator.Step(level) - Cultivator.Step(level - toll);
+                if (level <= Cultivator.RealmLevels) Assert.AreEqual(1, toll, "One level in the first realm");
+                else Assert.GreaterOrEqual(toll, Cultivator.Toll(level - Cultivator.RealmLevels), "Level " + level);
+                Assert.That(level - toll, Is.InRange(1, level - 1));
+                Assert.LessOrEqual(fall, 5, "Level " + level);
+                most = Math.Max(most, fall);
+            }
+            Assert.AreEqual(5, most);
+            Assert.AreEqual(10, Cultivator.Toll(Cultivator.MaxLevel));
+            Assert.AreEqual("Luyện Khí tầng 9", Cultivator.Title(21 - Cultivator.Toll(21)), "A fresh Trúc Cơ falls back through the gate");
+        }
+
+        [Test]
+        public void TheDeadWakeAtTheAltarLowerButKeepWhatTheyEarned()
+        {
+            Level(45);
+            farm.Hero.Raise(Trait.Body, 20);
+            int newest = Herbs.OpenedAt(45), seeds = s.seeds[newest], points = s.traitPoints, score = s.score;
+            s.stones = 777;
+            s.sold[0] = 4;
+            s.exp = Cultivator.Need(45) / 2;
+            s.journey.mounted = true;
+            var foe = farm.Battle.Spawn(0, 0, FoeRank.King);
+            farm.Battle.Spawn(5, 0);
+            s.traits[(int)Trait.Agility] = 0;
+            s.health = 1;
+            while (s.IsPlaying) { farm.Battle.Touch(foe); farm.Battle.Tick(2); }
+            Assert.AreEqual(0, s.journey.slayer, "The result screen knows who did it");
+            Assert.IsTrue(s.Valid());
+            Assert.AreEqual(Cultivator.Toll(45), s.Recover());
+            Assert.AreEqual(42, s.level);
+            Assert.AreEqual(45, s.Peak);
+            Assert.AreEqual(.5f, farm.Hero.Progress, .01f, "The bar is as full as before");
+            Assert.AreEqual(farm.Hero.MaxHealth, s.health);
+            Assert.AreEqual(FarmState.AltarX, s.playerX);
+            Assert.AreEqual(FarmState.AltarY, s.playerY);
+            Assert.AreEqual(777, s.stones);
+            Assert.AreEqual(4, s.TotalSold);
+            Assert.AreEqual(SeasonResult.Growing, s.result);
+            Assert.IsFalse(s.HasFoes);
+            Assert.AreEqual(-1, s.journey.slayer);
+            Assert.IsTrue(s.journey.mounted, "Still high enough to fly");
+            Assert.IsTrue(s.Opened(newest), "A known herb stays known");
+            Assert.IsTrue(s.Valid());
+            int news = 0;
+            farm.Hero.LevelGained += (n, first) => { if (first) news++; };
+            Level(45);
+            Assert.AreEqual(0, news);
+            Assert.AreEqual(points, s.traitPoints, "No second gift for the same level");
+            Assert.AreEqual(seeds, s.seeds[newest]);
+            Assert.AreEqual(score, s.score);
+            Level(46);
+            Assert.AreEqual(1, news);
+            Assert.AreEqual(points + Cultivator.PointsPerLevel, s.traitPoints);
+            Assert.IsTrue(s.Valid());
+        }
+
+        [Test]
+        public void FallingBackThroughAGateNeedsItsPillAgain()
+        {
+            Level(21);
+            s.journey.mounted = true;
+            s.health = 0;
+            s.result = SeasonResult.Lost;
+            Assert.AreEqual(2, s.Recover());
+            Assert.AreEqual("Luyện Khí tầng 9", Cultivator.Title(s.level));
+            Assert.IsFalse(s.journey.mounted, "The flying sword belongs to the realm above");
+            StringAssert.StartsWith("Chưa", farm.Ascension.Cast(Rite.Flight));
+            Assert.AreEqual(0, farm.Ascension.Pills);
+            int trials = s.journey.breakthroughs;
+            while (s.level < 20) NextLevel();
+            farm.Hero.Gain(Cultivator.Need(20) + 50);
+            Assert.AreEqual(20, s.level);
+            Assert.IsTrue(farm.Hero.Waiting);
+            farm.Ascension.Start();
+            Assert.IsFalse(s.journey.Trial);
+            NextLevel();
+            Assert.AreEqual(21, s.level);
+            Assert.AreEqual(trials + 1, s.journey.breakthroughs);
+            Assert.IsTrue(s.Valid());
         }
 
         [Test]

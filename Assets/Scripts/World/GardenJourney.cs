@@ -70,6 +70,7 @@ namespace CelestialFarm
             life.Init(this, fx);
             Farm.Ascension.Strike += StrikeAt;
             Farm.Ascension.Finished += TrialDone;
+            InitRaid();
         }
 
         void DetachJourney()
@@ -78,6 +79,7 @@ namespace CelestialFarm
             if (Farm == null) return;
             Farm.Ascension.Strike -= StrikeAt;
             Farm.Ascension.Finished -= TrialDone;
+            DetachRaid();
             Farm.Alchemy.Cancel();
         }
 
@@ -214,8 +216,8 @@ namespace CelestialFarm
         void TrialDone(bool success)
         {
             trialOver = true;
-            hud.Toast(success ? "Độ kiếp thành công. Đã bước vào " + Cultivator.Realm(State.level) + "!" :
-                "Thiên kiếp thất bại. Giữ tu vi, mất một viên đan.", 5);
+            hud.Toast(success ? "Độ kiếp thành công. Đã bước vào " + Cultivator.Title(State.level) + "!" :
+                "Thiên kiếp thất bại. Giữ nguyên tu vi, mất một viên " + Alchemy.GatePill(State.level) + ".", 5);
             SoundBus.Play(success ? Cue.Win : Cue.Lose);
         }
 
@@ -230,12 +232,14 @@ namespace CelestialFarm
                 if (!State.IsPlaying) return;
             }
             life.Tick(dt);
-            SoundBus.BattleMusic(j.Trial || Farm.Battle.BossActive || j.festival == Festival.Invasion ||
+            TickRaid();
+            SoundBus.BattleMusic(j.Trial || Farm.Battle.BossActive || j.raid != RaidPhase.None || j.festival == Festival.Invasion ||
                 j.festival == Festival.BloodMoon || State.HasFoes && State.level >= 5);
             if (Farm.Hero.Waiting && !gateShown)
             {
                 gateShown = true;
-                Tell("Đã đầy tu vi tầng 20. Nhấn Y để chuẩn bị độ kiếp.", 5);
+                Tell("Đã tích đầy tu vi ở " + Cultivator.Title(State.level) + ". " + (Farm.Ascension.Pills > 0 ? "Nhấn Y để độ kiếp." :
+                    "Cần " + Alchemy.GatePill(State.level) + " để độ kiếp, nhấn Y để xem."), 5);
             }
             else if (!Farm.Hero.Waiting) gateShown = false;
             if (j.festival != eventShown)

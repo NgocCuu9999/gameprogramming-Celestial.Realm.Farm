@@ -31,7 +31,18 @@ namespace CelestialFarm
             public int shown;
         }
 
-        const float KeyRoom = 30, KnownFrom = 2.7f;
+        // What a great demon says. The bubble hangs over its head, and at the edge of the window when it stands outside.
+        sealed class Bubble
+        {
+            public RectTransform root, tail;
+            public CanvasGroup group;
+            public Text name, line;
+            public Monster speaker;
+            public Vector2 head;
+            public float wait, left, length;
+        }
+
+        const float KeyRoom = 30, KnownFrom = 2.7f, BubbleWide = 340, BubbleHigh = 86;
         static readonly Color WaterBlue = Art.ColorOf("66E9FF");
         // The stone from the sky wears a tag like everybody else and comes after the last of them.
         const int Stone = Residents.Count;
@@ -40,6 +51,7 @@ namespace CelestialFarm
         Meter growth;
         readonly List<NameTag> places = new List<NameTag>(), faces = new List<NameTag>();
         readonly FoeTag[] foes = new FoeTag[6];
+        readonly Bubble[] bubbles = new Bubble[3];
         readonly RectTransform[] corners = new RectTransform[4];
         readonly List<Rect> covered = new List<Rect>();
         Rect window;
@@ -94,6 +106,7 @@ namespace CelestialFarm
             Ui.IconImage(land, Art.Item(Icon.Stone), 34, 28, 27);
             landPrice = Ui.Label(land, "", 66, 28, 80, 26, 17, Ui.LightGold, true);
             for (int i = 0; i < foes.Length; i++) foes[i] = MakeFoe();
+            for (int i = 0; i < bubbles.Length; i++) bubbles[i] = MakeBubble();
             Refresh();
         }
 
@@ -132,6 +145,7 @@ namespace CelestialFarm
         {
             var tag = new FoeTag { root = Ui.Rect(Layer, "Monster", 0, 0, 220, 44) };
             tag.name = Ui.Center(tag.root, "", 0, 0, 220, 24, 16, Ui.Cream, true);
+            tag.name.horizontalOverflow = HorizontalWrapMode.Overflow;
             var edge = tag.name.gameObject.AddComponent<Outline>();
             edge.effectColor = Ui.Deep;
             edge.effectDistance = new Vector2(1.5f, -1.5f);
@@ -142,6 +156,54 @@ namespace CelestialFarm
             return tag;
         }
 
+        Bubble MakeBubble()
+        {
+            var b = new Bubble { root = Ui.Rect(Layer, "Speech", 0, 0, BubbleWide, BubbleHigh) };
+            b.group = b.root.gameObject.AddComponent<CanvasGroup>();
+            b.tail = Ui.Image(b.root, "Tail", Art.Dot, 0, 0, 24, 24, Ui.Red).rectTransform;
+            Ui.CenterPivot(b.tail);
+            b.tail.localRotation = Quaternion.Euler(0, 0, 45);
+            Ui.Box(b.root, 0, 0, BubbleWide, BubbleHigh, Ui.Red, true);
+            Ui.Box(b.root, 3, 3, BubbleWide - 6, BubbleHigh - 6, Ui.Parchment, true);
+            b.name = Ui.Center(b.root, "", 12, 5, BubbleWide - 24, 22, 15, Ui.Red, true);
+            b.line = Ui.Center(b.root, "", 12, 26, BubbleWide - 24, 54, 19, Ui.Ink, true);
+            Ui.Fit(b.line, 13);
+            b.root.gameObject.SetActive(false);
+            return b;
+        }
+
+        public void Speak(Monster speaker, string line, float wait, float seconds)
+        {
+            var free = System.Array.Find(bubbles, b => b.left <= 0) ?? bubbles[0];
+            free.speaker = speaker;
+            free.head = speaker.Head;
+            free.wait = wait;
+            free.left = free.length = seconds;
+            free.name.text = speaker.Foe.Name;
+            free.line.text = Ui.Length(free.line, line) > BubbleWide - 24 ? Ui.Halves(line) : line;
+        }
+
+        void Talk(float dt)
+        {
+            foreach (var b in bubbles)
+            {
+                if (b.wait > 0) b.wait -= dt;
+                else if (b.left > 0) b.left -= dt;
+                bool on = b.wait <= 0 && b.left > 0;
+                Show(b.root, on);
+                if (!on) continue;
+                if (b.speaker) b.head = b.speaker.Head;
+                Vector2 at = ToLayer(b.head), mid = ToLayer(game.landscape.Center);
+                float top = at.y - BubbleHigh - 62;
+                float x = Mathf.Clamp(at.x - BubbleWide / 2, mid.x + window.xMin + 16, mid.x + window.xMax - BubbleWide - 16);
+                float y = Mathf.Clamp(top, mid.y - window.yMax + 150, mid.y - window.yMin - 120 - BubbleHigh);
+                b.root.anchoredPosition = new Vector2(x, -y);
+                b.tail.gameObject.SetActive(Mathf.Abs(y - top) < 1 && Mathf.Abs(at.x - x - BubbleWide / 2) < BubbleWide / 2 - 24);
+                b.tail.anchoredPosition = new Vector2(at.x - x, -BubbleHigh + 3);
+                b.group.alpha = Mathf.Clamp01(Mathf.Min((b.length - b.left) * 7, b.left * 5));
+            }
+        }
+
         void LateUpdate()
         {
             if (!Layer || !Layer.gameObject.activeInHierarchy) return;
@@ -149,6 +211,7 @@ namespace CelestialFarm
             Layer.anchoredPosition = new Vector2(-100 * center.x, -100 * center.y);
             Monsters();
             GiveWay(Time.deltaTime * 8);
+            Talk(game.Paused ? 0 : Time.deltaTime);
         }
 
         // A name that runs under a panel or over the edge of the window fades away. Half a name looks like a mistake.
@@ -191,7 +254,7 @@ namespace CelestialFarm
                 Show(tag.root, !Covered(tag.place.Top));
                 bool near = game.NearStation && game.NearStation.place == tag.place.place;
                 tag.close = near || tag.place.Distance(player) < KnownFrom || point.HasValue && tag.place.Contains(point.Value);
-                if (near != tag.near) Caption(tag, near);
+                if (near != tag.near || near && tag.name.text != tag.place.Action) Caption(tag, near);
             }
             int pointed = point.HasValue && game.People != null ? game.People.At(point.Value) : -1;
             foreach (var tag in faces) Person(tag, player, pointed);
@@ -244,12 +307,12 @@ namespace CelestialFarm
             var stage = plot.Stage;
             var at = game.map.Center(i);
             var symbol = symbols[i];
-            bool dry = stage == Stage.Dry;
-            bool seen = (dry || stage == Stage.Ripe) && game.landscape.Sees(at);
+            bool dry = stage == Stage.Dry, ruined = stage == Stage.Ruined;
+            bool seen = (dry || ruined || stage == Stage.Ripe) && game.landscape.Sees(at);
             Show(symbol, seen);
             if (!seen) return;
-            symbol.sprite = dry ? Art.Drop : Art.Sparkle;
-            symbol.color = dry ? WaterBlue : Ui.LightGold;
+            symbol.sprite = dry ? Art.Drop : ruined ? Art.Symbol(Glyph.Shovel) : Art.Sparkle;
+            symbol.color = dry ? WaterBlue : ruined ? Color.white : Ui.LightGold;
             Put(symbol.rectTransform, at, 26, -61 - Mathf.Sin(state.played * 4 + i) * 3);
         }
 

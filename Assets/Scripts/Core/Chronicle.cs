@@ -16,7 +16,7 @@ namespace CelestialFarm
             "Trấn một yêu quái rồi rèn pháp bảo. Ta tặng quặng từ chương trước để con thử tay.",
             "Cho linh thú ăn ba lần. Mật linh từ đan hoặc linh quả sẽ khiến chúng mau lớn.",
             "Đến mục Thiên biến khi đạt cấp 5. Hãy gọi và hạ một thủ lĩnh mùa.",
-            "Tích đủ tu vi ở cấp 20, luyện đan đột phá và vượt thiên kiếp. Ta sẽ chờ con ở Trúc Cơ.",
+            "Tu đến Luyện Khí viên mãn, luyện hoặc mua Trúc Cơ Đan rồi vượt thiên kiếp. Ta sẽ chờ con ở Trúc Cơ.",
             "Khám phá ít nhất bốn dị chủng. Dược Phổ có giữ lại các manh mối đấy!",
             "Mỗi mùa có một vị trấn thủ. Đánh bại cả bốn để lấy lại ấn giữ núi.",
             "Mỗi cảnh giới mở một phép mới. Hẹn gặp cậu ở Tiên Đế, sau lần độ kiếp cuối cùng.",
@@ -56,10 +56,10 @@ namespace CelestialFarm
                     case 3: return S.repelled > 0 && Array.Exists(J.forge, v => v > 0);
                     case 4: return J.fed >= 3;
                     case 5: return J.bossKills > 0;
-                    case 6: return S.level >= 21;
+                    case 6: return S.Peak >= 21;
                     case 7: return Journey.Bits(J.discoveries) >= 4;
                     case 8: return J.bosses == 15;
-                    case 9: return S.level >= Cultivator.MaxLevel;
+                    case 9: return S.Peak >= Cultivator.MaxLevel;
                     case 10: return J.founded && !Array.Exists(J.disciples, v => v == 0);
                     default: return false;
                 }
@@ -78,8 +78,8 @@ namespace CelestialFarm
             if (J.chapter == 1) { S.seeds[1]++; S.seeds[2]++; }
             if (J.chapter == 2) { Produce.Add(S, 0, 2, 0); Produce.Add(S, 1, 1, 0); }
             if (J.chapter == 5) J.cores += 2;
-            if (J.chapter == 6) J.keys++;
-            return "Thưởng chương " + J.chapter + "  ·  +" + earned + " linh thạch, 2 quặng và 1 hương.";
+            if (J.chapter == 6) Ascension.Grant(S);
+            return "Thưởng chương " + J.chapter + "  ·  +" + earned + " nguyên thạch, 2 quặng và 1 hương.";
         }
 
         public bool Earned(int id)
@@ -161,7 +161,7 @@ namespace CelestialFarm
                         if (S.seeds[J.sowKind] > 1)
                             for (int i = 0; i < S.OpenPlots; i++)
                             {
-                                if (S.plots[i].kind >= 0 || Arrays.Reserved(S, i)) continue;
+                                if (S.plots[i].Stage != Stage.Empty || Arrays.Reserved(S, i)) continue;
                                 S.plots[i].Plant(J.sowKind, true);
                                 S.seeds[J.sowKind]--;
                                 break;
@@ -174,7 +174,7 @@ namespace CelestialFarm
                         }
                         break;
                     case Job.Alchemy:
-                        if (S.stock[0] < 2) break;
+                        if (S.stock[0] < 2 || J.furnaceDown) break;
                         Produce.Value(S, 0, 2, true);
                         S.pills += 3;
                         break;

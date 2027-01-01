@@ -12,7 +12,8 @@ namespace CelestialFarm
 
         protected override void Build(string notice)
         {
-            var card = Open("Furnace", "Lò luyện đan", 1000, 690);
+            bool down = S.journey.furnaceDown;
+            var card = Open("Furnace", down ? "Lò đan đã vỡ" : "Lò luyện đan", 1000, 690);
             foreach (Brew brew in Enum.GetValues(typeof(Brew)))
             {
                 int i = (int)brew, need = Furnace.Amount(brew), have = Farm.Furnace.Available(brew);
@@ -25,9 +26,17 @@ namespace CelestialFarm
                 Ui.Label(card, "Cần " + need + " cây" + rank + "  ·  Đang có " + have, 150, y + 68, 470, 28, 16, have >= need ? Ui.Teal : Ui.Red, true);
                 if (i < S.buffs.Length && S.buffs[i] > 0)
                     Ui.Center(card, "Còn " + Herbs.Time(S.buffs[i]), 610, y + 26, 130, 50, 18, Ui.Teal, true);
-                Ui.Available(Ui.Button(card, "Brew " + i, "Luyện", 752, y + 23, 188, 56, () => Game.Brew(brew), Ui.Teal, Ui.Cream, 22, Art.Symbol(Glyph.Cauldron)), have >= need);
+                Ui.Available(Ui.Button(card, "Brew " + i, "Luyện", 752, y + 23, 188, 56, () => Game.Brew(brew), Ui.Teal, Ui.Cream, 22, Art.Symbol(Glyph.Cauldron)), have >= need && !down);
             }
-            Ui.Notice(card, notice.Length > 0 ? notice : "Lò dùng những cây rẻ nhất trong giỏ trước.", 40, 572, 920, 40, 19);
+            Ui.Notice(card, notice.Length > 0 ? notice : down ? "Đại yêu đã phá lò. Không luyện được cho tới khi dựng lại." : "Lò dùng những cây rẻ nhất trong giỏ trước.", 40, 572, 920, 40, 19);
+            if (down)
+            {
+                int price = Raid.FurnacePrice(S);
+                Ui.Button(card, "Return", "Về vườn", 200, 618, 225, 50, Close);
+                Ui.Available(Ui.Button(card, "Rebuild furnace", "Dựng lại lò  ·  " + Ui.Number(price), 446, 618, 354, 50,
+                    Game.MendFurnace, Ui.Gold, Ui.Deep, 21, Art.Item(Icon.Stone)), S.stones >= price);
+                return;
+            }
             Ui.Button(card, "Return", "Về vườn", 200, 618, 225, 50, Close);
             Ui.Button(card, "Advanced furnace", "Luyện nâng cao   U", 446, 618, 354, 50,
                 () => Game.Journal(JourneyTab.Alchemy), Ui.Gold, Ui.Deep, 21, Art.Symbol(Glyph.Cauldron));

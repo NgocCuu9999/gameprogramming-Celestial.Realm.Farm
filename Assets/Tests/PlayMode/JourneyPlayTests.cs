@@ -99,10 +99,10 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(Batch.Perfect, game.Farm.Alchemy.Result);
             Assert.AreEqual(before, S.clock);
             Assert.AreEqual(stock - 6, S.stock.Sum());
-            Assert.AreEqual(s.journey.keys + 2, S.journey.keys);
+            Assert.AreEqual(s.journey.gatePills[0] + 2, S.journey.gatePills[0]);
             Assert.AreEqual(1, S.journey.mastery[0]);
             Assert.IsFalse(Button("Auto batch").interactable);
-            Assert.AreEqual(S.journey.keys, session.Store.Load(session.Account, GameSession.Now, out _).journey.keys);
+            Assert.AreEqual(S.journey.gatePills[0], session.Store.Load(session.Account, GameSession.Now, out _).journey.gatePills[0]);
         }
 
         [UnityTest]
@@ -122,7 +122,7 @@ namespace CelestialFarm.Tests
             yield return StartGarden();
             Assert.IsTrue(S.journey.Trial);
             Assert.AreEqual(x, S.journey.strikeX);
-            Assert.AreEqual(3, S.journey.keys);
+            Assert.AreEqual(3, S.journey.gatePills[0]);
             for (int n = 1; n <= 3; n++)
             {
                 Assert.AreEqual(n, S.journey.trialRound);
@@ -153,7 +153,7 @@ namespace CelestialFarm.Tests
             yield return new WaitForSeconds(2.4f);
             Assert.IsFalse(S.journey.Trial);
             Assert.IsTrue(S.IsPlaying && game.Farm.Hero.Waiting && S.health > 0);
-            Assert.AreEqual(3, S.journey.keys);
+            Assert.AreEqual(3, S.journey.gatePills[0]);
             yield return Press(KeyCode.Y);
             Assert.IsTrue(Button("Begin trial").interactable);
         }
@@ -254,6 +254,7 @@ namespace CelestialFarm.Tests
         void Calm()
         {
             S.threatIn = 60;
+            S.journey.raidIn = 900;
             if (S.journey.festival == Festival.None) S.journey.eventIn = 900;
         }
 
@@ -466,7 +467,7 @@ namespace CelestialFarm.Tests
             yield return StartGarden(PracticeGarden.Create(20));
             Calm();
             var hud = UnityEngine.Object.FindFirstObjectByType<GardenHud>();
-            hud.Toast("Đã trấn Tinh Anh Hỏa Linh  ·  +1595 linh thạch  ·  +2 yêu đan  ·  +2 quặng  ·  1 hạt Thiên Đạo Hoa  ·  1 đan hồi phục");
+            hud.Toast("Đã trấn Vạn Niên Hỏa Linh  ·  +5.595 nguyên thạch  ·  +3 linh tinh  ·  +2 yêu đan  ·  +3 quặng  ·  1 hạt Thiên Đạo Hoa  ·  1 đan hồi phục");
             var frame = (RectTransform)GameObject.Find("Notification").transform;
             var label = frame.GetComponentInChildren<Text>();
             string[] lines = label.text.Split('\n');

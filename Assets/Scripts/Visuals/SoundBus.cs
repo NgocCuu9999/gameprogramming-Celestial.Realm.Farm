@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    public enum Cue { Click, Seed, Water, Ripe, Harvest, Coin, Magic, Bruise, Level, Win, Lose, Strike, Slay, Thunder, Drink }
+    public enum Cue { Click, Seed, Water, Ripe, Harvest, Coin, Magic, Bruise, Level, Win, Lose, Strike, Slay, Thunder, Drink, Crash, Laugh }
     public enum Ambience { None, Rain, Crickets }
 
     public sealed class SoundBus : MonoBehaviour
@@ -163,6 +163,8 @@ namespace CelestialFarm
                 case Cue.Slay: seconds = .46f; start = 520; end = 130; pulses = 2; noise = .35f; break;
                 case Cue.Thunder: seconds = 1.5f; start = 74; end = 38; noise = 1.5f; gain = .36f; break;
                 case Cue.Drink: seconds = .8f; start = 520; end = 860; pulses = 3; gain = .24f; break;
+                case Cue.Crash: seconds = .62f; start = 150; end = 46; pulses = 2; noise = 1.3f; gain = .34f; break;
+                case Cue.Laugh: seconds = 1.05f; start = 290; end = 176; pulses = 5; noise = .24f; gain = .34f; break;
             }
             var data = new float[Mathf.RoundToInt(seconds * rate)];
             var random = new System.Random(14);

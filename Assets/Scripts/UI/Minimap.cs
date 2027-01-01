@@ -9,7 +9,7 @@ namespace CelestialFarm
     {
         const float Wide = 232, High = Wide * Landscape.Height / Landscape.Width, Scale = Wide / Landscape.Width;
         static readonly Color Bare = Art.ColorOf("8A5A34"), Closed = Art.ColorOf("5B5A44"), Dry = Art.ColorOf("5BC4F2"),
-            Green = Art.ColorOf("2E8B47"), Ripe = Art.ColorOf("FFE07A");
+            Green = Art.ColorOf("2E8B47"), Ripe = Art.ColorOf("FFE07A"), Ruin = Art.ColorOf("C4472F");
         GardenController game;
         readonly Image[] plots = new Image[Beds.Count], foes = new Image[6];
         RectTransform player, view;
@@ -64,7 +64,7 @@ namespace CelestialFarm
             for (int i = 0; i < plots.Length; i++)
             {
                 var stage = state.plots[i].Stage;
-                plots[i].color = !state.Unlocked(i) ? Closed : stage == Stage.Dry ? Dry : stage == Stage.Growing ? Green : stage == Stage.Ripe ? Ripe : Bare;
+                plots[i].color = !state.Unlocked(i) ? Closed : stage == Stage.Dry ? Dry : stage == Stage.Growing ? Green : stage == Stage.Ripe ? Ripe : stage == Stage.Ruined ? Ruin : Bare;
             }
             for (int i = 0; i < foes.Length; i++)
             {

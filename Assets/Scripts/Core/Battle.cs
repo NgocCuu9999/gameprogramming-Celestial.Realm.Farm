@@ -42,18 +42,20 @@ namespace CelestialFarm
         static readonly string[] Titles = { "Ấu ", "", "Tinh Anh ", "Thủ Lĩnh ", "Yêu Vương " };
         static readonly float[] HealthBy = { .6f, 1, 1.8f, 3.2f, 6 }, AttackBy = { .7f, 1, 1.25f, 1.5f, 1.9f }, RewardBy = { .6f, 1, 2.2f, 4.5f, 10 };
         public int species, rank, level, health, boss;
+        // A great demon of a raid: 1 for the pack, 2 for its leader. After the assault they are furious.
+        public int raid;
         public float special;
-        public bool enraged;
+        public bool enraged, fury;
         public static readonly string[] Lords = { "", "Cổ Mộc Vương", "Xích Diệm Hầu", "Bạch Cốt Tướng", "Hàn Sương Chủ" };
         public float vigour = 1, x, y;
         public bool night;
 
         public Breed Breed => Breed.All[species];
         public FoeRank Rank => (FoeRank)rank;
-        public string Name => boss > 0 ? Lords[boss] : Titles[rank] + Breed.Name;
+        public string Name => boss > 0 ? Lords[boss] : (raid == 2 ? "Vạn Niên " : raid == 1 ? "Thiên Niên " : Titles[rank]) + Breed.Name;
         float Might => vigour * (night ? 1.2f : 1);
         public int MaxHealth => (int)((135 + 24 * (level - 1)) * Breed.Health * HealthBy[rank] * Might);
-        public int Attack => (int)((58 + 5.2f * (level - 1)) * Breed.Attack * AttackBy[rank] * Might);
+        public int Attack => (int)((58 + 5.2f * (level - 1)) * Breed.Attack * AttackBy[rank] * Might * (fury ? Raid.Rage : 1));
         public float Speed => Math.Min(2.6f, (.95f + .004f * level) * Breed.Speed * (rank == 4 ? .85f : 1));
         public float Size => boss > 0 ? 1.82f : 1 + .14f * (rank - 1);
         float Reward => RewardBy[rank] * (night ? 1.25f : 1);
@@ -61,7 +63,7 @@ namespace CelestialFarm
         public int Points => (int)((20 + 3 * level) * Reward);
         public int Stones => (int)((3 + .8f * level) * (1 + level / 60f) * Reward);
 
-        public bool Valid => boss >= 0 && boss <= 4 && special >= 0 && special < 30 && species >= 0 && species < Breed.All.Length && rank >= 0 && rank < 5 && level > 0 &&
+        public bool Valid => boss >= 0 && boss <= 4 && raid >= 0 && raid <= 2 && special >= 0 && special < 30 && species >= 0 && species < Breed.All.Length && rank >= 0 && rank < 5 && level > 0 &&
             level <= Cultivator.MaxLevel + 5 && vigour >= .5f && vigour <= 1.5f && health > 0 && health <= MaxHealth * 1.01f + 1 &&
             Math.Abs(x) <= 20 && Math.Abs(y) <= 12;
     }
@@ -69,7 +71,7 @@ namespace CelestialFarm
     public struct Hit
     {
         public Foe foe;
-        public int damage, seed, foxSeed, experience, cores, ore;
+        public int damage, seed, foxSeed, experience, cores, ore, crystals, bonus;
         public bool critical, killed, pill;
     }
 
@@ -77,10 +79,14 @@ namespace CelestialFarm
     public sealed class Battle
     {
         public const float Range = 2.35f, Grace = 1.2f;
+        // The rift, the bamboo grove and the two southern gates.
+        public static readonly float[,] Doors = { { 10.5f, -4.4f }, { -11.7f, -3.2f }, { 2.4f, -6.1f }, { -6.4f, -6.1f } };
         readonly FarmState s;
         readonly Cultivator hero;
         readonly Almanac sky;
         public readonly List<Hit> Hits = new List<Hit>();
+        // Nobody new comes while the interface is hidden and the player only watches the garden. Not part of the save.
+        public bool Quiet { get; set; }
 
         public Battle(FarmState state, Cultivator cultivator, Almanac almanac)
         {
@@ -93,9 +99,10 @@ namespace CelestialFarm
         public float SpawnDelay => Math.Max(22, 30 - .08f * s.level) * (sky.Night ? .7f : 1);
         Journey J => s.journey;
         public bool BossActive => s.foes.Exists(foe => foe.boss > 0);
-        public bool CanSpawn => s.harvests > 0 && !J.Trial && s.foes.Count < Limit && !BossActive;
+        public bool CanSpawn => !Quiet && s.harvests > 0 && !J.Trial && s.foes.Count < Limit && !BossActive &&
+            J.raid == RaidPhase.None && !Raid.Due(s);
         public int CurrentSeason => sky.Day / Almanac.SeasonDays;
-        public bool CanDuel => s.IsPlaying && !s.HasFoes && s.level >= 5 && !J.Trial && J.seasonChallenge != CurrentSeason;
+        public bool CanDuel => s.IsPlaying && !s.HasFoes && s.level >= 5 && !J.Trial && J.raid == RaidPhase.None && J.seasonChallenge != CurrentSeason;
 
         public Foe Challenge(float x, float y)
         {
@@ -145,9 +152,25 @@ namespace CelestialFarm
         // At the rift the player picks the moment, and what comes out is at least an elite.
         public Foe Lure(float x, float y)
         {
-            if (!s.IsPlaying || s.HasFoes || J.Trial) return null;
+            if (!s.IsPlaying || s.HasFoes || J.Trial || J.raid != RaidPhase.None) return null;
             int roll = s.Dice(100);
             return Spawn(x, y, roll < 60 ? FoeRank.Elite : roll < 90 ? FoeRank.Chief : FoeRank.King);
+        }
+
+        // One of a raid. All of them stand four or five levels above the hero, the first one leads and is a rank stronger.
+        internal Foe Summon(int place, float x, float y)
+        {
+            bool leads = place == 0;
+            var rank = s.level < 20 ? leads ? FoeRank.Elite : FoeRank.Common :
+                s.level < 40 ? leads ? FoeRank.Chief : FoeRank.Common : leads ? FoeRank.Chief : FoeRank.Elite;
+            var foe = new Foe
+            {
+                species = Pick(), rank = (int)rank, raid = leads ? 2 : 1, level = s.level + 4 + s.Dice(2), vigour = .95f + s.Dice(11) * .01f,
+                x = x, y = y, special = 1.75f + .6f * place
+            };
+            foe.health = foe.MaxHealth;
+            s.foes.Add(foe);
+            return foe;
         }
 
         // Fire spirits like summer, bats like the dark: the calendar changes who shows up.
@@ -289,7 +312,7 @@ namespace CelestialFarm
                     J.bosses |= 1 << (foe.boss - 1);
                     J.seasonChallenge = CurrentSeason - ((CurrentSeason % 4 - (foe.boss - 1) + 4) % 4);
                     J.incense++;
-                    J.keys++;
+                    Ascension.Grant(s);
                 }
                 Lineage.StrikePlant(s, Lineage.DemonMark, foe.x, foe.y, 3.6f);
                 Companions.Loot(s, foe, ref hit);
@@ -303,6 +326,7 @@ namespace CelestialFarm
                 }
                 if (s.Chance(.05f + .06f * foe.rank)) { hit.pill = true; s.pills++; }
                 s.threatIn = Math.Max(s.threatIn, 6);
+                Raid.Fallen(s, foe, ref hit);
                 Phenomena.Defeat(s);
                 hit.experience = hero.Gain(foe.Experience + (foe.boss > 0 ? Cultivator.Need(s.level) / 2 : 0), sky.ExperienceFactor);
             }
@@ -325,7 +349,12 @@ namespace CelestialFarm
             int damage = Math.Max(1, (int)(Damage(foe.Attack, hero.Defence) * scale * Protected(s)));
             J.snare = Math.Max(J.snare, slow);
             s.health = Math.Max(0, s.health - damage);
-            if (s.health == 0) s.result = SeasonResult.Lost;
+            if (s.health == 0)
+            {
+                J.slayer = s.foes.IndexOf(foe);
+                J.leisure = s.result == SeasonResult.FreePlay;
+                s.result = SeasonResult.Lost;
+            }
             return damage;
         }
     }

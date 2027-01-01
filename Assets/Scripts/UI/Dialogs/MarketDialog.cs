@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    // Seeds, harvested herbs and land. Every sale and purchase of the game happens here.
+    // Seeds, harvested herbs, land and medicine. Every sale and purchase of the game happens here.
     public sealed class MarketDialog : Dialog
     {
-        public enum Shelf { Seeds, Crops, Land }
+        public enum Shelf { Seeds, Crops, Land, Medicine }
 
         const int PerPage = 10, InSeason = 9;
         static readonly int[] Amounts = { 1, 5, 10, 50 };
@@ -25,21 +25,22 @@ namespace CelestialFarm
 
         public override void Turn(int step)
         {
-            if (shelf != Shelf.Land && pager.Turn(step)) Redraw();
+            if (shelf < Shelf.Land && pager.Turn(step)) Redraw();
         }
 
         protected override void Build(string notice)
         {
             var card = Open("Shop", "Dược Các", 1180, 806);
-            Purse(card, S.stones);
-            string[] names = { "Mua hạt giống", "Bán dược liệu", "Mở ruộng đất" };
-            Sprite[] icons = { Art.Item(Icon.LeafSeed), Art.Item(Icon.Basket), Art.Symbol(Glyph.Shovel) };
-            for (int i = 0; i < 3; i++)
+            Purse(card);
+            string[] names = { "Mua hạt", "Bán cây", "Mở đất", "Đan dược" };
+            Sprite[] icons = { Art.Item(Icon.LeafSeed), Art.Item(Icon.Basket), Art.Symbol(Glyph.Shovel), Art.Item(Icon.Pill) };
+            for (int i = 0; i < names.Length; i++)
             {
                 var to = (Shelf)i;
-                Ui.Chip(card, "Shelf " + i, names[i], 40 + 238 * i, 106, 228, 46, shelf == to, () => { Go(to); Redraw(); }, 19, icons[i]);
+                Ui.Chip(card, "Shelf " + i, names[i], 40 + 179 * i, 106, 171, 46, shelf == to, () => { Go(to); Redraw(); }, 19, icons[i]);
             }
             if (shelf == Shelf.Land) Land(card);
+            else if (shelf == Shelf.Medicine) Medicines(card);
             else
             {
                 Ui.Label(card, "Mỗi lần", 776, 106, 90, 46, 18, Ui.Stone, true, TextAnchor.MiddleRight);
@@ -56,7 +57,7 @@ namespace CelestialFarm
             else
                 Ui.Available(Ui.Button(card, "Sell all", "Bán cả giỏ   +" + Ui.Number(S.StockPrice), 300, 742, 330, 50,
                     () => Game.Sell(-1, 1), Ui.Teal, Ui.Cream, 20, Art.Item(Icon.Basket)), S.StockCount > 0);
-            Ui.Button(card, "Purchase medicine", "Mua đan  ·  " + S.PillPrice, 646, 742, 270, 50, Game.BuyPill, Ui.Dark, Ui.Cream, 19, Art.Item(Icon.Pill));
+            Ui.Button(card, "Purchase medicine", "Đan hồi phục  ·  " + Ui.Number(S.PillPrice), 646, 742, 270, 50, Game.BuyPill, Ui.Dark, Ui.Cream, 19, Art.Item(Icon.Pill));
             Ui.Button(card, "Return", "Về vườn", 932, 742, 208, 50, Close);
             Ui.Notice(card, notice.Length > 0 ? notice : OrderLine(), 40, 703, 1100, 34);
         }
@@ -133,6 +134,50 @@ namespace CelestialFarm
             return row;
         }
 
+        // Two prices for everything. Spirit crystals come from the great demons only.
+        void Medicines(Transform card)
+        {
+            var shop = Farm.Pharmacy;
+            Ui.Label(card, "Trả bằng nguyên thạch hoặc linh tinh. Chỉ đại yêu mới rơi linh tinh, chúng kéo tới từ cấp " + Raid.From + ".", 44, 160, 1090, 36, 17, Ui.Stone);
+            for (int i = 0; i < Pharmacy.Count; i++)
+            {
+                var item = (Medicine)i;
+                var row = Ui.Rect(card, "Medicine " + i, 40 + 555 * (i % 2), 204 + 99 * (i / 2), 545, 94);
+                Ui.Box(row, 0, 0, 545, 94, item == Medicine.Gate ? Ui.Cream : Ui.Paper, true);
+                Ui.IconImage(row, Picture(item), 10, 10, 74);
+                Ui.Fit(Ui.Label(row, shop.Name(item), 96, 4, 290, 30, 20, Ui.Teal, true), 13);
+                Ui.Fit(Ui.Label(row, Owned(item), 390, 4, 144, 30, 15, Ui.Stone, true, TextAnchor.MiddleRight), 11);
+                Ui.Fit(Ui.Label(row, shop.Note(item), 96, 31, 438, 24, 15, Ui.Ink), 11);
+                if (!shop.OnSale(item)) continue;
+                Ui.Available(Ui.Button(row, "Buy medicine " + i, Ui.Number(shop.Stones(item)), 96, 56, 160, 33,
+                    () => Game.BuyMedicine(item, false), Ui.Teal, Ui.Cream, 17, Art.Item(Icon.Stone)), shop.Affordable(item, false));
+                Ui.Available(Ui.Button(row, "Trade medicine " + i, Ui.Number(shop.Crystals(item)), 266, 56, 160, 33,
+                    () => Game.BuyMedicine(item, true), Ui.Dark, Ui.Cream, 17, Art.SpiritArt(48)), shop.Affordable(item, true));
+            }
+        }
+
+        Sprite Picture(Medicine item) => item == Medicine.Gate ? GatePill(S.level) : item == Medicine.Healing ? Art.Item(Icon.Pill) :
+            Art.Symbol(new[] { Glyph.Insight, Glyph.Power, Glyph.Root, Glyph.Meditate, Glyph.Gift, Glyph.Guard, Glyph.Essence, Glyph.Gale }[item - Medicine.Insight]);
+
+        // What is left of it, in pills or in time.
+        string Owned(Medicine item)
+        {
+            var j = S.journey;
+            switch (item)
+            {
+                case Medicine.Gate: return "Có " + Farm.Ascension.Pills + " viên";
+                case Medicine.Healing: return "Có " + S.pills + " viên";
+                case Medicine.Renewal: return "Có " + j.changes + " viên";
+                case Medicine.Beast: return "Có " + j.nectar + " mật linh";
+                case Medicine.Warding: return Running(j.spectral);
+                case Medicine.Dew: return Running(j.tea);
+                case Medicine.Gale: return Running(j.haste);
+                default: return Running(S.buffs[item - Medicine.Insight]);
+            }
+        }
+
+        static string Running(float left) => left > 0 ? "Còn " + Herbs.Time(left) : "";
+
         void Land(Transform card)
         {
             for (int i = 0; i < Beds.Expansions; i++)
@@ -145,7 +190,7 @@ namespace CelestialFarm
                 Ui.Label(card, "Thêm 3 ô đất", 124, y + 35, 280, 26, 16, Ui.Stone);
                 if (next) Ui.Available(Ui.Button(card, "Expand", "Mở  " + Ui.Number(Beds.Price(i)), 470, y + 10, 194, 48, Game.Expand,
                     Ui.Teal, Ui.Cream, 20, Art.Item(Icon.Stone)), S.stones >= Beds.Price(i));
-                else Ui.Center(card, open ? "Đã mở" : Ui.Number(Beds.Price(i)) + " linh thạch", 470, y, 194, 68, 18, open ? Ui.Teal : Ui.Stone, true);
+                else Ui.Center(card, open ? "Đã mở" : Ui.Number(Beds.Price(i)) + " nguyên thạch", 470, y, 194, 68, 18, open ? Ui.Teal : Ui.Stone, true);
             }
             Ui.Box(card, 704, 166, 436, 518, Ui.Dark);
             Ui.IconImage(card, Art.Item(Icon.Fox), 862, 182, 120);

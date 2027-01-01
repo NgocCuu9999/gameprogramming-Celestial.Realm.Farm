@@ -129,6 +129,8 @@ namespace CelestialFarm
             var goal = Color.Lerp(Color.white, Dark, dark) * Color.Lerp(Color.white, Dusk, Mathf.Clamp01(1 - Mathf.Abs(day - .5f) * 2.4f) * .8f);
             goal *= Color.Lerp(Color.white, Mood(shown), Mathf.Clamp01(amount));
             if (journey.Trial) goal = new Color(.33f, .36f, .60f);
+            else if (journey.raid == RaidPhase.Fury) goal *= new Color(1, .66f, .66f);
+            else if (journey.raid != RaidPhase.None) goal *= new Color(.92f, .76f, .90f);
             else if (journey.festival == Festival.BloodMoon) goal = new Color(.96f, .51f, .52f);
             else if (journey.festival == Festival.Invasion) goal *= new Color(.86f, .71f, .94f);
             else if (journey.festival == Festival.Bloom) goal *= new Color(.80f, 1, .92f);
@@ -138,6 +140,7 @@ namespace CelestialFarm
             for (int i = 0; i < lights.Count; i++)
             {
                 float flicker = .9f + .1f * Mathf.Sin(time * 7 + i * 2.3f) * Mathf.Sin(time * 3.1f + i);
+                lights[i].enabled = spots[i].enabled;
                 lights[i].transform.position = spots[i].transform.position;
                 lights[i].color = Ui.Alpha(spots[i].color, (spots[i].always ? Mathf.Max(.3f, dark * .75f) : dark * .72f) * flicker);
             }

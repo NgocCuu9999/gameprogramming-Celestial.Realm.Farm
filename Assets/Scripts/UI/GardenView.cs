@@ -6,7 +6,7 @@ namespace CelestialFarm
     public sealed partial class GardenHud
     {
         enum ViewMode { Playing, Idle, Manual }
-        const float IdleSeconds = 60;
+        const float IdleSeconds = 60, CalmSeconds = 20;
         const string AutoKey = "hideIdleHud";
         ViewMode view;
         CanvasGroup visibility;
@@ -15,6 +15,9 @@ namespace CelestialFarm
         bool autoHide = true;
         public bool Hidden => view != ViewMode.Playing;
         public bool AutoHide => autoHide;
+        // Somebody who only watches the garden is left in peace: no new monster comes until the next input.
+        public bool Calm => Hidden || idle >= CalmSeconds;
+        bool Danger => state.HasFoes || state.journey.Trial || state.journey.raid != RaidPhase.None;
 
         public void ToggleAutoHide()
         {
@@ -122,7 +125,8 @@ namespace CelestialFarm
             }
             else
             {
-                idle = active ? 0 : idle + unscaledSeconds;
+                // In a fight the health has to stay in sight.
+                idle = active || Danger ? 0 : idle + unscaledSeconds;
                 if (autoHide && idle >= IdleSeconds) SetView(ViewMode.Idle);
             }
             if (Controls.Down(KeyCode.Tab)) ToggleMenu();

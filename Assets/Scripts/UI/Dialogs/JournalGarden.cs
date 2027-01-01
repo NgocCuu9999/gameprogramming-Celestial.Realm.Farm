@@ -46,7 +46,7 @@ namespace CelestialFarm
                 Ui.Box(body, x, 205, 151, 159, Ui.Cream);
                 Picture(Art.Crop(kind), x + 34, 208, 84);
                 Line(Herbs.All[kind].Name, x + 3, 291, 145, 31, 17, true, Ui.Dark, true);
-                Line(p.kind < 0 ? "Trống" : !match ? "Vướng cây" : !p.watered ? "Cần tưới" : "Đã nối",
+                Line(p.broken ? "Đất vỡ" : p.kind < 0 ? "Trống" : !match ? "Vướng cây" : !p.watered ? "Cần tưới" : "Đã nối",
                     x + 3, 322, 145, 29, 16, true, match && p.watered ? Ui.Teal : Ui.Red, true);
             }
             int current = Arrays.Pattern(S, line);
@@ -73,7 +73,7 @@ namespace CelestialFarm
                 bool selected = recipe == item;
                 var bg = Ui.Image(body, "Formula " + i, Art.Panel, 0, y, 353, 83, selected ? Ui.Dark : Ui.Paper);
                 Ui.Bind(bg, () => { recipe = item; catalyst = -1; Redraw(); });
-                Picture(Art.Symbol(new[] { Glyph.Storm, Glyph.Meditate, Glyph.Gift, Glyph.Guard, Glyph.Essence, Glyph.Gale }[i]), 12, y + 10, 61);
+                Picture(item == Formula.Ascent ? GatePill(S.level) : Art.Symbol(new[] { Glyph.Storm, Glyph.Meditate, Glyph.Gift, Glyph.Guard, Glyph.Essence, Glyph.Gale }[i]), 12, y + 10, 61);
                 Line(a.Name(item), 85, y + 6, 254, 38, 21, true, selected ? Ui.LightGold : Ui.Dark);
                 Line(J.mastery[i] >= a.Needed ? "Đã thành thạo" : "Luyện tay " + J.mastery[i] + " / " + a.Needed, 85, y + 44, 246, 29, 17, false, selected ? Ui.Mint : Ui.Stone);
             }
@@ -95,7 +95,14 @@ namespace CelestialFarm
             Line(catalyst < 0 ? "Tốn thêm 1 cây để dễ kết đan hơn." : Herbs.All[catalyst].Name + "   ×1    +" + Decimal(Alchemy.Aid(catalyst)) + " điểm", 397, 353, 367, 56);
             Act("Catalyst", catalyst < 0 ? "Chọn cây" : "Đổi cây", 774, 332, 180, () => { choosingHerb = true; herbPage = 0; Redraw(); });
             if (catalyst >= 0) Act("Clear catalyst", "Bỏ dược dẫn", 774, 390, 180, () => { catalyst = -1; Redraw(); }, true, true, 36);
-            Line("Giữ Space hoặc nút Quạt lửa để tăng nhiệt. Thả để hạ nhiệt. Giữ kim trong vùng xanh rồi kết đan.", 397, 436, 560, 75, 18);
+            Line(J.furnaceDown ? "Đại yêu đã phá lò. Dựng lại rồi mới luyện tiếp được." :
+                "Giữ Space hoặc nút Quạt lửa để tăng nhiệt. Thả để hạ nhiệt. Giữ kim trong vùng xanh rồi kết đan.", 397, 436, 560, 75, 18, J.furnaceDown, J.furnaceDown ? Ui.Red : Ui.Ink);
+            if (J.furnaceDown)
+            {
+                int price = Raid.FurnacePrice(S);
+                Act("Rebuild furnace", "Dựng lại lò đan   ·   " + Ui.Number(price) + " nguyên thạch", 394, 532, 563, Game.MendFurnace, S.stones >= price, true, 57);
+                return;
+            }
             bool enough = a.Enough(recipe, catalyst);
             Act("Manual batch", "Nhóm lửa", 394, 532, 270, () => { if (a.Start(recipe, catalyst)) Redraw(); }, enough, true, 57);
             Act("Auto batch", "Luyện tự động", 682, 532, 275, () => { if (a.Start(recipe, catalyst, true)) BatchDone(); }, enough && J.mastery[(int)recipe] >= a.Needed, false, 57);

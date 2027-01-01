@@ -104,7 +104,7 @@ namespace CelestialFarm
         }
 
         public bool NeedsRescue => s.IsPlaying && s.stones < Herbs.All[0].Cost && s.StockCount == 0 && s.SeedCount == 0 &&
-            Array.TrueForAll(s.plots, p => p.Stage == Stage.Empty);
+            Array.TrueForAll(s.plots, p => p.kind < 0);
 
         public Outcome Rescue()
         {

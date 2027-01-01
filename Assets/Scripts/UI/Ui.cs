@@ -148,15 +148,21 @@ namespace CelestialFarm
             return label.cachedTextGeneratorForLayout.GetPreferredWidth(sentence, settings) / label.pixelsPerUnit;
         }
 
-        // Two lines of about the same length. A message in parts is broken between two of them, a sentence between two words.
+        // Two lines of about the same length. A message in parts is broken between two of them, a sentence between two words,
+        // if possible where it pauses anyway.
         public static string Halves(string message)
         {
             foreach (string gap in new[] { "  ·  ", " " })
             {
                 int best = -1;
-                float middle = (message.Length - gap.Length) / 2f;
+                float middle = (message.Length - gap.Length) / 2f, least = float.MaxValue;
                 for (int at = message.IndexOf(gap); at >= 0; at = message.IndexOf(gap, at + 1))
-                    if (best < 0 || Mathf.Abs(at - middle) < Mathf.Abs(best - middle)) best = at;
+                {
+                    float cost = Mathf.Abs(at - middle) - (at > 0 && ",.!?".IndexOf(message[at - 1]) >= 0 ? 5 : 0);
+                    if (cost >= least) continue;
+                    least = cost;
+                    best = at;
+                }
                 if (best >= 0) return message.Substring(0, best) + "\n" + message.Substring(best + gap.Length);
             }
             return message;

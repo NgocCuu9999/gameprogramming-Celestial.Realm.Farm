@@ -164,14 +164,26 @@ namespace CelestialFarm.Editor
         {
             var furnace = Prop("LoLuyenDan", 2.4f, -.85f, 1.8f, .7f);
             Place(furnace, CelestialFarm.Place.Furnace, new Rect(-1.15f, 0, 2.3f, 2.5f), new Vector2(0, -.6f));
+            furnace.GetComponent<Station>().ruins = Picture("LoDanVo");
             Light(furnace, 0, .5f, Fire, 1.7f, true);
             Move(furnace, 0, 2.4f, Motion.Steam);
+            Altar();
             foreach (var (x, y) in new[] { (.1f, 1.5f), (4.7f, 1.5f), (.1f, -1.75f), (4.7f, -1.75f) })
                 Light(Prop("DenDa", x, y, .55f, .28f), 0, .92f, Lantern, 1.6f);
             foreach (var (x, y) in new[] { (-9.65f, 3.25f), (-4.45f, 3.25f), (4.85f, 3.25f), (9.35f, 3.25f), (-11.55f, -2.45f), (-4.25f, -6.1f), (1.35f, -6.1f), (4.1f, -5.25f), (9.4f, -3.35f) })
                 Light(Prop("DenLong", x, y, .3f, .25f), .22f, 1.36f, Lantern, 1.7f);
             var incense = Prop("LuHuong", .05f, 3.7f, .7f, .3f);
             Move(incense, 0, .95f, Motion.Steam, .7f);
+        }
+
+        // Whoever is killed wakes up in front of it.
+        static void Altar()
+        {
+            const float ahead = .55f;
+            var altar = Prop("TeDan", FarmState.AltarX, FarmState.AltarY + ahead, 1.4f, .5f);
+            altar.transform.localScale = Vector3.one * .9f;
+            Place(altar, CelestialFarm.Place.Altar, new Rect(-.8f, 0, 1.6f, 1.9f), new Vector2(0, -ahead));
+            Light(altar, 0, 1.3f, Jade, 1.3f, true);
         }
 
         static void Trees()

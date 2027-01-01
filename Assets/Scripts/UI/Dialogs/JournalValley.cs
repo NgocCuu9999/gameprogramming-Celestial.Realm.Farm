@@ -92,13 +92,39 @@ namespace CelestialFarm
                     Ranking();
                     break;
                 case Festival.Invasion:
-                    Line("Đã trấn " + J.killsInEvent + " / 3  ·  Thưởng 4 quặng, 1 hương và 150 linh thạch", 45, 165, 896, 74, 20, true, Ui.Mint, true);
+                    Line("Đã trấn " + J.killsInEvent + " / 3  ·  Thưởng 4 quặng, 1 hương và 150 nguyên thạch", 45, 165, 896, 74, 20, true, Ui.Mint, true);
                     break;
                 default:
                     Act("Back to event", "Trở về vườn", 263, 173, 462, Close, true, true, 57);
                     break;
             }
+            Demons();
             Lords();
+        }
+
+        // When the great demons come, how to call them and what their last visit broke.
+        void Demons()
+        {
+            var raid = Farm.Raid;
+            bool open = S.level >= Raid.From;
+            string time = Herbs.Time(J.raidLeft), state;
+            switch (J.raid)
+            {
+                case RaidPhase.Warning: state = "Sẽ tới sau " + time; break;
+                case RaidPhase.Assault: state = "Còn " + raid.Standing + " con   ·   Phá vườn sau " + time; break;
+                case RaidPhase.Fury: state = "Còn " + raid.Standing + " con cuồng nộ   ·   Bỏ đi sau " + time; break;
+                default: state = !open ? "Bắt đầu từ cấp " + Raid.From : J.raidIn > 0 ? "Lần tới sau " + Herbs.Time(J.raidIn) : "Sắp kéo tới"; break;
+            }
+            bool here = J.raid != RaidPhase.None;
+            Paper(0, 280, 990, 106, here);
+            Picture(Art.Symbol(Glyph.Monster), 14, 291, 84);
+            Head("Đại yêu", 112, 283, 124, here);
+            Line(state, 240, 285, 420, 40, 18, true, here ? Ui.Coral : Ui.Ink);
+            Line("Kéo tới 4–5 con, cao hơn bạn 4–5 cấp và là nguồn linh tinh duy nhất. Hạ hết trước khi chúng phá vườn được thêm " + Raid.CleanBonus + " linh tinh.",
+                112, 325, 548, 54, 16, false, here ? Ui.Cream : Ui.Stone);
+            int bill = Raid.Bill(S), least = Raid.Ruined(S) > 0 ? Raid.PlotPrice(S) : Raid.FurnacePrice(S);
+            Act("Call raid", raid.CallWait > 0 && open && !here ? "Khiêu chiến sau " + Herbs.Time(raid.CallWait) : "Khiêu chiến ngay", 680, 289, 296, Game.CallRaid, raid.CanCall, false, 42);
+            Act("Mend all", bill > 0 ? "Sửa hết   ·   " + Ui.Number(bill) + " nguyên thạch" : "Vườn và lò còn nguyên", 680, 337, 296, Game.MendAll, bill > 0 && S.stones >= least, true, 42);
         }
 
         // What it is on the first line, what it costs on the second.
@@ -108,7 +134,7 @@ namespace CelestialFarm
             int price = Phenomena.Price(index);
             if (index == 0 && J.Discovered(e.Offer)) what = "1 hạt " + Herbs.All[e.Offer].Name;
             bool sold = (J.stockFlags & (1 << index)) != 0 || index == 3 && J.Marked(J.rareItem);
-            Act("Event offer " + index, sold ? (index == 3 ? "Đã có ấn Vân Du" : "Đã bán") : what + "\n" + price + " linh thạch", 20 + 240 * index, 160, 229,
+            Act("Event offer " + index, sold ? (index == 3 ? "Đã có ấn Vân Du" : "Đã bán") : what + "\n" + price + " nguyên thạch", 20 + 240 * index, 160, 229,
                 () => Say(e.Trade(index)), !sold && S.stones >= price, true, 78);
         }
 
@@ -126,27 +152,27 @@ namespace CelestialFarm
                 Line(me ? J.contestBest == 0 ? "Chưa nộp bài" : J.contestBest + " điểm" : Phenomena.Rival(S, rival) + " điểm", x + 12, 157, 205, 28, 16, false, me ? Ui.Ink : Ui.Pale);
             }
             bool won = own == 1;
-            Line(won ? "Bạn đứng đầu đại hội và đã nhận đủ thưởng." : "Mỗi hạng vượt qua thưởng 1 quặng và 50 linh thạch. Hạng nhất thêm 1 hương.", 24, 198, 590, 58, 17, false, Ui.Mint);
+            Line(won ? "Bạn đứng đầu đại hội và đã nhận đủ thưởng." : "Mỗi hạng vượt qua thưởng 1 quặng và 50 nguyên thạch. Hạng nhất thêm 1 hương.", 24, 198, 590, 58, 17, false, Ui.Mint);
             Act("Contest", J.contestBest == 0 ? "Đến lò dự thi" : won ? "Đã đứng đầu" : "Luyện mẻ tốt hơn", 640, 200, 320, () => Go(JourneyTab.Alchemy), !won, true, 54);
         }
 
         void Lords()
         {
-            Head("Trấn thủ bốn mùa", 0, 281, 490);
-            Line("Đã hạ " + Journey.Bits(J.bosses) + " / 4   ·   Mỗi mùa thắng một lần", 515, 286, 475, 37, 18, true, Ui.Stone);
+            Head("Trấn thủ bốn mùa", 0, 391, 490);
+            Line("Đã hạ " + Journey.Bits(J.bosses) + " / 4   ·   Mỗi mùa thắng một lần", 515, 395, 475, 37, 18, true, Ui.Stone);
             for (int i = 0; i < 4; i++)
             {
                 bool now = i == (int)Farm.Sky.Season;
                 int x = 250 * i;
-                Paper(x, 335, 240, 166, now);
-                Picture(Art.SpiritArt(24+i), x+75, 339, 89);
-                Line(Foe.Lords[i+1], x+5, 428, 230, 36, 19, true, now ? Ui.LightGold : Ui.Teal, true);
-                Line(Herbs.Name((Season)i) + ((J.bosses & (1 << i)) != 0 ? "   ·   Đã hạ" : ""), x+5, 464, 230, 30, 16, true, now ? Ui.Cream : Ui.Stone, true);
+                Paper(x, 436, 240, 88, now);
+                Picture(Art.SpiritArt(24+i), x+5, 441, 78);
+                Line(Foe.Lords[i+1], x+88, 445, 146, 36, 18, true, now ? Ui.LightGold : Ui.Teal);
+                Line(Herbs.Name((Season)i) + ((J.bosses & (1 << i)) != 0 ? "  ·  Đã hạ" : ""), x+88, 481, 146, 30, 15, true, now ? Ui.Cream : Ui.Stone);
             }
-            string prompt = S.level < 5 ? "Mở ở cấp 5" : S.HasFoes ? "Trấn hết yêu quái trước" :
+            string prompt = S.level < 5 ? "Mở ở cấp 5" : S.HasFoes ? "Trấn hết yêu quái trước" : J.raid != RaidPhase.None ? "Đại yêu sắp tới" :
                 !Farm.Battle.CanDuel ? "Chờ mùa sau" : "Gọi trấn thủ mùa " + Herbs.Name(Farm.Sky.Season);
-            Line("Hạ trấn thủ nhận 8 quặng, 1 đan đột phá, 1 hương và tu vi thưởng.", 7, 520, 533, 79, 18);
-            Act("Challenge", prompt, 565, 532, 425, Game.Challenge, Farm.Battle.CanDuel, true, 62);
+            Line("Phần thưởng: 8 quặng, " + (Farm.Hero.AtPeak ? "2 hương" : "1 " + Alchemy.GatePill(S.level) + ", 1 hương") + " và tu vi.", 7, 533, 533, 72, 18);
+            Act("Challenge", prompt, 565, 540, 425, Game.Challenge, Farm.Battle.CanDuel, true, 58);
         }
     }
 }

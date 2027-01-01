@@ -12,12 +12,14 @@ namespace CelestialFarm
         const int Puffs = 5;
         SpriteRenderer[] puffs;
         GardenController game;
+        Station place;
         Vector3 scale;
         float time;
 
         void Start()
         {
             game = FindFirstObjectByType<GardenController>();
+            place = GetComponentInParent<Station>();
             scale = transform.localScale;
             if (motion != Motion.Steam) return;
             puffs = new SpriteRenderer[Puffs];
@@ -37,7 +39,8 @@ namespace CelestialFarm
                     float t = Mathf.Repeat(time * .35f + (float)i / Puffs, 1);
                     puffs[i].transform.localPosition = new Vector3(Mathf.Sin(t * 5 + i) * .12f * (1 + t), t * 1.1f, 0);
                     puffs[i].transform.localScale = Vector3.one * Mathf.Lerp(.16f, .55f, t);
-                    puffs[i].color = Ui.Alpha(Art.ColorOf("F1F5EE"), .5f * Mathf.Sin(t * Mathf.PI));
+                    // Dark smoke comes out of a broken furnace.
+                    puffs[i].color = Ui.Alpha(place && place.Broken ? Art.ColorOf("3A3440") : Art.ColorOf("F1F5EE"), .5f * Mathf.Sin(t * Mathf.PI));
                 }
         }
     }

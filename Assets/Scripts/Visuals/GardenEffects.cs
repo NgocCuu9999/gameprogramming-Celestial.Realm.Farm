@@ -110,6 +110,22 @@ namespace CelestialFarm
             Destroy(text.gameObject);
         }
 
+        // A column of light over somebody who wakes up at the altar.
+        public void Pillar(Vector2 at, Color color, float seconds) => StartCoroutine(Shine(at, color, seconds));
+        IEnumerator Shine(Vector2 at, Color color, float seconds)
+        {
+            var beam = Art.Place(transform, "Pillar of light", Art.Glow, at + Vector2.up * 2.7f, Vector2.one, 3045, Color.clear);
+            beam.sharedMaterial = Art.Paint("Glow");
+            for (float t = 0; t < 1;)
+            {
+                if (!owner.Paused) t += Time.deltaTime / seconds;
+                Art.Size(beam, new Vector2(Mathf.Lerp(3.2f, 1.1f, t), 8.6f));
+                beam.color = Ui.Alpha(color, Mathf.Sin(Mathf.Clamp01(t) * Mathf.PI));
+                yield return null;
+            }
+            Destroy(beam.gameObject);
+        }
+
         public void Wave(Vector2 origin, Color color, float radius) => StartCoroutine(Ripple(origin, color, radius));
         IEnumerator Ripple(Vector2 origin, Color color, float radius)
         {

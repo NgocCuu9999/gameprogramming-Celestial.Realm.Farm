@@ -30,21 +30,33 @@ namespace CelestialFarm
         FarmState S => f.State;
         Journey J => S.journey;
         public Ascension(Farm farm) => f = farm;
-        public int Price => 1 + (S.level - 1) / 80;
+        // Ten gates, one pill for each. The pill is named after the realm behind the gate.
+        public const int Gates = 10;
+        public static int Gate(int level) => level >= Cultivator.MaxLevel ? -1 : (level - 1) / Cultivator.RealmLevels;
+        public int Pills => Gate(S.level) < 0 ? 0 : J.gatePills[Gate(S.level)];
+        // Gate pills that are found instead of brewed fit the gate ahead. Behind the last one they turn into incense.
+        public static void Grant(FarmState s, int amount = 1)
+        {
+            int gate = Gate(s.level);
+            if (gate >= 0) s.journey.gatePills[gate] += amount;
+            else s.journey.incense += amount;
+        }
+
         public int Waves => Math.Min(6, 3 + (S.level - 1) / 60);
         public float Radius => 1.42f + .003f * S.level;
         public float Warning => Math.Max(1.1f, 1.85f - .003f * S.level);
-        public int SkillPoints => S.level < 21 ? 0 : Math.Min(4, 1 + (S.level - 21) / 5) - Journey.Bits(J.skills);
-        public bool Ready => f.Hero.Waiting && !J.Trial && !S.HasFoes && J.keys >= Price && S.IsPlaying;
+        public int SkillPoints => S.Peak < 21 ? 0 : Math.Min(4, 1 + (S.Peak - 21) / 5) - Journey.Bits(J.skills);
+        public bool Ready => f.Hero.Waiting && !J.Trial && !S.HasFoes && J.raid == RaidPhase.None && Pills > 0 && S.IsPlaying;
         public event Action<float, float, int> Strike;
         public event Action<bool> Finished;
         public string Start()
         {
             if (!S.IsPlaying || J.Trial) return "Đang độ kiếp.";
-            if (!f.Hero.Waiting) return "Hãy tích đầy tu vi ở tầng 20.";
+            if (!f.Hero.Waiting) return "Chưa thể độ kiếp. Hãy tu đến viên mãn và tích đầy tu vi.";
             if (S.HasFoes) return "Hãy trấn hết yêu quái trước.";
-            if (J.keys < Price) return "Thiếu đan đột phá. Hãy đến lò luyện.";
-            J.keys -= Price;
+            if (J.raid != RaidPhase.None) return "Chưa thể độ kiếp khi đại yêu đang kéo tới.";
+            if (Pills == 0) return "Chưa có " + Alchemy.GatePill(S.level) + ". Hãy luyện ở lò hoặc mua ở Dược Các.";
+            J.gatePills[Gate(S.level)]--;
             J.trialRound = 1;
             J.snare = 0;
             Aim();
@@ -102,12 +114,9 @@ namespace CelestialFarm
                     J.ore += 3;
                     S.AddScore(400 * J.breakthroughs);
                 }
-                else
-                {
-                    S.health = f.Hero.MaxHealth / 3;
-                    J.keys += Price - 1;
-                }
+                else S.health = f.Hero.MaxHealth / 3;
                 S.threatIn = Math.Max(S.threatIn, 15);
+                J.raidIn = Math.Max(J.raidIn, 30);
                 Finished?.Invoke(success);
                 return;
             }
@@ -119,7 +128,7 @@ namespace CelestialFarm
 
         public string Follow(PathKind path)
         {
-            if (!S.IsPlaying || S.level < 21 || path < PathKind.Sword || path > PathKind.Beast) return "Đạt Trúc Cơ để chọn đạo.";
+            if (!S.IsPlaying || S.Peak < 21 || path < PathKind.Sword || path > PathKind.Beast) return "Đạt Trúc Cơ để chọn đạo.";
             if (J.path == path) return "Bạn đang tu theo đạo này.";
             if (J.path != PathKind.None)
             {
@@ -135,7 +144,7 @@ namespace CelestialFarm
 
         public bool CanLearn(int node)
         {
-            if (!S.IsPlaying || S.level < 21 || J.path == PathKind.None || node < 0 || node > 3 ||
+            if (!S.IsPlaying || S.Peak < 21 || J.path == PathKind.None || node < 0 || node > 3 ||
                 SkillPoints < 1 || (J.skills & (1 << node)) != 0) return false;
             return node == 0 || ((J.skills & 1) != 0 && (node != 3 || (J.skills & 6) != 0));
         }

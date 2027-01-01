@@ -32,7 +32,7 @@ namespace CelestialFarm
                     "Mang cho ta hai mảnh tinh quặng. Thanh Vân Kiếm giúp chém mạnh hơn, còn Huyền Thiết Y sẽ đỡ đòn thay con." :
                     "Con chỉ có thể mang ba món. Khi qua kiếp, thử thay kiếm bằng Kính Hộ Tâm. Khi sét đánh xuống, con sẽ thấy khác ngay.";
                 case 3: return S.level < 21 ?
-                    "Ta từng chọn đường kiếm, còn con chưa cần vội. Khi đạt tầng hai mươi, hãy luyện đan đột phá rồi bước ra khỏi từng vòng sét." :
+                    "Ta từng chọn đường kiếm, còn con chưa cần vội. Khi Luyện Khí viên mãn, hãy luyện Trúc Cơ Đan rồi bước ra khỏi từng vòng sét." :
                     "Chọn gốc trước rồi chọn một nhánh. Đến khi học được tuyệt kỹ, nhấn K giữa vườn. Muốn đổi đường đi, tìm Liễu luyện Chuyển Đạo Đan.";
                 case 7: return j.chapter < Chronicle.StoryCount ? Chronicle.Lines[j.chapter] :
                     "Từ ngày cậu hái cây thuốc đầu tiên, tớ đã muốn được thấy cả thung lũng nở hoa. Đi một vòng cùng tớ nhé!";

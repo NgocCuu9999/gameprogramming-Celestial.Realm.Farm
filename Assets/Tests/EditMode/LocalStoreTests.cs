@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CelestialFarm.Tests
 {
@@ -167,6 +169,35 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(1, s.plots[8].kind);
             store.Save("Cu_1", s, 1001);
             Assert.AreEqual(s.level, store.Load("Cu_1", 1001, out _).level);
+        }
+
+        // Version 3 knew one kind of gate pill and neither great demons nor a level that can be lost.
+        [Test]
+        public void SaveOfTheThirdVersionKeepsItsGatePills()
+        {
+            var old = PracticeGarden.Create(61);
+            old.journey.keys = 4;
+            old.savedUtc = 1000;
+            string json = JsonUtility.ToJson(old).Replace("\"version\":" + FarmState.Version, "\"version\":3");
+            foreach (string field in new[] { "peak", "broken", "crystals", "gatePills", "raid", "raidLeft", "raidIn", "raids", "raidWins", "furnaceDown", "slayer", "leisure", "fury" })
+                json = Regex.Replace(json, "\"" + field + "\":(\\[[^\\]]*\\]|[^,}]*),?", "").Replace(",}", "}");
+            Assert.IsFalse(json.Contains("raid") || json.Contains("gatePills") || json.Contains("peak"));
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(store.SavePath("Cu_3"), json);
+            var s = store.Load("Cu_3", 1000, out bool backup);
+            Assert.IsFalse(backup);
+            Assert.IsTrue(s.Valid());
+            Assert.AreEqual(61, s.level);
+            Assert.AreEqual(61, s.Peak);
+            Assert.AreEqual(4, new Farm(s).Ascension.Pills, "They open the gate ahead");
+            Assert.AreEqual(4, s.journey.gatePills[3]);
+            Assert.AreEqual(0, s.journey.keys + s.journey.crystals + Raid.Ruined(s));
+            Assert.AreEqual(Raid.FirstWait, s.journey.raidIn);
+            Assert.AreEqual(old.stones, s.stones);
+            Assert.AreEqual(old.StockCount, s.StockCount);
+            Assert.AreEqual(old.journey.ore, s.journey.ore);
+            store.Save("Cu_3", s, 1001);
+            Assert.AreEqual(4, store.Load("Cu_3", 1001, out _).journey.gatePills[3]);
         }
 
         [Test]

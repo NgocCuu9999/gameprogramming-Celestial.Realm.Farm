@@ -19,12 +19,12 @@ namespace CelestialFarm
         GardenController game;
         FarmState state;
         Farm farm;
-        RectTransform root, profile, sky, purse, hide, pause, alert, toast, focus, mapPanel, drawer;
-        Text rank, health, stones, clock, headline, detail, toastLabel, strip;
+        RectTransform root, profile, sky, purse, gems, hide, pause, alert, toast, focus, mapPanel, drawer;
+        Text rank, title, health, stones, crystals, clock, headline, detail, toastLabel, strip;
         Meter healthBar, expBar, alertBar;
         Image skyIcon, spare, curtain, alertIcon;
         Minimap minimap;
-        readonly RectTransform[] arrows = new RectTransform[4];
+        readonly RectTransform[] arrows = new RectTransform[6];
         EffectList effects;
         QuickBar powers;
         GardenToolbar toolbar;
@@ -108,10 +108,10 @@ namespace CelestialFarm
 
         void Profile(Transform left)
         {
-            profile = Ui.Frame(left, "Player", 24, 18, 286, 84);
-            Ui.Image(profile, "Portrait frame", Art.Circle, 10, 10, 64, 64, Ui.Gold);
-            Ui.Image(profile, "Portrait", Art.Circle, 12, 12, 60, 60, Ui.Teal);
-            var head = Ui.Image(profile, "Herbalist", Art.Hero(0, 0), 18, 10, 48, 61, Color.white);
+            profile = Ui.Frame(left, "Player", 24, 18, 286, 106);
+            Ui.Image(profile, "Portrait frame", Art.Circle, 10, 21, 64, 64, Ui.Gold);
+            Ui.Image(profile, "Portrait", Art.Circle, 12, 23, 60, 60, Ui.Teal);
+            var head = Ui.Image(profile, "Herbalist", Art.Hero(0, 0), 18, 21, 48, 61, Color.white);
             head.preserveAspect = true;
             string shortName = game.DisplayName;
             var name = Ui.Label(profile, shortName, 82, 6, 113, 28, 18, Ui.Cream, true);
@@ -121,16 +121,18 @@ namespace CelestialFarm
                 name.text = shortName + "…";
             }
             Ui.Fit(name, 11);
-            rank = Ui.Label(profile, "", 196, 6, 75, 28, 16, Ui.LightGold, true, TextAnchor.MiddleRight);
-            healthBar = new Meter(profile, 82, 36, 189, 21, Art.ColorOf("D8453C"), Ui.Deep);
-            health = Ui.Center(profile, "", 82, 35, 189, 21, 15, Ui.Cream, true);
+            rank = Ui.Label(profile, "", 196, 6, 75, 28, 16, Ui.Mint, true, TextAnchor.MiddleRight);
+            title = Ui.Label(profile, "", 82, 31, 189, 24, 17, Ui.LightGold, true);
+            Ui.Fit(title, 12);
+            healthBar = new Meter(profile, 82, 58, 189, 21, Art.ColorOf("D8453C"), Ui.Deep);
+            health = Ui.Center(profile, "", 82, 57, 189, 21, 15, Ui.Cream, true);
             var edge = health.gameObject.AddComponent<Outline>();
             edge.effectColor = Ui.Alpha(Ui.Deep, .85f);
             edge.effectDistance = new Vector2(1, -1);
-            expBar = new Meter(profile, 82, 63, 189, 8, Ui.Mint, Ui.Alpha(Ui.Pale, .22f));
-            spare = Ui.Image(profile, "Spare points", Art.Circle, 52, 52, 24, 24, Ui.Gold);
+            expBar = new Meter(profile, 82, 85, 189, 8, Ui.Mint, Ui.Alpha(Ui.Pale, .22f));
+            spare = Ui.Image(profile, "Spare points", Art.Circle, 52, 63, 24, 24, Ui.Gold);
             Ui.Center(spare.transform, "+", 0, -2, 24, 24, 20, Ui.Deep, true);
-            Ui.Bind(Ui.Image(profile, "Attributes", Art.Panel, 0, 0, 286, 84, Color.clear), () => game.Show(Window.Stats));
+            Ui.Bind(Ui.Image(profile, "Attributes", Art.Panel, 0, 0, 286, 106, Color.clear), () => game.Show(Window.Stats));
             Cover(profile);
         }
 
@@ -142,9 +144,15 @@ namespace CelestialFarm
             Ui.Bind(Ui.Image(sky, "Weather", Art.Pill, 0, 0, 116, 54, Color.clear), () => game.Show(Window.Sky));
             Cover(sky);
             purse = Ui.Frame(right, "Currency", 1322, 18, 130, 54, false, true);
+            Ui.Elastic(purse);
             Ui.IconImage(purse, Art.Item(Icon.Stone), 8, 8, 38);
             stones = Ui.Label(purse, "", 47, 1, 74, 50, 20, Ui.LightGold, true);
             Ui.Fit(stones, 13);
+            // The second currency only appears when there is a way to earn it.
+            gems = Ui.Rect(purse, "Spirit crystals", 0, 46, 130, 40);
+            Ui.IconImage(gems, Art.SpiritArt(48), 10, 1, 34);
+            crystals = Ui.Label(gems, "", 47, 0, 74, 36, 20, Ui.Mint, true);
+            Ui.Fit(crystals, 13);
             Cover(purse);
             hide = Circle(right, "Hide interface", 1460, () => SetView(ViewMode.Manual));
             Ui.IconImage(hide, Art.Eye, 8, 8, 34).color = Ui.Cream;
@@ -234,11 +242,16 @@ namespace CelestialFarm
             nextDraw = Time.time + .1f;
             var hero = farm.Hero;
             rank.text = "Cấp " + state.level;
+            title.text = Cultivator.Title(state.level);
             health.text = Ui.Number(state.health) + " / " + Ui.Number(hero.MaxHealth);
             healthBar.Tint = state.health < hero.MaxHealth * .3f ? Ui.Coral : Art.ColorOf("D8453C");
             expBar.Set(hero.Progress);
             spare.gameObject.SetActive(state.traitPoints > 0);
             stones.text = Ui.Number(state.stones);
+            crystals.text = Ui.Number(state.journey.crystals);
+            bool rich = state.Peak >= Raid.From || state.journey.crystals > 0;
+            if (gems.gameObject.activeSelf != rich) gems.gameObject.SetActive(rich);
+            purse.sizeDelta = new Vector2(130, rich ? 90 : 54);
             var now = farm.Sky;
             clock.text = now.Clock;
             skyIcon.sprite = Art.Symbol(state.journey.Trial ? Glyph.Storm : now.Night && now.Weather == Weather.Clear ? Glyph.Moon : (Glyph)now.Weather);
@@ -257,7 +270,8 @@ namespace CelestialFarm
         {
             var j = state.journey;
             var boss = state.foes.Find(v => v.boss != 0);
-            bool active = j.Trial || boss != null || j.festival != Festival.None;
+            bool raid = j.raid != RaidPhase.None;
+            bool active = j.Trial || boss != null || raid || j.festival != Festival.None;
             if (alert.gameObject.activeSelf != active) alert.gameObject.SetActive(active);
             StackNotices();
             if (!active) return;
@@ -267,6 +281,7 @@ namespace CelestialFarm
                 headline.text = "Thiên kiếp   ·   Đợt " + j.trialRound + " / " + farm.Ascension.Waves;
                 detail.text = j.trialHit ? "Chuẩn bị đợt tiếp theo" : "Rời khỏi vòng sét!   " + j.trialTimer.ToString("0.0") + " giây";
                 alertBar.Set(j.trialTimer / farm.Ascension.Warning);
+                alertBar.Tint = Ui.Gold;
             }
             else if (boss != null)
             {
@@ -274,6 +289,19 @@ namespace CelestialFarm
                 headline.text = boss.Name + "  ·  Cấp " + boss.level + (boss.enraged ? "  ·  Cuồng nộ" : "");
                 detail.text = Ui.Number(boss.health) + " / " + Ui.Number(boss.MaxHealth) + " sinh lực";
                 alertBar.Set((float)boss.health / boss.MaxHealth);
+                alertBar.Tint = Ui.Gold;
+            }
+            else if (raid)
+            {
+                int left = farm.Raid.Standing;
+                string time = Herbs.Time(j.raidLeft);
+                bool fury = j.raid == RaidPhase.Fury;
+                alertIcon.sprite = Art.Symbol(Glyph.Monster);
+                headline.text = j.raid == RaidPhase.Warning ? "Đại yêu sắp tới!" : (fury ? "Đại yêu cuồng nộ" : "Đại yêu tấn công") + "  ·  Còn " + left + " con";
+                detail.text = j.raid == RaidPhase.Warning ? "Tới sau " + time + "  ·  Bạn nên hồi đầy máu trước" :
+                    fury ? "Bỏ đi sau " + time + "  ·  Đòn đánh mạnh hơn 35%" : "Phá vườn sau " + time + "  ·  Hãy hạ hết trước lúc đó";
+                alertBar.Set(j.raidLeft / Raid.Length(j.raid));
+                alertBar.Tint = fury || j.raidLeft < 20 ? Ui.Coral : Ui.Gold;
             }
             else
             {
@@ -281,6 +309,7 @@ namespace CelestialFarm
                 headline.text = farm.Events.Title;
                 detail.text = "Còn " + Herbs.Time(j.eventLeft) + "  ·  Nhấn I để xem";
                 alertBar.Set(j.eventLeft / Phenomena.Duration(j.festival));
+                alertBar.Tint = Ui.Gold;
             }
         }
 
@@ -309,6 +338,7 @@ namespace CelestialFarm
                 case Place.Spring: return Art.Symbol(Glyph.Fountain);
                 case Place.Pavilion: return Art.Symbol(Glyph.Meditate);
                 case Place.Dummy: return Art.Symbol(Glyph.Sword);
+                case Place.Altar: return Art.Symbol(Glyph.Essence);
                 default: return Art.Symbol(Glyph.Monster);
             }
         }
@@ -346,11 +376,12 @@ namespace CelestialFarm
             if (Over(pause)) return "Esc  ·  Tạm dừng và cài đặt";
             if (Over(profile))
             {
-                var exp = farm.Hero.AtPeak ? "Viên mãn" : Ui.Number(state.exp) + " / " + Ui.Number(Cultivator.Need(state.level)) + " tu vi";
+                var exp = farm.Hero.AtPeak ? "Đã tới đỉnh" : farm.Hero.Waiting ? "Đầy tu vi, chờ độ kiếp" :
+                    Ui.Number(state.exp) + " / " + Ui.Number(Cultivator.Need(state.level)) + " tu vi";
                 return game.DisplayName + "  ·  " + Cultivator.Title(state.level) + "  ·  " + exp + "  ·  C  ·  Thuộc tính" +
                     (state.traitPoints > 0 ? "  (+" + state.traitPoints + " điểm)" : "");
             }
-            if (Over(purse)) return Ui.Number(state.stones) + " linh thạch  ·  " + Ui.Number(state.score) + " điểm  ·  Kỷ lục " + Ui.Number(state.best);
+            if (Over(purse)) return Ui.Number(state.stones) + " nguyên thạch  ·  " + (gems.gameObject.activeSelf ? Ui.Number(state.journey.crystals) + " linh tinh  ·  " : "") + Ui.Number(state.score) + " điểm  ·  Kỷ lục " + Ui.Number(state.best);
             if (Over(sky))
             {
                 var now = farm.Sky;
@@ -363,6 +394,7 @@ namespace CelestialFarm
             int i = game.FocusedPlot;
             if (!state.Unlocked(i)) return null;
             var plot = state.plots[i];
+            if (plot.broken) return "Đất bị đại yêu phá  ·  Nhấn E để sửa  ·  " + Ui.Number(Raid.PlotPrice(state)) + " nguyên thạch";
             if (plot.kind < 0) return GardenToolbar.SeedInfo(state.selected);
             var plant = Herbs.All[plot.kind];
             string text = plant.Name + "  ·  " + (Arrays.Reserved(state, i) ? "Đã khóa Q" : plot.signs != 0 ? "Có thể ra hạt lai" : Herbs.Name(plant.Rank)) + "  ·  ";
@@ -406,10 +438,10 @@ namespace CelestialFarm
             for (; n < arrows.Length; n++) arrows[n].gameObject.SetActive(false);
         }
 
-        public void LevelUp(int level, int count)
+        public void LevelUp(int level, int count, int fresh)
         {
             if (Hidden) return;
-            banner.Show(level, count);
+            banner.Show(level, count, fresh);
             StackNotices();
         }
         public void Blink() => blink = 1;

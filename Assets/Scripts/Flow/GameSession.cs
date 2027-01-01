@@ -22,6 +22,8 @@ namespace CelestialFarm
         public FarmState State => Farm?.State;
         public bool Loading { get; private set; }
         public string Notice { get; set; }
+        // The hero was killed and wakes up at the altar in the next garden.
+        public bool Revived { get; set; }
         Image curtain;
         Task aside = Task.CompletedTask;
         public static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();

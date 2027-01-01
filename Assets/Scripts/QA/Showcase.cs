@@ -121,6 +121,7 @@ namespace CelestialFarm
             if (Plays("master")) yield return Master();
             if (Plays("journey")) yield return NewMechanics();
             if (Plays("wonders")) yield return Wonders();
+            if (Plays("demons")) yield return Demons();
             if (!recording && Plays("hud")) yield return GardenInterface();
             if (!recording && part == "idle") yield return IdleGarden();
             if (Plays("end"))
@@ -312,7 +313,7 @@ namespace CelestialFarm
             yield return Hold(1.5f);
             yield return Photo("11-Master");
             yield return Hold(2.6f);
-            Say("Toàn cảnh dược cốc: 8 khu đất, 30 ô trồng, 9 nơi sử dụng", 4);
+            Say("Toàn cảnh dược cốc: 8 khu đất, 30 ô trồng, 10 nơi sử dụng", 4);
             yield return Overview();
             yield return Tour(new Vector2(-9.2f, -2.6f), "12-West");
             Click("Wind");
@@ -664,6 +665,134 @@ namespace CelestialFarm
             garden.Challenge();
             yield return new WaitForSeconds(1.4f);
             yield return Photo("72-WinterLord");
+        }
+
+        // The next term of the raid starts now instead of after a minute or more.
+        IEnumerator Phase(RaidPhase next)
+        {
+            garden.State.journey.raidLeft = .01f;
+            float until = Time.time + 3;
+            while (garden.State.journey.raid != next && Time.time < until) yield return null;
+            Require(garden.State.journey.raid == next, "Raid phase " + next);
+        }
+
+        // Two raids: the first one is lost and costs a few things, the second one is won. Then a death and the altar.
+        IEnumerator Demons()
+        {
+            fighting = false;
+            var start = Grown(Season.Spring, .25f, Weather.Clear);
+            start.journey.eventIn = 900;
+            start.journey.raidIn = .3f;
+            start.playerX = 2.4f;
+            start.playerY = -2.7f;
+            yield return Load(start);
+            var s = garden.State;
+            var j = s.journey;
+            yield return new WaitForSeconds(.5f);
+            Require(j.raid == RaidPhase.Warning, "The demons announce themselves");
+            Say("Đại yêu: 4–5 con cao cấp hơn bạn, hạ được sẽ rơi linh tinh", 4.5f);
+            yield return Photo("79-Warning");
+            yield return Hold(2.6f);
+            yield return Phase(RaidPhase.Assault);
+            garden.WalkTo(new Vector2(4.2f, 1.1f));
+            yield return new WaitForSeconds(2.3f);
+            yield return Photo("80-Assault");
+            yield return Hold(1);
+            s.health = garden.Farm.Hero.MaxHealth;
+            Say("Hết giờ mà chưa hạ được: chúng phá vườn, phá lò và mạnh thêm", 4.5f);
+            garden.WalkTo(new Vector2(-.3f, -2.7f));
+            yield return Walked();
+            yield return Phase(RaidPhase.Fury);
+            yield return new WaitForSeconds(.45f);
+            yield return Photo("81-Ruins");
+            yield return Hold(2.4f);
+            s.health = garden.Farm.Hero.MaxHealth;
+            garden.Journal(JourneyTab.Events);
+            yield return Photo("82-Raid page");
+            yield return Hold(1.6f);
+            Click("Close");
+            // Let them finish their sentences first.
+            for (float until = Time.time + 5.6f; Time.time < until;)
+            {
+                s.health = garden.Farm.Hero.MaxHealth;
+                yield return null;
+            }
+            Say("Vẫn không hạ nổi thì chúng bỏ đi kèm vài câu chế giễu", 4.5f);
+            yield return Phase(RaidPhase.None);
+            yield return new WaitForSeconds(.6f);
+            yield return Photo("83-Taunt");
+            yield return new WaitForSeconds(2.9f);
+            yield return Photo("84-Second taunt");
+            yield return new WaitForSeconds(2.9f);
+            s.health = garden.Farm.Hero.MaxHealth;
+            Say("Dựng lại lò và sửa đất bằng nguyên thạch", 4);
+            int plot = Array.FindIndex(s.plots, p => p.broken);
+            Require(plot >= 0 && j.furnaceDown, "Something is broken");
+            yield return Plot(plot);
+            yield return Photo("85-Mended");
+            yield return Visit(Place.Furnace);
+            yield return Photo("86-Broken furnace");
+            garden.ActionAtPlayer();
+            yield return Photo("87-Furnace");
+            yield return Hold(1);
+            Click("Rebuild furnace");
+            yield return Hold(1);
+            Click("Return");
+            garden.Journal(JourneyTab.Events);
+            if (Raid.Bill(s) > 0) Click("Mend all");
+            Require(Raid.Bill(s) == 0, "Everything is whole again");
+            yield return Hold(1);
+
+            Say("Khi đủ sức, tự khiêu chiến để săn linh tinh", 4);
+            j.raidIn = 100;
+            garden.Journal(JourneyTab.Events);
+            Click("Call raid");
+            yield return Hold(1);
+            yield return Phase(RaidPhase.Assault);
+            fighting = true;
+            float began = s.played;
+            yield return new WaitForSeconds(3);
+            yield return Photo("88-Fight");
+            yield return Hunt(s.played + Raid.Length(RaidPhase.Assault));
+            fighting = false;
+            Debug.Log("Raid cleared after " + (s.played - began) + " s with " + s.health + " health");
+            Require(j.raidWins == 1 && j.crystals > Raid.CleanBonus, "The second raid is beaten in time");
+            yield return new WaitForSeconds(.4f);
+            yield return Photo("89-Victory");
+            yield return Hold(2);
+            Say("Dược Các bán đan độ kiếp bằng nguyên thạch hoặc linh tinh", 4);
+            garden.ShowMedicine();
+            yield return Photo("90-Medicine");
+            yield return Hold(1.4f);
+            Click("Buy medicine 0");
+            yield return Hold(1.4f);
+            Click("Close");
+
+            Say("Bị yêu quái hạ: hồi sinh ở tế đàn và tụt cấp theo cảnh giới", 4.5f);
+            yield return Visit(Place.Altar);
+            garden.ActionAtPlayer();
+            yield return new WaitForSeconds(.3f);
+            yield return Photo("91-Altar");
+            yield return Hold(2);
+            j.raidIn = 100;
+            garden.CallRaid();
+            yield return Phase(RaidPhase.Assault);
+            int level = s.level;
+            for (int i = 0; i < 400 && s.IsPlaying; i++)
+            {
+                s.health = Math.Min(s.health, 1);
+                if (!garden.player.WalkingTo && s.HasFoes) garden.WalkTo(new Vector2(s.foes[0].x, s.foes[0].y));
+                yield return null;
+            }
+            yield return Scene("Result");
+            yield return Photo("92-Fallen");
+            yield return Hold(3);
+            Click("Again");
+            yield return Scene("Garden");
+            yield return new WaitForSeconds(.35f);
+            yield return Photo("93-Awake");
+            Require(garden.State.level == level - Cultivator.Toll(level), "The fall costs levels");
+            yield return Hold(2.5f);
         }
 
         // Walks up to the monster with clicks on it, as a person would. The strikes come from Update.

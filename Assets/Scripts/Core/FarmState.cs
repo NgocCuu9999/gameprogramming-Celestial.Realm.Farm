@@ -4,17 +4,17 @@ using System.Collections.Generic;
 namespace CelestialFarm
 {
     public enum SeasonResult { Growing, Won, Lost, FreePlay }
-    public enum Stage { Empty, Dry, Growing, Ripe }
+    public enum Stage { Empty, Dry, Growing, Ripe, Ruined }
 
     [Serializable]
     public sealed class Plot
     {
         public int kind = -1, signs;
-        public bool watered;
+        public bool watered, broken;
         // A double, because a frame is lost in a float once a plant is days old.
         public double elapsed;
         public float Progress => kind < 0 ? 0 : (float)Math.Min(1, elapsed / Herbs.All[kind].Seconds);
-        public Stage Stage => kind < 0 ? Stage.Empty : !watered ? Stage.Dry :
+        public Stage Stage => broken ? Stage.Ruined : kind < 0 ? Stage.Empty : !watered ? Stage.Dry :
             elapsed >= Herbs.All[kind].Seconds ? Stage.Ripe : Stage.Growing;
 
         public void Plant(int seed, bool wet = false, double age = 0)
@@ -30,7 +30,9 @@ namespace CelestialFarm
     [Serializable]
     public sealed class FarmState
     {
-        public const int Version = 3, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
+        // The altar where the fallen wake up, a little below the stones themselves.
+        public const float AltarX = -3.2f, AltarY = -5.65f;
+        public const int Version = 4, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
         public int version = Version;
         public Journey journey = new Journey();
         public int[] seeds = new int[Herbs.Count], stock = new int[Herbs.Count], sold = new int[Herbs.Count], grown = new int[Herbs.Count];
@@ -39,7 +41,8 @@ namespace CelestialFarm
         public Plot[] plots = new Plot[Beds.Count];
         public List<Foe> foes = new List<Foe>();
         public int stones = 36, selected, pills = 1, score, best, expansions, harvests, repelled, order = 1;
-        public int level = 1, exp, traitPoints, health = Cultivator.StartHealth;
+        // "peak" is the highest level before a fall. Everything that was earned for good goes by Peak.
+        public int level = 1, peak = 1, exp, traitPoints, health = Cultivator.StartHealth;
         public SeasonResult result;
         public double clock = 24;
         public int weather;
@@ -49,6 +52,7 @@ namespace CelestialFarm
         public uint dice = 20260112;
         public long savedUtc;
 
+        public int Peak => Math.Max(peak, level);
         public int TotalSold => Sum(sold);
         public int StockCount => Sum(stock);
         public int SeedCount => Sum(seeds);
@@ -57,8 +61,8 @@ namespace CelestialFarm
         {
             get
             {
-                int total = Math.Min(Herbs.Classic, Herbs.Starters + level - 1);
-                foreach (int required in Herbs.BonusLevels) if (level >= required) total++;
+                int total = Math.Min(Herbs.Classic, Herbs.Starters + Peak - 1);
+                foreach (int required in Herbs.BonusLevels) if (Peak >= required) total++;
                 return total + Journey.Bits(journey.discoveries);
             }
         }
@@ -91,7 +95,7 @@ namespace CelestialFarm
         }
 
         public bool Unlocked(int plot) => plot >= 0 && plot < plots.Length && Beds.Of(plot) <= expansions;
-        public bool Opened(int kind) => Herbs.Exists(kind) && (kind < Herbs.Secret ? Herbs.LevelOf(kind) <= level : journey.Discovered(kind));
+        public bool Opened(int kind) => Herbs.Exists(kind) && (kind < Herbs.Secret ? Herbs.LevelOf(kind) <= Peak : journey.Discovered(kind));
 
         public void AddScore(int points)
         {
@@ -125,24 +129,31 @@ namespace CelestialFarm
             return data;
         }
 
-        // Losing costs a fifth of the money and the progress of the order. Level, garden and basket stay.
-        public void Recover()
+        // Killed: the hero wakes at the altar some levels lower. Garden, basket, money and the order stay as they were.
+        // Returns the number of levels that were lost.
+        public int Recover()
         {
-            result = SeasonResult.Growing;
-            journey.trialRound = 0;
-            journey.snare = 0;
-            journey.festival = Festival.None;
-            journey.eventLeft = 0;
-            journey.eventIn = 65;
+            var j = journey;
+            result = j.leisure || GoalMet ? SeasonResult.FreePlay : SeasonResult.Growing;
+            j.leisure = false;
+            j.slayer = -1;
+            j.trialRound = 0;
+            j.snare = 0;
+            j.festival = Festival.None;
+            j.eventLeft = 0;
+            j.eventIn = 65;
             foes.Clear();
-            Array.Clear(sold, 0, sold.Length);
-            stones -= stones / 5;
-            score = 0;
-            health = new Cultivator(this).MaxHealth;
+            if (j.raid != RaidPhase.None) Raid.Close(this);
+            j.raidIn = Math.Max(j.raidIn, 60);
+            var hero = new Cultivator(this);
+            int lost = hero.Fall();
+            health = hero.MaxHealth;
+            healing = 0;
             threatIn = 30;
             grace = 0;
-            playerX = -3.2f;
-            playerY = -2.6f;
+            playerX = AltarX;
+            playerY = AltarY;
+            return lost;
         }
 
         public void NextOrder()
@@ -156,6 +167,13 @@ namespace CelestialFarm
         public bool Upgrade()
         {
             if (version == Version) return true;
+            if (version == 3)
+            {
+                if (journey == null || journey.keys < 0) return false;
+                journey.Renew(level);
+                version = Version;
+                return true;
+            }
             if (version == 2)
             {
                 if (!Counts(seeds, Herbs.Classic) || !Counts(stock, Herbs.Classic) ||
@@ -224,9 +242,9 @@ namespace CelestialFarm
                 !Counts(traits, 6, 0, Cultivator.TraitLimit) || buffs == null || buffs.Length != 3 ||
                 !Array.TrueForAll(buffs, b => InRange(b, 0, Furnace.Duration)) ||
                 plots == null || plots.Length != Beds.Count || !Herbs.Exists(selected) || foes == null || foes.Count > 6 ||
-                expansions < 0 || expansions > Beds.Expansions || level < 1 || level > Cultivator.MaxLevel ||
+                expansions < 0 || expansions > Beds.Expansions || level < 1 || level > Cultivator.MaxLevel || peak < 0 || peak > Cultivator.MaxLevel ||
                 exp < 0 || (level < Cultivator.MaxLevel && exp >= Cultivator.Need(level) && !Cultivator.AtGate(this)) || traitPoints < 0 ||
-                traitPoints > Cultivator.PointsPerLevel * (level - 1) || !Enum.IsDefined(typeof(SeasonResult), result) ||
+                traitPoints > Cultivator.PointsPerLevel * (Peak - 1) || !Enum.IsDefined(typeof(SeasonResult), result) ||
                 health < 0 || (health == 0) != (result == SeasonResult.Lost) || stones < 0 || stones > MaxStones ||
                 pills < 0 || score < 0 || best < 0 || harvests < 0 || order < 1 || repelled < 0 || savedUtc < 0 || dice == 0 ||
                 !Enum.IsDefined(typeof(Weather), weather) || !InRange(clock, 0, 1e12) || !InRange(weatherLeft, 0, 200) ||
@@ -237,7 +255,7 @@ namespace CelestialFarm
                 !InRange(springCooldown, 0, Farm.SpringDelay) || !InRange(restCooldown, 0, Farm.RestDelay)) return false;
             var hero = new Cultivator(this);
             if (journey == null || !journey.Valid(this)) return false;
-            if (health > hero.MaxHealth || hero.SpentPoints + traitPoints != Cultivator.PointsPerLevel * (level - 1)) return false;
+            if (health > hero.MaxHealth || hero.SpentPoints + traitPoints != Cultivator.PointsPerLevel * (Peak - 1)) return false;
             foreach (var foe in foes) if (foe == null || !foe.Valid) return false;
             for (int i = 0; i < plots.Length; i++)
             {
@@ -245,9 +263,9 @@ namespace CelestialFarm
                 if (plot == null || plot.kind < -1 || plot.kind >= Herbs.Count || plot.signs < 0 || plot.signs > 4095) return false;
                 if (plot.kind < 0)
                 {
-                    if (plot.watered || plot.elapsed != 0) return false;
+                    if (plot.watered || plot.elapsed != 0 || plot.broken && !Unlocked(i)) return false;
                 }
-                else if (!Unlocked(i) || !InRange(plot.elapsed, 0, Herbs.All[plot.kind].Seconds) ||
+                else if (plot.broken || !Unlocked(i) || !InRange(plot.elapsed, 0, Herbs.All[plot.kind].Seconds) ||
                          (!plot.watered && plot.elapsed != 0)) return false;
             }
             return true;

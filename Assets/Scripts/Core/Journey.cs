@@ -19,7 +19,9 @@ namespace CelestialFarm
         public int[] grades = new int[3 * Herbs.Count];
         public int protectedRows, learnedArrays;
         public float assistWait, arrayWait, arrayPower;
-        public int cores, ore, keys, changes, nectar, incense;
+        // "keys" was the only kind of gate pill up to version 3. Now every gate has its own.
+        public int cores, ore, keys, changes, nectar, incense, crystals;
+        public int[] gatePills = new int[Ascension.Gates];
         public int[] mastery = new int[Alchemy.Count];
         public int mixed, perfect, failed, pillsMade;
         public int gateReserve, trialRound;
@@ -48,6 +50,13 @@ namespace CelestialFarm
         public Festival festival;
         public float eventIn = 65, eventLeft, snare, spectral, tea, focus, bladesWait;
         public int eventBag, eventCycle, contestBest;
+        public RaidPhase raid;
+        public float raidLeft, raidIn = Raid.FirstWait;
+        public int raids, raidWins;
+        public bool furnaceDown;
+        // Who struck the last blow, as an index of the monsters, and whether the order was already settled then.
+        public int slayer = -1;
+        public bool leisure;
         public bool Trial => trialRound > 0;
         public bool Has(Spirit pet) => (tame & (1 << (int)pet)) != 0;
         public bool With(Spirit pet) => (party & (1 << (int)pet)) != 0;
@@ -63,12 +72,27 @@ namespace CelestialFarm
             return total;
         }
 
+        // Version 3 had one pill for all gates and no great demons. The old pills open the gate ahead.
+        internal void Renew(int level)
+        {
+            gatePills = new int[Ascension.Gates];
+            gatePills[Math.Min(Ascension.Gates - 1, Math.Max(0, level - 1) / Cultivator.RealmLevels)] = keys;
+            keys = crystals = raids = raidWins = 0;
+            raid = RaidPhase.None;
+            raidLeft = 0;
+            raidIn = Raid.FirstWait;
+            furnaceDown = leisure = false;
+            slayer = -1;
+        }
+
         static bool Counts(int[] a, int size, int max) => a != null && a.Length == size && Array.TrueForAll(a, n => n >= 0 && n <= max);
         static bool Time(float t, float limit = 7200) => t >= 0 && t <= limit;
 
         public bool Valid(FarmState s)
         {
             if (!Counts(grades, Herbs.Count * 3, 10000000) || !Counts(mastery, Alchemy.Count, int.MaxValue) ||
+                !Counts(gatePills, Ascension.Gates, int.MaxValue) || crystals < 0 || raids < 0 || raidWins < 0 ||
+                (int)raid < 0 || (int)raid > 3 || !Time(raidLeft, 600) || !Time(raidIn) || slayer < -1 || slayer > 5 ||
                 !Counts(bond, 6, 1000) || !Counts(forge, 6, 5) || !Counts(disciples, 3, 3) ||
                 discoveries < 0 || discoveries >= (1 << (Herbs.Count - Herbs.Secret)) || qualityBest < 0 || qualityBest > 3 ||
                 protectedRows < 0 || protectedRows > 8191 || learnedArrays < 0 || learnedArrays > 63 ||
@@ -89,7 +113,7 @@ namespace CelestialFarm
                 visitor < 0 || visitor > 5 || rareItem < 0 || rareItem > 5 || stockFlags < 0 || stockFlags > 15 || mutations < 0 || eventsSeen < 0 || eventBag < 0 || eventBag > 127 || contestBest < 0 || contestBest > 100 ||
                 (int)festival < 0 || (int)festival > 7 || !Time(chores) || !Time(eventIn) || !Time(eventLeft) || !Time(snare) ||
                 !Time(spectral) || !Time(tea) || !Time(focus) || !Time(bladesWait)) return false;
-            if (founded && s.level < Cultivator.MaxLevel || !founded && students != 0) return false;
+            if (founded && s.Peak < Cultivator.MaxLevel || !founded && students != 0) return false;
             for (int i = 0; i < disciples.Length; i++)
                 if (disciples[i] != 0 && (students & (1 << i)) == 0) return false;
             for (int i = 0; i < forge.Length; i++)

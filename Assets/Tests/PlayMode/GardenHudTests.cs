@@ -5,6 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace CelestialFarm.Tests
 {
@@ -18,6 +19,75 @@ namespace CelestialFarm.Tests
             var hits = new List<RaycastResult>();
             events.RaycastAll(new PointerEventData(events) { position = point }, hits);
             return hits.Count > 0 ? hits[0].gameObject : null;
+        }
+
+        // A sentence that needs more lines than its label has runs over its neighbours. One that shrinks to fit loses its end.
+        static void Spills(string place, List<string> found)
+        {
+            Canvas.ForceUpdateCanvases();
+            foreach (var text in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+            {
+                if (text.text.Length == 0 || text.horizontalOverflow == HorizontalWrapMode.Overflow) continue;
+                Vector2 box = text.rectTransform.rect.size;
+                bool spills;
+                if (text.resizeTextForBestFit)
+                {
+                    var generator = new TextGenerator();
+                    generator.Populate(text.text, text.GetGenerationSettings(box));
+                    spills = generator.characterCountVisible < text.text.Length;
+                }
+                else spills = text.preferredHeight > box.y + 2;
+                if (spills) found.Add(place + "  " + box.x + " x " + box.y + "  " + text.text);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EverySentenceOfEveryWindowFitsItsPlace([Values(1, 20, 64, 199, 201)] int level)
+        {
+            var state = level == 1 ? FarmState.NewGame() : Hunted(level, level == 199 ? RaidPhase.Fury : RaidPhase.None);
+            if (level > 1)
+            {
+                var j = state.journey;
+                state.stones = 123456789;
+                state.pills = 120;
+                state.score = state.best = 2000000000;
+                j.crystals = 12345;
+                j.cores = j.ore = j.incense = j.nectar = j.changes = 250;
+                for (int i = 0; i < state.seeds.Length; i++) state.seeds[i] = 99;
+                for (int i = 0; i < state.stock.Length; i++) state.stock[i] = 99;
+                for (int i = 0; i < j.gatePills.Length; i++) j.gatePills[i] = 99;
+                if (Cultivator.Complete(level)) state.exp = Cultivator.Need(level);
+            }
+            yield return StartGarden(state);
+            var found = new List<string>();
+            for (var window = Window.Bag; window < Window.Journal; window++)
+            {
+                game.Show(window);
+                yield return null;
+                Spills(window.ToString(), found);
+            }
+            for (int shelf = 1; shelf < 4; shelf++)
+            {
+                game.Show(Window.Market);
+                Click("Shelf " + shelf);
+                yield return null;
+                Spills("Shelf " + shelf, found);
+            }
+            for (var tab = JourneyTab.Story; tab <= JourneyTab.Sect; tab++)
+            {
+                game.Journal(tab);
+                yield return null;
+                Spills(tab.ToString(), found);
+            }
+            game.Show(Window.None);
+            for (int i = 0; i < ResidentDialog.Names.Length; i++)
+            {
+                game.Talk(i);
+                yield return null;
+                Spills("Talk " + i, found);
+                game.Show(Window.None);
+            }
+            Assert.IsEmpty(found, string.Join("\n", found));
         }
 
         [UnityTest]

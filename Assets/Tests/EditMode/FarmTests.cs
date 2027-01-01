@@ -249,10 +249,19 @@ namespace CelestialFarm.Tests
             {
                 s = FarmState.NewGame(null, (uint)random.Next(1, int.MaxValue));
                 farm = new Farm(s);
+                if (round > 5)
+                {
+                    // The later rounds start where the great demons come as well.
+                    s.level = 12 + 37 * (round - 6);
+                    s.traitPoints = Cultivator.PointsPerLevel * (s.level - 1);
+                    s.health = farm.Hero.MaxHealth;
+                    s.stones = 100000;
+                }
+                int raids = 0;
                 for (int step = 0; step < 900; step++)
                 {
                     farm.Tick((float)random.NextDouble() * 9);
-                    switch (random.Next(17))
+                    switch (random.Next(22))
                     {
                         case 0: farm.Market.Buy(random.Next(Herbs.Count + 1) % s.OpenHerbs, random.Next(6)); break;
                         case 1: farm.Market.Sell(random.Next(-1, 9), random.Next(4)); break;
@@ -270,13 +279,20 @@ namespace CelestialFarm.Tests
                         case 13: if (farm.Battle.CanSpawn) farm.Battle.Spawn(random.Next(-9, 9), 0); else farm.Battle.Lure(1, 1); break;
                         case 14: if (s.HasFoes) farm.Battle.Strike(s.foes[0].x, s.foes[0].y); break;
                         case 15: if (s.HasFoes) farm.Battle.Touch(s.foes[0]); break;
+                        case 16: farm.Raid.Call(); break;
+                        case 17: Raid.Mend(s, random.Next(-1, 31)); break;
+                        case 18: if (random.Next(5) == 0) Raid.MendAll(s); break;
+                        case 19: farm.Pharmacy.Buy((Medicine)random.Next(-1, 11), random.Next(2) == 0); break;
+                        case 20: farm.Ascension.Start(); break;
                         default: farm.Field.Interact(random.Next(-1, 31)); break;
                     }
                     if (s.result == SeasonResult.Lost) s.Recover();
                     else if (s.result == SeasonResult.Won) { if (random.Next(2) == 0) s.NextOrder(); else s.result = SeasonResult.FreePlay; }
+                    raids = Math.Max(raids, s.journey.raids);
                     if (!s.Valid()) Assert.Fail("Round " + round + ", step " + step);
                 }
-                Assert.Greater(s.level, 1);
+                Assert.Greater(s.Peak, 1);
+                if (round > 5) Assert.Greater(raids, 0, "Round " + round);
             }
         }
     }

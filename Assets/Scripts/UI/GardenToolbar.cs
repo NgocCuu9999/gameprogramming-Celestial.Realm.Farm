@@ -35,9 +35,9 @@ namespace CelestialFarm
 
         public Text Badge()
         {
-            float x = Rect.sizeDelta.x - 30;
-            var backing = Ui.Image(Rect, "Badge", Art.Pill, x, -2, 34, 22, Ui.Gold);
-            var label = Ui.Center(backing.transform, "", 1, -1, 32, 22, 14, Ui.Ink, true);
+            float x = Rect.sizeDelta.x - 34;
+            var backing = Ui.Image(Rect, "Badge", Art.Pill, x, -2, 38, 22, Ui.Gold);
+            var label = Ui.Center(backing.transform, "", 1, -1, 36, 22, 14, Ui.Ink, true);
             Ui.Fit(label, 11);
             return label;
         }
@@ -172,6 +172,7 @@ namespace CelestialFarm
                     case Stage.Empty: text = "Gieo hạt"; icon = Art.Crop(S.selected); break;
                     case Stage.Dry: text = "Tưới nước"; icon = Art.Item(Icon.Water); break;
                     case Stage.Ripe: text = "Hái cây"; icon = Art.Item(Icon.Basket); break;
+                    case Stage.Ruined: text = "Sửa đất"; icon = Art.Symbol(Glyph.Shovel); break;
                     default: text = "Đang lớn"; break;
                 }
             action.Caption.text = text;

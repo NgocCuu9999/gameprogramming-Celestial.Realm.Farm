@@ -49,7 +49,7 @@ namespace CelestialFarm
             if (!Panel.gameObject.activeSelf) return;
             story.Plate.color = game.Farm.Chronicle.Complete ? Ui.Jade : Ui.Teal;
             realm.Plate.color = game.Farm.Hero.Waiting ? Ui.Jade : Ui.Teal;
-            events.Plate.color = S.journey.festival == Festival.None ? Ui.Teal : Ui.Jade;
+            events.Plate.color = S.journey.raid != RaidPhase.None ? Ui.Red : S.journey.festival == Festival.None ? Ui.Teal : Ui.Jade;
             UpdateHint();
         }
 
@@ -65,20 +65,32 @@ namespace CelestialFarm
                 hint.text = "Di chuyển ra ngoài vòng sét. Nhấn F khi cần hồi máu.";
                 return;
             }
-            if (danger)
+            if (S.journey.raid == RaidPhase.Warning)
+            {
+                hintTitle.text = "Đại yêu sắp tới!";
+                hint.text = "Ăn đan, hồi đầy máu rồi đứng cạnh trận pháp nhé. Hạ hết thật nhanh thì vườn mới nguyên vẹn.";
+                return;
+            }
+            if (danger && S.journey.raid != RaidPhase.None && !game.Battlefield.InReach && S.health >= game.Farm.Hero.MaxHealth * .35f)
+                hint.text = S.journey.raid == RaidPhase.Assault ? "Hạ hết đại yêu trước khi hết giờ, nếu không chúng sẽ phá vườn và lò đan." :
+                    "Chúng đang cuồng nộ, đánh đau lắm. Né cho kỹ, hoặc cứ chạy tới khi chúng bỏ đi.";
+            else if (danger)
                 hint.text = game.Battlefield.InReach ? "Đã vào tầm kiếm. Giữ Space để trấn yêu!" :
                     S.health < game.Farm.Hero.MaxHealth * .35f ? "Máu còn ít. Nhấn F dùng đan hoặc chạy đến Linh Tuyền phía đông bắc." :
                     "Né vùng đỏ. Giữ Space để trấn yêu. Nhấn V nếu đã lập trận công kích.";
             else if (game.NeedsRescue) hint.text = "Cạn vốn rồi! Mở chợ bằng M để nhận hạt miễn phí nhé.";
+            else if (Raid.Ruined(S) > 0 || S.journey.furnaceDown)
+                hint.text = "Sửa hết vườn và lò cần " + Ui.Number(Raid.Bill(S)) + " nguyên thạch. Nhấp vào ô vỡ, hoặc nhấn I để sửa một lần.";
             else if (S.harvests == 0) hint.text = "Nhấp cây hoa trắng để hái. Hoặc đi bằng WASD và nhấn E.";
             else if (game.Farm.Chronicle.Complete) hint.text = "Đã xong mục tiêu chương " + (S.journey.chapter + 1) + ". Mở Tiên lộ để nhận thưởng.";
             else if (S.journey.chapter == 1 && S.journey.learnedArrays == 0) hint.text = "Nhấn Z, chọn Hàng 2 và gieo Liệt Hỏa. Tưới cả ba cây nhé!";
-            else if (game.Farm.Hero.Waiting) hint.text = "Hãy luyện đan ở lò rồi nhấn Y để độ kiếp.";
+            else if (game.Farm.Hero.Waiting) hint.text = game.Farm.Ascension.Pills > 0 ? "Có " + Alchemy.GatePill(S.level) + " rồi! Nhấn Y để độ kiếp." :
+                "Cần " + Alchemy.GatePill(S.level) + " để độ kiếp. Luyện ở lò hoặc mua ở quầy đan dược.";
             else if (S.traitPoints >= 6) hint.text = "Bạn còn " + S.traitPoints + " điểm thuộc tính. Nhấn C để nâng sức mạnh.";
             else if (S.result == SeasonResult.FreePlay) hint.text = "Tự do chăm vườn. Nhấn O khi muốn nhận đơn mới.";
             else if (S.StockCount >= 4) hint.text = "Giỏ đã có " + S.StockCount + " cây. Nhấn M để bán và tính vào đơn hàng.";
             else if (S.expansions < Beds.Expansions && S.stones >= Beds.Price(S.expansions) * 1.3f)
-                hint.text = "Đủ linh thạch mở " + Beds.Name(S.expansions) + " rồi. Nhấp vào biển gỗ trên khoảnh đất đó.";
+                hint.text = "Đủ nguyên thạch mở " + Beds.Name(S.expansions) + " rồi. Nhấp vào biển gỗ trên khoảnh đất đó.";
             else if (S.level < Field.WindLevel) hint.text = "Gieo hạt rồi tưới một lần, cây tự lớn. Lên cấp 2 sẽ có Phong Thuật.";
             else if (S.level < Field.RainLevel) hint.text = "Nhấn Q để hái mọi cây chín. Cấp 3 mở Vũ Thuật tưới cả vườn.";
             else if (S.level < Field.SowLevel) hint.text = "Nhấn T xem Dược Phổ. Loài hiếm chín lâu nhưng cho nhiều tu vi hơn.";

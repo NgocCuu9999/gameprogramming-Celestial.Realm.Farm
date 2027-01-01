@@ -23,13 +23,13 @@ namespace CelestialFarm
             Row(card, 1, Art.Symbol(Glyph.Book), Herbs.Count + " loài linh dược",
                 "Có 203 cây gốc, 12 giống trà, quả, cây thủy sinh và 12 dị chủng. T mở Dược Phổ để xem manh mối. Cây đã tưới vẫn lớn khi thoát game.");
             Row(card, 2, Art.Symbol(Glyph.Star), "Cấp độ và thuộc tính",
-                "Hái cây và trấn yêu lấy tu vi. C nâng thuộc tính. Đầy tầng 20, mở Y để độ kiếp. Mỗi cảnh giới cho một phép mới, dùng từ phím 6 trở đi. Sau Trúc Cơ, chọn đạo tu và nhấn K dùng tuyệt kỹ.");
+                "Mỗi cảnh giới có 9 tầng rồi viên mãn. Khi viên mãn và đầy tu vi, nhấn Y để độ kiếp bằng đan của cảnh giới kế tiếp. Nhấn C nâng thuộc tính. Phép mới dùng từ phím 6, tuyệt kỹ của đạo tu dùng phím K.");
             Row(card, 3, Art.Symbol(Glyph.Sword), "Trấn yêu bảo vệ vườn",
-                "Tránh vùng đỏ, giữ Space để đánh, F hồi máu. Z mở trận pháp, V phóng lửa và sét. I xem kỳ ngộ, gọi trấn thủ từ cấp 5. N chọn linh thú.");
+                "Tránh vùng đỏ, giữ Space để đánh, F hồi máu, V kích trận. Từ cấp 10, đại yêu kéo tới và rơi linh tinh. Không hạ kịp, chúng phá vườn và lò đan. Bị yêu quái hạ, bạn tỉnh lại ở tế đàn và tụt cấp, tu vi càng cao tụt càng nhiều.");
             Row(card, 4, Art.Symbol(Glyph.Sky), "Mùa, thời tiết, ngày đêm",
                 "Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh 25%, trời mưa tự tưới cả vườn, ban đêm yêu quái mạnh hơn. Nhấn L để xem.");
             Row(card, 5, Art.Symbol(Glyph.Cauldron), "Tiên lộ và luyện đan",
-                "Nhấn J để gặp Bạch Mi, nhận thưởng chương, rèn đồ, giao việc tông môn. Nhấn U để luyện tay, giữ Space tăng nhiệt, thả để hạ nhiệt, Enter kết đan.");
+                "Nhấn J để gặp Bạch Mi, nhận thưởng chương, rèn đồ, giao việc tông môn. Nhấn U để luyện tay, giữ Space tăng nhiệt, Enter kết đan. Đan nào cũng mua được ở Dược Các bằng nguyên thạch hoặc linh tinh.");
             Ui.Box(card, 36, 722, 1108, 62, Ui.Dark, true);
             Ui.Center(card, "WASD đi   ·   X nhổ   ·   Q hái   ·   R tưới   ·   G gieo   ·   B giỏ   ·   M chợ   ·   O đơn hàng   ·   Esc dừng\n" +
                 "Tab mở Thêm   ·   P hàng phép   ·   F2 bản đồ   ·   F9 ẩn/hiện   ·   Tự ẩn sau 60 giây   ·   Nhấp để hiện lại",

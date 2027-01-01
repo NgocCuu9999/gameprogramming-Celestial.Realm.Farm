@@ -27,7 +27,7 @@ namespace CelestialFarm
                 {
                     Window.ConfirmRestart, new ConfirmDialog(game, game.Practice ? "Đặt lại vườn mẫu?" : "Chơi lại từ đầu?",
                         game.Practice ? "Tiến trình thử sẽ được đặt lại. Vườn của tài khoản và vườn khách vẫn giữ nguyên." :
-                        "Vườn, giỏ đồ, cấp độ, thuộc tính và linh thạch sẽ mất hết. Bạn chỉ giữ được tài khoản và kỷ lục điểm.", "Chơi lại", Window.Pause, game.Restart)
+                        "Vườn, giỏ đồ, cấp độ, thuộc tính và nguyên thạch sẽ mất hết. Bạn chỉ giữ được tài khoản và kỷ lục điểm.", "Chơi lại", Window.Pause, game.Restart)
                 },
                 {
                     Window.ConfirmUproot, new ConfirmDialog(game, "Nhổ cây này?", "Cây chưa chín và hạt giống sẽ mất.", "Nhổ bỏ", Window.None, game.Uproot)

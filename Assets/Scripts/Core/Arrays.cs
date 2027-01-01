@@ -9,7 +9,7 @@ namespace CelestialFarm
         public static readonly string[] Names = { "Liệt Hỏa", "Thủy Linh", "Sinh Mệnh", "Thiên Lôi", "Tụ Linh", "Hộ Sơn" };
         public static readonly string[] Notes = {
             "Nổ lửa quanh tâm trận khi kích hoạt.", "Tự tưới mọi luống đang khô.", "Hồi máu trong vòng 4 bước.",
-            "Gọi sét đánh toàn vườn khi kích hoạt.", "Tăng 25% tu vi từ cây và quái.", "Giảm 20% sát thương, kể cả lôi kiếp. Yêu quái không hút được cây nào trong vườn."
+            "Gọi sét đánh toàn vườn khi kích hoạt.", "Tăng 25% tu vi từ cây và quái.", "Giảm 20% sát thương, kể cả lôi kiếp. Cây không bị hút linh khí, đại yêu phá ít đi một ô."
         };
         static readonly int[] Edge = { 1, 2, 0, 1, 2, 0 }, Core = { 2, 0, 2, 0, 1, 1 };
         public static int Seed(int type, int position) => position == 1 ? Core[type] : Edge[type];
@@ -103,6 +103,7 @@ namespace CelestialFarm
             {
                 int kind = Seed(type, n);
                 var plot = s.plots[At(line, n)];
+                if (plot.broken) return "Chưa thể gieo. Có ô đất vỡ trong hàng này, hãy sửa trước.";
                 if (plot.kind < 0) need[kind]++;
                 else if (plot.kind != kind) return "Vướng cây khác. Hãy hái hoặc chọn hàng khác.";
             }

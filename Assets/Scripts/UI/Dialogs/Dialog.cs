@@ -31,11 +31,17 @@ namespace CelestialFarm
         protected RectTransform Open(string name, string title, int width, int height) =>
             Guide.Modal(Root, name, title, width, height, Close);
 
-        protected static void Purse(Transform card, int stones)
+        // Both currencies. The second one only shows up when there is a way to earn it.
+        protected void Purse(Transform card)
         {
             Ui.IconImage(card, Art.Item(Icon.Stone), 38, 27, 43);
-            Ui.Label(card, Ui.Number(stones), 88, 29, 230, 39, 25, Ui.Teal, true);
+            Ui.Fit(Ui.Label(card, Ui.Number(S.stones), 86, 29, 118, 39, 25, Ui.Teal, true), 15);
+            if (S.Peak < Raid.From && S.journey.crystals == 0) return;
+            Ui.IconImage(card, Art.SpiritArt(48), 208, 27, 43);
+            Ui.Fit(Ui.Label(card, Ui.Number(S.journey.crystals), 256, 29, 80, 39, 25, Ui.Jade, true), 15);
         }
+
+        protected static Sprite GatePill(int level) => Art.SpiritArt(50 + Mathf.Clamp(Ascension.Gate(level), 0, Ascension.Gates - 1));
 
         // The five ranks and the four newer groups. The book and the market sort their herbs the same way.
         protected static readonly string[] Shelves = { "Tất cả", "Phàm", "Linh", "Huyền", "Địa", "Thiên", "Trà", "Quả", "Thủy", "Dị chủng" };

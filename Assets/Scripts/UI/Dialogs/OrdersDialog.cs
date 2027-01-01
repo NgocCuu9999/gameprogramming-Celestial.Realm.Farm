@@ -14,18 +14,18 @@ namespace CelestialFarm
             if (free)
             {
                 Ui.IconImage(card, Art.Item(Icon.Scroll), 355, 120, 150);
-                Ui.Center(card, "Bạn đã giao xong đơn thứ " + S.order + ". Đơn kế tiếp lớn hơn và thưởng nhiều hơn. Vườn, cấp độ và linh thạch được giữ nguyên.",
+                Ui.Center(card, "Bạn đã giao xong đơn thứ " + S.order + ". Đơn kế tiếp lớn hơn và thưởng nhiều hơn. Vườn, cấp độ và nguyên thạch được giữ nguyên.",
                     90, 290, 680, 110, 22, Ui.Ink);
                 Ui.Button(card, "Next order", "Nhận đơn thứ " + (S.order + 1), 230, 430, 400, 66, Game.NextOrder, Ui.Teal, Ui.Cream, 24, Art.Item(Icon.Scroll));
                 Ui.Center(card, "Kỷ lục " + Ui.Number(S.best) + " điểm", 90, 520, 680, 44, 21, Ui.Teal, true);
                 return;
             }
-            Ui.Center(card, "Đủ cả ba điều kiện là hoàn thành. Sinh lực về 0 là thất bại.", 35, 106, 790, 44, 20, Ui.Stone);
+            Ui.Center(card, "Đủ cả ba điều kiện là hoàn thành. Bị yêu quái hạ không làm mất tiến độ đơn.", 35, 106, 790, 44, 20, Ui.Stone);
             Goal(card, 162, Art.Item(Icon.Basket), "Bán " + S.TargetSales + " cây linh dược", S.TotalSold, S.TargetSales);
             Goal(card, 254, Art.Item(Icon.Lotus), "Bán đủ " + S.TargetKinds + " loài khác nhau", S.Varieties, S.TargetKinds);
             Goal(card, 346, Art.Symbol(Glyph.Shovel), "Mở " + S.TargetBeds + " luống đất mới", S.expansions, S.TargetBeds);
             Ui.IconImage(card, Art.Symbol(Glyph.Gift), 232, 440, 54);
-            Ui.Label(card, "Thưởng " + Ui.Number(Market.Reward(S.order)) + " linh thạch và " + Ui.Number(Market.Praise(S.order)) + " điểm", 298, 440, 470, 54, 20, Ui.Teal, true);
+            Ui.Label(card, "Thưởng " + Ui.Number(Market.Reward(S.order)) + " nguyên thạch và " + Ui.Number(Market.Praise(S.order)) + " điểm", 298, 440, 470, 54, 20, Ui.Teal, true);
             Ui.Button(card, "Visit market", "Đến Dược Các", 259, 524, 342, 62, () => Game.Show(Window.Market), Ui.Teal, Ui.Cream, 22, Art.Item(Icon.Market));
         }
 

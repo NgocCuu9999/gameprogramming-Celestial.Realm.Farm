@@ -6,7 +6,8 @@ namespace CelestialFarm
     {
         None, Plant, Water, Harvest, Waiting, Locked, NoSeeds, NoMoney, NoItems, Buy, Sell, Expand, FullyOpen, SellSeed,
         Heal, FullHealth, NoPill, Wind, Rain, Sow, NoRoom, Cooldown, NeedLevel, NoRipe, NoDry, Uproot,
-        Ward, Hit, Rescue, NoRescue, Raise, NoPoints, FullTrait, Forget, Brew, Drink, Meditate, Danger
+        Ward, Hit, Rescue, NoRescue, Raise, NoPoints, FullTrait, Forget, Brew, Drink, Meditate, Danger,
+        Mend, Broken, NoCrystal
     }
 
     // One ruleset for clicks, keyboard actions, and tests. Time only advances from explicit calls.
@@ -25,6 +26,8 @@ namespace CelestialFarm
         public readonly Companions Pets;
         public readonly Phenomena Events;
         public readonly Chronicle Chronicle;
+        public readonly Raid Raid;
+        public readonly Pharmacy Pharmacy;
 
         public Farm(FarmState state)
         {
@@ -40,6 +43,8 @@ namespace CelestialFarm
             Pets = new Companions(this);
             Events = new Phenomena(this);
             Chronicle = new Chronicle(this);
+            Raid = new Raid(this);
+            Pharmacy = new Pharmacy(state);
         }
 
         public void Tick(float seconds)
@@ -54,6 +59,7 @@ namespace CelestialFarm
             Field.Tick(seconds);
             Field.Cool(seconds * Hero.CooldownFactor * Sky.CooldownFactor);
             Battle.Tick(seconds);
+            Raid.Tick(seconds);
             Furnace.Tick(seconds);
             State.springCooldown = Math.Max(0, State.springCooldown - seconds);
             State.restCooldown = Math.Max(0, State.restCooldown - seconds);
@@ -84,7 +90,7 @@ namespace CelestialFarm
         public Outcome Meditate()
         {
             if (!State.IsPlaying) return Outcome.None;
-            if (State.HasFoes || State.journey.Trial) return Outcome.Danger;
+            if (State.HasFoes || State.journey.Trial || State.journey.raid != RaidPhase.None) return Outcome.Danger;
             if (State.restCooldown > 0) return Outcome.Cooldown;
             for (float left = Sky.UntilTurn; left > 0; left -= 5)
             {

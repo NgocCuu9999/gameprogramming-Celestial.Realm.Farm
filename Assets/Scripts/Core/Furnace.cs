@@ -36,11 +36,17 @@ namespace CelestialFarm
         public Outcome Make(Brew brew)
         {
             if (!s.IsPlaying) return Outcome.None;
+            if (s.journey.furnaceDown) return Outcome.Broken;
             if (Available(brew) < Amount(brew)) return Outcome.NoItems;
             for (int left = Amount(brew); left > 0; left--) Produce.Value(s, Cheapest(brew), 1, true);
+            Grant(s, brew);
+            return Outcome.Brew;
+        }
+
+        public static void Grant(FarmState s, Brew brew)
+        {
             if (brew == Brew.Healing) s.pills += PillsPerBatch;
             else s.buffs[(int)brew] = Duration;
-            return Outcome.Brew;
         }
 
         int Cheapest(Brew brew)

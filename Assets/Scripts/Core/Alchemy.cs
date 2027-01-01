@@ -10,9 +10,9 @@ namespace CelestialFarm
     {
         public const int Count = 6, Mastery = 3;
         public const float Duration = 7;
-        static readonly string[] Names = { "Đột Phá Đan", "Chuyển Đạo Đan", "Ngự Linh Hoàn", "Kim Cương Đan", "Ngọc Lộ", "Tật Phong Đan" };
+        static readonly string[] Names = { "Chuyển Đạo Đan", "Ngự Linh Hoàn", "Kim Cương Đan", "Ngọc Lộ", "Tật Phong Đan" };
         public static readonly string[] Effects = {
-            "Mở thử thách độ kiếp khi tu vi đầy.", "Đổi đạo và hoàn điểm kỹ năng.",
+            "Dùng một viên để độ kiếp khi đã viên mãn.", "Đổi đạo và hoàn điểm kỹ năng.",
             "Thêm 3 mật linh để dưỡng thú.", "Khiên giảm sát thương trong 90 giây.",
             "Tăng chất lượng và tu vi trong 3 phút.", "Tăng tốc lớn của cây gấp 4 trong 45 giây."
         };
@@ -40,15 +40,19 @@ namespace CelestialFarm
             "Hợp Thể Đan", "Đại Thừa Đan", "Độ Kiếp Đan", "Chân Tiên Đan", "Tiên Đế Đan"
         };
 
-        public string Name(Formula recipe) => recipe == Formula.Ascent && s.level < Cultivator.MaxLevel ?
-            GateNames[(s.level - 1) / 20] : Names[(int)recipe];
+        // The pill of the gate ahead. Behind the last gate it is the one that was used there.
+        public static string GatePill(int level) => GateNames[Math.Min(Ascension.Gates, (level - 1) / Cultivator.RealmLevels + 1) - 1];
+        public static string Name(FarmState state, Formula recipe) => recipe == Formula.Ascent ? GatePill(state.level) : Names[(int)recipe - 1];
+        public string Name(Formula recipe) => Name(s, recipe);
 
-        public int Need(Formula recipe, int material) => Costs[(int)recipe, material];
+        // A higher gate wants more of everything, up to four times the first recipe.
+        public int Need(Formula recipe, int material) => Costs[(int)recipe, material] *
+            (recipe == Formula.Ascent && s.level < Cultivator.MaxLevel ? 1 + (s.level - 1) / (3 * Cultivator.RealmLevels) : 1);
         public bool Enough(Formula recipe, int catalyst = -1)
         {
             int i = (int)recipe;
-            if (!s.IsPlaying || i < 0 || i >= Count || J.cores < Costs[i, 3] || catalyst < -1 || catalyst >= Herbs.Count) return false;
-            for (int k = 0; k < 3; k++) if (s.stock[k] < Costs[i, k] + (k == catalyst ? 1 : 0)) return false;
+            if (!s.IsPlaying || i < 0 || i >= Count || J.cores < Need(recipe, 3) || catalyst < -1 || catalyst >= Herbs.Count) return false;
+            for (int k = 0; k < 3; k++) if (s.stock[k] < Need(recipe, k) + (k == catalyst ? 1 : 0)) return false;
             return catalyst < 3 || s.stock[catalyst] > 0;
         }
 
@@ -59,7 +63,7 @@ namespace CelestialFarm
 
         public bool Start(Formula recipe, int catalyst = -1, bool automatic = false)
         {
-            if (Running || !Enough(recipe, catalyst) || (automatic && J.mastery[(int)recipe] < Needed)) return false;
+            if (Running || J.furnaceDown || !Enough(recipe, catalyst) || (automatic && J.mastery[(int)recipe] < Needed)) return false;
             Recipe = recipe;
             Catalyst = catalyst;
             TimeLeft = Duration;
@@ -112,7 +116,7 @@ namespace CelestialFarm
             int i = (int)Recipe, grades = 0;
             for (int k = 0; k < 3; k++)
             {
-                int n = Costs[i, k];
+                int n = Need(Recipe, k);
                 grades += GradeSum(k, n);
                 Produce.Value(s, k, n, true);
             }
@@ -121,7 +125,7 @@ namespace CelestialFarm
                 grades += GradeSum(Catalyst, 1);
                 Produce.Value(s, Catalyst, 1, true);
             }
-            J.cores -= Costs[i, 3];
+            J.cores -= Need(Recipe, 3);
             float aid = Math.Min(1, grades * .12f) + Aid(Catalyst) +
                 (J.With(Spirit.Phoenix) ? .35f : 0);
             float score = InZone + aid + (InRange ? .5f : 0);
@@ -133,21 +137,28 @@ namespace CelestialFarm
             int amount = Result == Batch.Perfect ? 2 : 1;
             if (Result == Batch.Perfect) J.perfect++;
             if (J.Skill(PathKind.Elixir, 2) && s.Chance(.4f)) amount++;
-            switch (Recipe)
-            {
-                case Formula.Ascent: J.keys += amount; break;
-                case Formula.Renewal: J.changes += amount; break;
-                case Formula.Beast: J.nectar += 3 * amount; break;
-                case Formula.Warding: J.spectral = Math.Max(J.spectral, 90 * amount); break;
-                case Formula.Dew:
-                    J.tea = Math.Max(J.tea, 180 * amount);
-                    J.focus = Math.Max(J.focus, 180 * amount);
-                    break;
-                case Formula.Gale: J.haste = Math.Max(J.haste, 45 * amount); break;
-            }
+            Grant(s, Recipe, amount);
             J.pillsMade += amount;
             if (!auto) Phenomena.Judge(s, Points);
             return Result;
+        }
+
+        // What a pill does, no matter whether it was brewed or bought.
+        public static void Grant(FarmState s, Formula recipe, int amount)
+        {
+            var j = s.journey;
+            switch (recipe)
+            {
+                case Formula.Ascent: Ascension.Grant(s, amount); break;
+                case Formula.Renewal: j.changes += amount; break;
+                case Formula.Beast: j.nectar += 3 * amount; break;
+                case Formula.Warding: j.spectral = Math.Max(j.spectral, 90 * amount); break;
+                case Formula.Dew:
+                    j.tea = Math.Max(j.tea, 180 * amount);
+                    j.focus = Math.Max(j.focus, 180 * amount);
+                    break;
+                case Formula.Gale: j.haste = Math.Max(j.haste, 45 * amount); break;
+            }
         }
     }
 }
