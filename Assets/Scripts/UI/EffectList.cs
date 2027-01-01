@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace CelestialFarm
 {
-    // Everything that runs for a while: medicine, tea, powers and a slowing web. Each chip says what it does.
+    // Everything that runs for a while: medicine, tea, powers and a slowing web. Hover for a description.
     public sealed class EffectList
     {
         sealed class Effect
@@ -13,12 +13,14 @@ namespace CelestialFarm
             public Func<string> name;
             public Func<float> left;
             public RectTransform chip;
-            public Text title, time;
+            public Text time;
         }
 
-        const float Left = 24, Top = 315, Wide = 196, High = 32, StepX = 204, StepY = 37;
+        const int Columns = 6;
+        const float Left = 24, Top = 112, Wide = 44, High = 50, StepX = 48, StepY = 54;
         readonly List<Effect> effects = new List<Effect>();
         public RectTransform Panel { get; }
+        public string Hint { get; private set; }
 
         public EffectList(FarmState state, Transform sheet)
         {
@@ -42,31 +44,31 @@ namespace CelestialFarm
         void Add(Sprite icon, string name, Func<float> left, Func<string> changing = null, bool harmful = false)
         {
             var chip = Ui.Rect(Panel, "Effect " + effects.Count, 0, 0, Wide, High);
-            Ui.Box(chip, 0, 0, Wide, High, Ui.Alpha(harmful ? Ui.Red : Ui.Dark, .92f), true);
-            Ui.IconImage(chip, icon, 5, 2, 28);
-            var title = Ui.Label(chip, name, 39, 0, 103, High - 1, 15, Ui.Cream, true);
-            Ui.Fit(title, 11);
-            var time = Ui.Label(chip, "", 138, 0, 50, High - 1, 15, Ui.LightGold, true, TextAnchor.MiddleRight);
+            Ui.Box(chip, 0, 0, Wide, High, Ui.Alpha(harmful ? Ui.Red : Ui.Dark, .92f), true).raycastTarget = true;
+            Ui.IconImage(chip, icon, 7, 1, 30);
+            var time = Ui.Center(chip, "", 1, 29, Wide - 2, 19, 14, Ui.LightGold, true);
             Ui.Fit(time, 11);
-            effects.Add(new Effect { name = changing, left = left, chip = chip, title = title, time = time });
+            effects.Add(new Effect { name = changing ?? (() => name), left = left, chip = chip, time = time });
         }
 
         public void Refresh()
         {
             int count = 0;
+            Hint = null;
             foreach (var effect in effects)
             {
                 float left = effect.left();
                 bool on = left > 0;
                 if (effect.chip.gameObject.activeSelf != on) effect.chip.gameObject.SetActive(on);
                 if (!on) continue;
-                effect.chip.anchoredPosition = new Vector2(count % 2 * StepX, -(count / 2) * StepY);
+                effect.chip.anchoredPosition = new Vector2(count % Columns * StepX, -(count / Columns) * StepY);
                 effect.time.text = Herbs.Time(left);
-                if (effect.name != null) effect.title.text = effect.name();
+                if (RectTransformUtility.RectangleContainsScreenPoint(effect.chip, Controls.Pointer))
+                    Hint = effect.name() + "  ·  Còn " + effect.time.text;
                 count++;
             }
             if (Panel.gameObject.activeSelf != count > 0) Panel.gameObject.SetActive(count > 0);
-            Panel.sizeDelta = new Vector2(count > 1 ? Wide + StepX : Wide, Mathf.Max(1, (count + 1) / 2) * StepY - (StepY - High));
+            Panel.sizeDelta = new Vector2(Wide + Mathf.Min(Columns - 1, Mathf.Max(count - 1, 0)) * StepX, High + Mathf.Max(count - 1, 0) / Columns * StepY);
         }
     }
 }

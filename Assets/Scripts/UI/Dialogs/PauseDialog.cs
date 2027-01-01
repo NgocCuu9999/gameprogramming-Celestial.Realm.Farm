@@ -9,7 +9,7 @@ namespace CelestialFarm
 
         protected override void Build(string notice)
         {
-            var card = Open("Pause", "Tạm dừng", 622, 758);
+            var card = Open("Pause", "Tạm dừng", 622, 824);
             Ui.Center(card, "Cấp " + S.level + "     ·     Kỷ lục " + Ui.Number(S.best) + " điểm", 26, 107, 570, 44, 21, Ui.Stone, true);
             Ui.Button(card, "Resume", "Tiếp tục", 58, 169, 506, 63, Close);
             Ui.Button(card, "Music", SoundBus.MusicOn ? "Nhạc bật" : "Nhạc tắt", 58, 254, 242, 55,
@@ -26,10 +26,13 @@ namespace CelestialFarm
             }
             Ui.Button(card, "Save", Game.Practice ? "Vườn mẫu không lưu" : "Lưu vườn", 58, 390, 242, 55, Game.SaveButton, Ui.Dark, Ui.Cream, 20);
             Ui.Button(card, "Help", "Cẩm nang", 322, 390, 242, 55, () => Game.Show(Window.Guide), Ui.Dark, Ui.Cream, 20);
-            Ui.Button(card, "Start over", Game.Practice ? "Đặt lại vườn mẫu" : "Chơi lại từ đầu", 58, 466, 506, 55, () => Game.Show(Window.ConfirmRestart), Ui.Gold, Ui.Ink, 20);
-            Ui.Button(card, "Logout", Game.Practice ? "Rời vườn mẫu" : "Lưu và về trình đơn", 58, 543, 506, 55, Game.Leave, Ui.Teal, Ui.Cream, 20);
-            Ui.Button(card, "Quit", Game.Practice ? "Thoát game" : "Lưu và thoát game", 58, 618, 506, 55, Game.Exit, Ui.Red, Ui.Cream, 20);
-            Ui.Notice(card, notice.Length > 0 ? notice : "Esc để tiếp tục. Cây đã tưới vẫn lớn khi tạm dừng.", 22, 687, 578, 42, 18);
+            var hud = Game.GetComponent<GardenHud>();
+            Ui.Button(card, "Auto hide", "Tự ẩn giao diện sau 60 giây  ·  " + (hud.AutoHide ? "Bật" : "Tắt"), 58, 463, 506, 55,
+                () => { hud.ToggleAutoHide(); Redraw(); }, Ui.Dark, Ui.Cream, 20);
+            Ui.Button(card, "Start over", Game.Practice ? "Đặt lại vườn mẫu" : "Chơi lại từ đầu", 58, 536, 506, 55, () => Game.Show(Window.ConfirmRestart), Ui.Gold, Ui.Ink, 20);
+            Ui.Button(card, "Logout", Game.Practice ? "Rời vườn mẫu" : "Lưu và về trình đơn", 58, 609, 506, 55, Game.Leave, Ui.Teal, Ui.Cream, 20);
+            Ui.Button(card, "Quit", Game.Practice ? "Thoát game" : "Lưu và thoát game", 58, 682, 506, 55, Game.Exit, Ui.Red, Ui.Cream, 20);
+            Ui.Notice(card, notice.Length > 0 ? notice : "Esc để tiếp tục. Cây đã tưới vẫn lớn khi tạm dừng.", 22, 749, 578, 48, 18);
         }
     }
 

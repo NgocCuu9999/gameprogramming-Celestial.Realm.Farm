@@ -66,7 +66,7 @@ namespace CelestialFarm
         {
             Vector2 spot = player.Position + Vector2.right * (player.Position.x > 0 ? -5 : 5);
             var foe = farm.Battle.Challenge(spot.x, spot.y);
-            if (foe != null) Announce(foe, "đã nhận chiến thư");
+            if (foe != null) Announce(foe);
         }
 
         public bool Lure(Vector2 rift)
@@ -81,6 +81,7 @@ namespace CelestialFarm
         {
             var body = Embody(foe);
             fx.Burst(body.Position, Art.ColorOf("EB8CFD"), 22, 1);
+            if (foe.boss != 0) return;
             var way = body.Position - player.Position;
             string side = Mathf.Abs(way.x) > Mathf.Abs(way.y) ? way.x > 0 ? "phía đông" : "phía tây" : way.y > 0 ? "phía bắc" : "phía nam";
             game.Tell(foe.Name + " cấp " + foe.level + " " + (how ?? "xuất hiện ở " + side) + "!", 3.2f);

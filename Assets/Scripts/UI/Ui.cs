@@ -295,6 +295,15 @@ namespace CelestialFarm
             }
         }
 
-        public static bool MouseOverUi() => EventSystem.current && EventSystem.current.IsPointerOverGameObject();
+        public static bool MouseOverUi(bool clicking)
+        {
+            var events = EventSystem.current;
+            if (!events) return false;
+            if (!clicking) return events.IsPointerOverGameObject();
+            // Input and the EventSystem can update in either order. A click needs this frame's target.
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(new PointerEventData(events) { position = Controls.Pointer }, hits);
+            return hits.Count != 0;
+        }
     }
 }

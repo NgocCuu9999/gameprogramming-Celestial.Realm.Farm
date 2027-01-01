@@ -19,7 +19,7 @@ namespace CelestialFarm
         {
             var card = Modal(root, "Guide", "Cẩm nang tu luyện", 1180, 812, close);
             Row(card, 0, Art.Item(Icon.Sprout), "Gieo, tưới, hái",
-                "Chọn hạt bằng phím 1 đến 5 hoặc lăn chuột. Nhấp ô trống để gieo, nhấp lần nữa để tưới, nhấp cây chín để hái. Phím E làm việc với ô hoặc nơi đứng gần.");
+                "Chọn hạt bằng 1–5 hoặc lăn chuột. Nhấp ô trống để gieo. Giọt nước báo cần tưới, sao vàng báo đã chín. Trỏ vào cây để xem tiến độ. Nhấp hoặc nhấn E khi đứng gần.");
             Row(card, 1, Art.Symbol(Glyph.Book), Herbs.Count + " loài linh dược",
                 "Có 203 cây gốc, 12 giống trà, quả, cây thủy sinh và 12 dị chủng. T mở Dược Phổ để xem manh mối. Cây đã tưới vẫn lớn khi thoát game.");
             Row(card, 2, Art.Symbol(Glyph.Star), "Cấp độ và thuộc tính",
@@ -31,8 +31,9 @@ namespace CelestialFarm
             Row(card, 5, Art.Symbol(Glyph.Cauldron), "Tiên lộ và luyện đan",
                 "Nhấn J để gặp Bạch Mi, nhận thưởng chương, rèn đồ, giao việc tông môn. Nhấn U để luyện tay, giữ Space tăng nhiệt, thả để hạ nhiệt, Enter kết đan.");
             Ui.Box(card, 36, 722, 1108, 62, Ui.Dark, true);
-            Ui.Center(card, "WASD đi   ·   E làm   ·   X nhổ   ·   Q hái   ·   R tưới   ·   G gieo   ·   B giỏ   ·   M chợ   ·   L thiên thời   ·   Esc dừng",
-                50, 722, 1080, 60, 18, Ui.LightGold, true);
+            Ui.Center(card, "WASD đi   ·   X nhổ   ·   Q hái   ·   R tưới   ·   G gieo   ·   B giỏ   ·   M chợ   ·   O đơn hàng   ·   Esc dừng\n" +
+                "Tab mở Thêm   ·   P hàng phép   ·   F2 bản đồ   ·   F9 ẩn/hiện   ·   Tự ẩn sau 60 giây   ·   Nhấp để hiện lại",
+                50, 722, 1080, 60, 17, Ui.LightGold, true);
         }
 
         static void Row(Transform card, int index, Sprite icon, string title, string body)

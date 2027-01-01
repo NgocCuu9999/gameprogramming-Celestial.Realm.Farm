@@ -302,6 +302,7 @@ namespace CelestialFarm.Tests
                     Click("Goodbye");
                 }
             }
+            Click("More");
             Click("Meet fox");
             Assert.AreEqual(7, game.Speaker);
             Click("Visit service");
@@ -350,7 +351,9 @@ namespace CelestialFarm.Tests
             Assert.IsTrue(S.journey.mounted);
             yield return Press(KeyCode.Alpha7);
             Assert.Greater(S.journey.blades, 0);
-            GameObject.Find("Power slot 4").transform.Find("Cast").GetComponent<Button>().onClick.Invoke();
+            Assert.IsNull(GameObject.Find("Powers"), "Spells work even when folded");
+            Click("Spells");
+            Click("Power slot 4");
             Assert.Greater(S.journey.copy, 0);
             Assert.AreEqual(Window.None, game.Panel, "The garden goes on");
             yield return new WaitForSeconds(.25f);
@@ -408,10 +411,17 @@ namespace CelestialFarm.Tests
             S.journey.tea = .7f;
             S.journey.snare = 30;
             yield return new WaitForSeconds(.25f);
-            Assert.IsTrue(Shows("Tu vi +50%") && Shows("Dễ lên phẩm") && Shows("Bị làm chậm"));
+            var hud = game.GetComponent<GardenHud>();
+            foreach (var (index, name) in new[] { (0, "Tu vi +50%"), (4, "Dễ lên phẩm"), (11, "Bị làm chậm") })
+            {
+                var chip = (RectTransform)GameObject.Find("Effect " + index).transform;
+                Controls.TestPointer = chip.TransformPoint(chip.rect.center);
+                hud.Refresh();
+                Assert.IsTrue(Shows(name), name + " on hover");
+            }
             yield return new WaitForSeconds(.8f);
-            Assert.IsFalse(Shows("Dễ lên phẩm"));
-            Assert.IsTrue(Shows("Tu vi +50%"));
+            Assert.IsNull(GameObject.Find("Effect 4"));
+            Assert.IsNotNull(GameObject.Find("Effect 0"));
         }
 
         [UnityTest]
@@ -533,7 +543,7 @@ namespace CelestialFarm.Tests
             Calm();
             for (int chapter = 0; chapter < 3; chapter++)
             {
-                if (chapter < 2) Click("Meet fox");
+                if (chapter < 2) { Click("More"); Click("Meet fox"); }
                 else
                 {
                     yield return Stand(game.People.Feet(1) + Vector2.down * .3f);

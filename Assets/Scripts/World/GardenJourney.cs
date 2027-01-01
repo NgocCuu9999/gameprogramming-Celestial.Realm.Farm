@@ -111,7 +111,7 @@ namespace CelestialFarm
             Farm.Field.Lineage.Observe();
             map.RefreshAll();
             dirty = true;
-            if (Save()) Tell(message, 3.3f);
+            if (Save() && !string.IsNullOrEmpty(message)) Tell(message, 3.3f);
         }
 
         public void CastGift(Rite gift, Weather weather)
@@ -243,7 +243,7 @@ namespace CelestialFarm
                 eventShown = j.festival;
                 if (eventShown != Festival.None)
                 {
-                    Tell(Farm.Events.Title + "   ·   Nhấn I để xem.", 4);
+                    if (j.Trial || Farm.Battle.BossActive) Tell(Farm.Events.Title + "   ·   Nhấn I để xem.", 4);
                     SoundBus.Play(Cue.Magic);
                 }
             }

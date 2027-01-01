@@ -18,6 +18,8 @@ namespace CelestialFarm
         public Window Panel { get; private set; }
         public int Nearest { get; private set; } = -1;
         public int Hovered { get; private set; } = -1;
+        public int FocusedPlot => Hovered >= 0 ? Hovered : Nearest;
+        public Vector2? PointedWorld { get; private set; }
         public Station NearStation { get; private set; }
         public string DisplayName => session.DisplayName;
         public bool Practice => session.Practice;
@@ -86,8 +88,8 @@ namespace CelestialFarm
         {
             if (!ready || session.Loading) return;
             sinceSave += Time.unscaledDeltaTime;
-            if (session.SaveTrouble(out string trouble)) Tell(trouble, 5);
-            if (!State.IsPlaying || Shortcuts()) return;
+            if (session.SaveTrouble(out string trouble)) ReportSaveError(trouble);
+            if (!State.IsPlaying || hud.HandleInput(Time.unscaledDeltaTime) || Shortcuts()) return;
             float dt = Time.deltaTime;
             if (Paused)
             {
@@ -106,15 +108,17 @@ namespace CelestialFarm
             Announce();
             if (sinceSave >= (dirty ? SaveSoon : SaveEvery)) { Stamp(); session.SaveAside(); }
 
-            var mouse = landscape.ToWorld(Input.mousePosition);
-            bool onUi = Ui.MouseOverUi();
+            var mouse = landscape.ToWorld(Controls.Pointer);
+            bool click = Controls.Down(KeyCode.Mouse0);
+            bool onUi = Ui.MouseOverUi(click);
+            PointedWorld = onUi ? (Vector2?)null : mouse;
             Hovered = onUi ? -1 : map.At(mouse);
             if (Hovered >= 0 && !State.Unlocked(Hovered)) Hovered = -1;
 
             var move = Controls.Move;
             player.SetInput(move);
             if (move.sqrMagnitude > .01f) DropPlans();
-            if (!onUi && Input.GetMouseButtonDown(0)) ClickWorld(mouse);
+            if (click && !onUi && !hud.DismissMenu()) ClickWorld(mouse);
             if (Paused) return;
             Arrive();
             Look();
@@ -143,6 +147,7 @@ namespace CelestialFarm
             if (Controls.Down(KeyCode.T)) return Toggle(Window.Herbal);
             if (Controls.Down(KeyCode.C)) return Toggle(Window.Stats);
             if (Controls.Down(KeyCode.L)) return Toggle(Window.Sky);
+            if (Controls.Down(KeyCode.O)) return Toggle(Window.Orders);
             if (Controls.Down(KeyCode.H)) return Toggle(Window.Guide);
             if (Panel == Window.None) return false;
             float wheel = Input.mouseScrollDelta.y;
@@ -590,7 +595,7 @@ namespace CelestialFarm
             if (session.Loading || !State.IsPlaying) return;
             if (panel != Window.Journal && Farm.Alchemy.Running) Farm.Alchemy.Cancel();
             Panel = panel;
-            if (panel != Window.None) hud.HideToast();
+            hud.DialogChanged();
             plan = null;
             landscape.Frozen = panel != Window.None;
             player.Pause(landscape.Frozen);
@@ -619,8 +624,14 @@ namespace CelestialFarm
         {
             Stamp();
             if (session.Save(out string message)) return true;
-            Tell(message, 5);
+            ReportSaveError(message);
             return false;
+        }
+
+        void ReportSaveError(string message)
+        {
+            if (hud.Hidden) hud.DialogChanged();
+            Tell(message, 5);
         }
 
         public void NextOrder()

@@ -49,6 +49,7 @@ namespace CelestialFarm
             var driver = new GameObject("Capture controls").AddComponent<Showcase>();
             DontDestroyOnLoad(driver);
             driver.output = dest;
+            Controls.TestPointer = new Vector2(-200, -200);
             driver.recording = args.Contains("-tour");
             int only = Array.IndexOf(args, "-part");
             if (only > 0) driver.part = args[only + 1];
@@ -120,6 +121,8 @@ namespace CelestialFarm
             if (Plays("master")) yield return Master();
             if (Plays("journey")) yield return NewMechanics();
             if (Plays("wonders")) yield return Wonders();
+            if (!recording && Plays("hud")) yield return GardenInterface();
+            if (!recording && part == "idle") yield return IdleGarden();
             if (Plays("end"))
             {
                 if (recording) yield return Finish();
@@ -176,6 +179,8 @@ namespace CelestialFarm
             Say("Vườn mới: 9 ô đất, 3 loài linh dược, 550 sinh lực", 4);
             yield return Photo("05-Garden");
             yield return Hold(3);
+            Click("More");
+            yield return Hold(.8f);
             Click("Objectives");
             yield return Photo("06-Orders");
             yield return Hold(2.6f);
@@ -220,7 +225,7 @@ namespace CelestialFarm
             yield return Photo("10-Level");
             yield return Hold(3);
             Say("Lên cấp: mở thêm một loài và nhận 3 điểm thuộc tính", 4);
-            Click("Stats");
+            Click("Attributes");
             yield return Hold(1.2f);
             Click("Raise 1");
             yield return Hold(.7f);
@@ -231,6 +236,8 @@ namespace CelestialFarm
             Click("Return");
             yield return Hold(.4f);
             Say("Loài vừa mở: chọn trong Dược Phổ rồi gieo", 4);
+            Click("More");
+            yield return Hold(.6f);
             Click("Herbal");
             yield return Hold(.9f);
             Click("Herb 3");
@@ -315,6 +322,8 @@ namespace CelestialFarm
             yield return Tour(new Vector2(3.4f, -2.7f), "14-Plaza");
             yield return Tour(new Vector2(8.7f, 2.7f), "15-East");
             Say("Dược Phổ: 227 loài, trong đó có 12 dị chủng", 4);
+            Click("More");
+            yield return Hold(.6f);
             Click("Herbal");
             yield return Hold(1.4f);
             yield return Photo("16-Herbal");
@@ -323,7 +332,7 @@ namespace CelestialFarm
             Click("Herb 41");
             yield return Hold(1.8f);
             Click("Close");
-            Click("Stats");
+            Click("Attributes");
             yield return Photo("17-Stats");
             yield return Hold(2.2f);
             Click("Close");
@@ -436,6 +445,8 @@ namespace CelestialFarm
             yield return Hold(2);
 
             yield return Load(PracticeGarden.Create(61));
+            Click("More");
+            yield return Hold(.6f);
             Click("Meet fox");
             yield return Photo("52-Fox");
             yield return Hold(1.4f);
@@ -485,6 +496,8 @@ namespace CelestialFarm
             Click("Event offer 3");
             Require(garden.State.journey.enchanted != 0, "Bought the merchant's relic");
             Click("Close");
+            Click("More");
+            yield return Hold(.6f);
             Click("Herbal");
             Click("Filter 9");
             Click("Herb 218");
@@ -560,7 +573,10 @@ namespace CelestialFarm
             garden.State.journey.snare = 6;
             garden.State.buffs[0] = garden.State.buffs[1] = 120;
             yield return new WaitForSeconds(.5f);
+            Click("Spells");
             yield return Photo("60-Powers");
+            yield return Hold(1);
+            Click("Spells");
             garden.WalkTo(new Vector2(-3.2f, -2.55f));
             yield return Walked();
             yield return Next(Festival.Meteor);
@@ -665,6 +681,62 @@ namespace CelestialFarm
                 }
                 yield return new WaitForSeconds(.35f);
             }
+        }
+
+        IEnumerator GardenInterface()
+        {
+            fighting = false;
+            yield return Load(Grown(Season.Spring, .25f, Weather.Clear));
+            var hud = garden.GetComponent<GardenHud>();
+            yield return Photo("73-Compact");
+            Click("More");
+            yield return Photo("74-Menu");
+            Click("Show map");
+            yield return Photo("75-Map");
+            Click("Close map");
+            Controls.TestPointer = garden.landscape.View.WorldToScreenPoint(garden.map.Center(10));
+            yield return new WaitForSeconds(.25f);
+            Require(garden.Hovered == 10, "Inspect the growing plant on the lower row");
+            yield return Photo("76-Plot");
+            Controls.TestPointer = new Vector2(-200, -200);
+            Click("Hide interface");
+            // The HUD fades in real time, even with the fixed step used to record a tour.
+            yield return new WaitForSecondsRealtime(.35f);
+            Require(hud.Hidden, "Manual view stays on");
+            Require(!GameObject.Find("Garden HUD"), "The entire garden interface is hidden");
+            yield return Photo("77-Scenery");
+            Controls.TestKey = KeyCode.F9;
+            yield return null;
+            Controls.TestKey = KeyCode.None;
+            yield return new WaitForSecondsRealtime(.35f);
+            Require(!hud.Hidden && GameObject.Find("Garden HUD"), "Bring the interface back");
+            yield return Photo("78-Returned");
+        }
+
+        // Optional -part idle runs for a real minute, before the first harvest can attract monsters.
+        IEnumerator IdleGarden()
+        {
+            Time.captureFramerate = 0;
+            Application.targetFrameRate = 30;
+            yield return Load(FarmState.NewGame());
+            var hud = garden.GetComponent<GardenHud>();
+            Require(hud.AutoHide, "Automatic hiding is enabled for the capture player");
+            Controls.TestPointer = new Vector2(150, 150);
+            yield return null;
+            var start = Time.realtimeSinceStartup;
+            double age = garden.State.plots[5].elapsed;
+            while (!hud.Hidden && Time.realtimeSinceStartup - start < 63) yield return null;
+            float seconds = Time.realtimeSinceStartup - start;
+            Debug.Log("Idle threshold reached at " + seconds + " real seconds");
+            Require(hud.Hidden && seconds >= 59.7f && seconds < 62, "One minute of inactivity");
+            yield return new WaitForSecondsRealtime(.35f);
+            Require(!GameObject.Find("Garden HUD"), "No UI remains after the fade");
+            Require(garden.State.plots[5].elapsed > age, "The garden continues while idle");
+            yield return Photo("Idle");
+            Controls.TestPointer = new Vector2(151, 150);
+            yield return new WaitForSecondsRealtime(.35f);
+            Require(!hud.Hidden && GameObject.Find("Garden HUD"), "Moving the mouse wakes the garden");
+            yield return Photo("Awake");
         }
 
         // The whole valley in one picture, without the interface.

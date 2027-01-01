@@ -17,48 +17,36 @@ namespace CelestialFarm
 
         sealed class Slot
         {
-            public RectTransform root;
-            public Image plate, icon;
+            public HudButton button;
             public Text wait;
         }
 
         const int Discharge = 0, Technique = 1, Rites = 2;
-        const float Side = 54, Step = 60, Top = 662;
+        const float Side = 100, Step = 105;
         readonly GardenController game;
         readonly Slot[] slots = new Slot[Rites + 9];
         public RectTransform Panel { get; }
         FarmState S => game.State;
         Journey J => S.journey;
-
-        // What the slot under the mouse does, for the line of text below the bar.
         public string Hint { get; private set; }
 
         public QuickBar(GardenController controller, Transform sheet)
         {
             game = controller;
-            Panel = Ui.Rect(sheet, "Powers", 0, Top, Side, Side);
+            Panel = Ui.Frame(sheet, "Powers", 0, 694, 400, 88, false, true);
+            Ui.Elastic(Panel);
             for (int i = 0; i < slots.Length; i++)
             {
                 int k = i;
-                slots[i] = Make(i == Discharge ? "V" : i == Technique ? "K" : Signs[i - Rites], "Power slot " + i, () => Cast(k));
+                var sign = i == Discharge ? "V" : i == Technique ? "K" : Signs[i - Rites];
+                var button = new HudButton(Panel, "Power slot " + i, 0, 8, Side, Art.Symbol(Glyph.Star), sign, "", () => Cast(k));
+                var wait = Ui.Center(button.Rect, "", 0, 19, Side, 26, 17, Ui.LightGold, true);
+                var edge = wait.gameObject.AddComponent<Outline>();
+                edge.effectColor = Ui.Deep;
+                edge.effectDistance = new Vector2(1.4f, -1.4f);
+                slots[i] = new Slot { button = button, wait = wait };
             }
             Panel.gameObject.SetActive(false);
-        }
-
-        Slot Make(string sign, string name, System.Action click)
-        {
-            var root = Ui.Rect(Panel, name, 0, 0, Side, Side);
-            Ui.Shadow(Ui.Image(root, "Rim", Art.Pill, 0, 0, Side, Side, Ui.Line), Ui.Alpha(Ui.Deep, .45f));
-            var plate = Ui.Image(root, "Cast", Art.Pill, 2, 2, Side - 4, Side - 4, Ui.Teal);
-            var icon = Ui.IconImage(root, Art.Symbol(Glyph.Star), 9, 9, 36);
-            Ui.Box(root, -4, -5, 21, 20, Ui.Deep, true);
-            Ui.Center(root, sign, -4, -6, 21, 20, 14, Ui.Cream, true);
-            var wait = Ui.Center(root, "", 0, 30, Side, 23, 15, Ui.LightGold, true);
-            var edge = wait.gameObject.AddComponent<Outline>();
-            edge.effectColor = Ui.Deep;
-            edge.effectDistance = new Vector2(1.4f, -1.4f);
-            Ui.Bind(plate, click);
-            return new Slot { root = root, plate = plate, icon = icon, wait = wait };
         }
 
         void Cast(int slot)
@@ -68,11 +56,22 @@ namespace CelestialFarm
             else game.QuickCast((Rite)(slot - Rites));
         }
 
+        public bool Available
+        {
+            get
+            {
+                if (S.level >= Ascension.Required(Rite.Flight) || (J.skills & 8) != 0) return true;
+                const int attack = (1 << (int)Formation.Fire) | (1 << (int)Formation.Thunder);
+                return (Arrays.Active(S) & attack) != 0;
+            }
+        }
+
         public void Refresh()
         {
+            Hint = null;
+            if (!Panel.gameObject.activeSelf) return;
             int lines = Arrays.Active(S), count = 0;
             bool fire = (lines & (1 << (int)Formation.Fire)) != 0, thunder = (lines & (1 << (int)Formation.Thunder)) != 0;
-            Hint = null;
             count = Show(Discharge, count, fire || thunder, Art.SpiritArt(40 + (int)(fire ? Formation.Fire : Formation.Thunder)), J.arrayWait, S.HasFoes, false,
                 "Kích trận", fire ? "Nổ lửa quanh Liệt Hỏa Trận" : "Gọi sét xuống mọi yêu quái");
             bool learned = (J.skills & 8) != 0;
@@ -84,24 +83,24 @@ namespace CelestialFarm
                 count = Show(Rites + i, count, S.level >= Ascension.Required(rite), Picture(rite), game.Farm.Ascension.Wait(rite), Usable(rite), Running(rite),
                     Ascension.Gifts[i], rite == Rite.Field ? Pocket() : Ascension.Notes[i]);
             }
-            if (Panel.gameObject.activeSelf != count > 0) Panel.gameObject.SetActive(count > 0);
-            if (count == 0) return;
-            float width = count * Step - (Step - Side);
-            Panel.sizeDelta = new Vector2(width, Side);
-            Panel.anchoredPosition = new Vector2((Ui.Width - width) / 2, -Top);
+            float width = count * Step + 11;
+            Panel.sizeDelta = new Vector2(width, 88);
+            Panel.anchoredPosition = new Vector2((Ui.Width - width) / 2, -694);
         }
 
         int Show(int index, int place, bool owned, Sprite picture, float wait, bool usable, bool running, string title, string note)
         {
             var slot = slots[index];
-            if (slot.root.gameObject.activeSelf != owned) slot.root.gameObject.SetActive(owned);
+            var button = slot.button;
+            if (button.Rect.gameObject.activeSelf != owned) button.Rect.gameObject.SetActive(owned);
             if (!owned) return place;
-            slot.root.anchoredPosition = new Vector2(place * Step, 0);
-            slot.icon.sprite = picture;
-            slot.icon.color = wait > 0 || !usable ? Ui.Alpha(Color.white, .4f) : Color.white;
-            slot.plate.color = running ? Ui.Jade : wait > 0 || !usable ? Ui.Deep : Ui.Teal;
+            button.Rect.anchoredPosition = new Vector2(8 + place * Step, -8);
+            button.Caption.text = title;
+            button.Icon.sprite = picture;
+            button.Icon.color = wait > 0 || !usable ? Ui.Alpha(Color.white, .4f) : Color.white;
+            button.Plate.color = running ? Ui.Jade : wait > 0 || !usable ? Ui.Deep : Ui.Teal;
             slot.wait.text = wait > 0 ? Herbs.Time(wait) : "";
-            if (RectTransformUtility.RectangleContainsScreenPoint(slot.root, Input.mousePosition))
+            if (button.Hovered)
                 Hint = title + "  ·  " + (wait > 0 ? "Hồi sau " + Herbs.Time(wait) : note.TrimEnd('.'));
             return place + 1;
         }

@@ -25,7 +25,7 @@ namespace CelestialFarm
         static readonly Sprite[] Cells = new Sprite[256], Glyphs = new Sprite[40];
         static readonly Texture2D[] Pages = new Texture2D[4];
         static Texture2D glyphs;
-        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, dangerRing, glow, streak, flake, dot, cloud;
+        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, dangerRing, glow, streak, flake, dot, cloud, eye, menu, drop;
 
         public static Sprite Whole(string file)
         {
@@ -147,6 +147,26 @@ namespace CelestialFarm
         public static Sprite Capsule => capsule ? capsule : capsule = Round(64, 1);
         public static Sprite Circle => circle ? circle : circle = Shape("Circle", 96,
             (u, v) => (1 - Mathf.Sqrt(u * u + v * v)) * 48);
+        // The iris and eyelids stay legible at the size of a single toolbar key.
+        public static Sprite Eye => eye ? eye : eye = Shape("Eye", 96, (u, v) =>
+        {
+            float lid = .59f - .68f * u * u;
+            float rim = .081f - Mathf.Abs(Mathf.Abs(v) - lid);
+            float iris = .29f - Mathf.Sqrt(u * u + v * v);
+            return .5f + Mathf.Max(iris, Mathf.Min(lid + .018f, rim)) * 48;
+        });
+        public static Sprite Menu => menu ? menu : menu = Shape("Menu", 96, (u, v) =>
+        {
+            float x = Mathf.Abs(Mathf.Abs(u) - .47f), y = Mathf.Abs(Mathf.Abs(v) - .47f);
+            return .5f + (.155f - new Vector2(Mathf.Max(x - .20f, 0), Mathf.Max(y - .20f, 0)).magnitude) * 48;
+        });
+        public static Sprite Drop => drop ? drop : drop = Shape("Water drop", 48, (u, v) =>
+        {
+            // A round lower half and two tangents meeting at the tip.
+            float edge = v > 0 ? .53f * (.96f - v) - Mathf.Abs(u) :
+                .58f - Mathf.Sqrt(u * u + (v + .27f) * (v + .27f));
+            return .5f + edge * 24;
+        });
         public static Sprite Shadow => shadow ? shadow : shadow = Shape("Shadow", 72,
             (u, v) => Mathf.SmoothStep(0, 1, (1 - (u * u + v * v)) * 1.7f));
         public static Sprite Ring => ring ? ring : ring = Shape("Ring", 256, (u, v) =>

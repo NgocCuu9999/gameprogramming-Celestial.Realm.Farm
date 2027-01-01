@@ -26,7 +26,8 @@ namespace CelestialFarm
             {
                 Act("Begin trial", "Bắt đầu độ kiếp", 715, 23, 246, () => {
                     string text = a.Start();
-                    Say(text, J.Trial);
+                    // A live trial immediately shows its own countdown and instructions.
+                    Say(J.Trial ? null : text, J.Trial);
                 }, a.Ready, true);
                 Act("Make gate pill", "Luyện đan", 715, 88, 246, () => { recipe = Formula.Ascent; Go(JourneyTab.Alchemy); });
             }

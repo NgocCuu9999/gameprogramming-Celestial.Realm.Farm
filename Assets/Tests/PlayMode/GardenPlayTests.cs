@@ -36,6 +36,7 @@ namespace CelestialFarm.Tests
             Controls.TestKey = KeyCode.None;
             Controls.FireAssist = false;
             Controls.TestMove = Vector2.zero;
+            Controls.TestPointer = null;
             // Waits for a save that is still being written, before its folder is removed.
             if (GameSession.Current) GameSession.Current.Save(out _);
             yield return SceneManager.LoadSceneAsync("MainMenu");
@@ -169,15 +170,18 @@ namespace CelestialFarm.Tests
             j.haste = j.tea = j.focus = j.spectral = j.blades = j.copy = j.fusion = j.techniqueTime = j.snare = 3000;
             j.path = PathKind.Sword;
             j.skills = 15;
+            state.quick = new[] { 0, 1, 2, 3, 4 };
+            state.expansions = 1;
+            state.plots[11].Plant(24, true);
+            Assert.IsTrue(new Farm(state).Events.Begin(Festival.Bloom));
             for (int i = 3; i < 6; i++) state.plots[i].Plant(i == 4 ? 2 : 1, true);
             yield return StartGarden(state);
             var canvas = (RectTransform)GameObject.Find("Garden HUD").transform;
             string[] panels =
             {
-                "Top left corner/Player", "Top left corner/Sky", "Top edge/Quest", "Top right corner/Currency", "Top right corner/Help",
-                "Top right corner/Pause", "Top right corner/Herbal frame", "Top right corner/Inventory frame", "Top right corner/Shop frame",
-                "Top right corner/Stats frame", "Bottom left corner/Fox hint", "Bottom right corner/Minimap", "Bottom edge/Plant in focus",
-                "Bottom edge/Actions", "Top left corner/Journey", "Bottom edge/Powers", "Top left corner/Effects"
+                "Top left corner/Player", "Top left corner/Effects", "Top edge/Warning", "Top right corner/Sky",
+                "Top right corner/Currency", "Top right corner/Pause", "Top right corner/Hide interface",
+                "Bottom left corner/Seeds", "Bottom edge/Actions", "Bottom right corner/Shortcuts"
             };
             foreach (var size in Shapes)
             {
@@ -196,28 +200,63 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(24, at[0].xMin, .5f, "Left edge at " + size);
                 Assert.AreEqual(window.y - 18, at[0].yMax, .5f, "Upper edge at " + size);
                 Assert.AreEqual(window.y - 18, at[2].yMax, .5f);
-                Assert.AreEqual(window.x / 2, at[2].center.x, .5f, "Order in the middle at " + size);
+                Assert.AreEqual(window.x / 2, at[2].center.x, .5f, "Warning in the middle at " + size);
                 Assert.AreEqual(window.y - 18, at[3].yMax, .5f);
-                Assert.AreEqual(window.x - 27, at[5].xMax, .5f, "Right edge at " + size);
-                Assert.AreEqual(24, at[10].xMin, .5f);
-                Assert.AreEqual(window.x - 24, at[11].xMax, .5f);
-                Assert.AreEqual(16, at[13].yMin, .5f, "Lower edge at " + size);
-                // Names of places never show half of themselves beside a panel or at the edge of the window.
+                Assert.AreEqual(window.x - 26, at[5].xMax, .5f, "Right edge at " + size);
+                Assert.AreEqual(24, at[7].xMin, .5f);
+                Assert.AreEqual(window.x - 24, at[9].xMax, .5f);
+                Assert.AreEqual(16, at[8].yMin, .5f, "Lower edge at " + size);
+                // Move the pointer to a growing plot. Only its meter should be visible.
+                Controls.TestPointer = Camera.main.WorldToScreenPoint(game.map.Center(5));
                 yield return new WaitForSeconds(.2f);
+                Assert.AreEqual(5, game.Hovered);
                 var names = UnityEngine.Object.FindFirstObjectByType<WorldLabels>().Layer.GetComponentsInChildren<CanvasGroup>();
-                Assert.IsTrue(names.Any(n => n.name == "Land for sale"));
                 foreach (var sign in names.Where(n => n.alpha > 0))
                 {
                     var name = Placed(canvas, "Layout/World labels/" + sign.name);
                     Inside(name, window, sign.name + " at " + size);
                     for (int i = 0; i < at.Length; i++) Assert.IsFalse(at[i].Overlaps(name), panels[i] + " covers " + sign.name + " at " + size);
                 }
-                // Labels stay with their plants: this one is centred 34 units below the middle of plot 5.
                 Vector2 plant = Camera.main.WorldToViewportPoint(game.map.Center(5));
-                var label = Placed(canvas, "Layout/World labels/Plot 5");
+                var label = Placed(canvas, "Layout/World labels/Growth");
+                Assert.IsNotNull(GameObject.Find("Growth"));
                 Assert.AreEqual(plant.x * window.x, label.center.x, 1.5f, "Label at " + size);
-                Assert.AreEqual(plant.y * window.y - 34, label.yMax, 1.5f, "Label at " + size);
-                Assert.AreEqual(11, canvas.Find("Bottom edge/Powers").GetComponentsInChildren<Button>().Length, "Slots at " + size);
+                Assert.AreEqual(plant.y * window.y - 43, label.yMax, 1.5f, "Label at " + size);
+                Controls.TestPointer = Camera.main.WorldToScreenPoint(game.map.Center(11));
+                yield return new WaitForSeconds(.2f);
+                Assert.AreEqual(11, game.Hovered);
+                var description = Placed(canvas, "Bottom edge/Plant in focus");
+                Inside(description, window, "Plant description at " + size);
+                Assert.IsFalse(description.Overlaps(Placed(canvas, "Layout/World labels/Growth")), "Description over lower plot at " + size);
+                for (int i = 0; i < at.Length; i++)
+                    Assert.IsFalse(description.Overlaps(at[i]), panels[i] + " covers the description at " + size);
+                // A single harvest may trigger a level, an event and a seed discovery together.
+                var hud = game.GetComponent<GardenHud>();
+                hud.LevelUp(state.level, 1);
+                hud.Toast("Hạt dị chủng  ·  Âm Dương Liên");
+                hud.Refresh();
+                var notices = new[] { "Top edge/Warning", "Top edge/Level up", "Top edge/Notification",
+                    "Bottom edge/Plant in focus" }.Select(p => Placed(canvas, p)).ToArray();
+                for (int i = 0; i < notices.Length; i++)
+                {
+                    Inside(notices[i], window, "Notice at " + size);
+                    for (int k = 0; k < i; k++) Assert.IsFalse(notices[i].Overlaps(notices[k]), "Notices overlap at " + size);
+                }
+                hud.HideToast();
+                foreach (var (button, path) in new[] { ("Spells", "Bottom edge/Powers"), ("More", "Bottom right corner/Garden menu"),
+                    ("Show map", "Bottom right corner/Map panel") })
+                {
+                    Click(button);
+                    yield return null;
+                    Assert.IsTrue(canvas.Find(path).gameObject.activeInHierarchy, path);
+                    var panel = Placed(canvas, path);
+                    Inside(panel, window, path);
+                    for (int i = 0; i < at.Length; i++) Assert.IsFalse(panel.Overlaps(at[i]), path + " covers " + panels[i] + " at " + size);
+                    if (button == "Spells") Assert.AreEqual(11, canvas.Find(path).GetComponentsInChildren<Button>().Length, "Slots at " + size);
+                    if (canvas.Find("Bottom edge/Plant in focus").gameObject.activeInHierarchy)
+                        Assert.IsFalse(panel.Overlaps(Placed(canvas, "Bottom edge/Plant in focus")), path + " covers the description");
+                }
+                Controls.TestPointer = null;
                 foreach (var open in new[] { Window.Herbal, Window.Stats, Window.Market, Window.Guide, Window.Pause, Window.Journal, Window.Conversation, Window.Bag, Window.Sky })
                 {
                     game.Show(open);
@@ -430,7 +469,7 @@ namespace CelestialFarm.Tests
             foreach (var (key, panel) in new[]
             {
                 (KeyCode.B, Window.Bag), (KeyCode.M, Window.Market), (KeyCode.T, Window.Herbal), (KeyCode.C, Window.Stats),
-                (KeyCode.L, Window.Sky), (KeyCode.H, Window.Guide), (KeyCode.Escape, Window.Pause)
+                (KeyCode.L, Window.Sky), (KeyCode.O, Window.Orders), (KeyCode.H, Window.Guide), (KeyCode.Escape, Window.Pause)
             })
             {
                 yield return Press(key);
@@ -463,7 +502,9 @@ namespace CelestialFarm.Tests
         public IEnumerator DialogsReplaceToastsAndReportFailedSaves()
         {
             yield return StartGarden();
-            Click("Wind");
+            Assert.IsNull(GameObject.Find("Wind"), "Locked skills do not occupy a slot");
+            yield return Press(KeyCode.Q);
+            Assert.IsTrue(Shows("cấp 2"));
             Assert.IsNotNull(GameObject.Find("Notification"), "A locked skill explains itself in a toast");
             Click("Pause");
             Assert.IsNull(GameObject.Find("Notification"), "A toast must not cover the dialog title");
@@ -681,6 +722,7 @@ namespace CelestialFarm.Tests
             for (int i = 0; i < Herbs.Count; i++) Assert.IsNotNull(Art.Seedling(i).texture);
             for (int i = 0; i < Breed.All.Length; i++) Assert.IsNotNull(Art.Monster(i).texture);
             yield return StartGarden(Leveled(20));
+            Click("More");
             Click("Herbal");
             int cells = 0;
             for (int page = 0; page < 6; page++)
@@ -735,6 +777,7 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(SeasonResult.FreePlay, S.result);
             Assert.AreEqual(12, S.TotalSold);
             Assert.AreEqual(1, S.expansions);
+            Click("More");
             Click("Objectives");
             Click("Next order");
             Assert.AreEqual(2, S.order);

@@ -55,6 +55,8 @@ namespace CelestialFarm
         Vector3 Goal()
         {
             Vector2 half = HalfView, p = Target ? (Vector2)Target.position + Vector2.up * .3f : Vector2.zero;
+            // A short walk along the middle path keeps both rows of beds clear of the top and bottom tools.
+            if (garden && Target) p.y = Mathf.MoveTowards(p.y, -1.32f, 1f);
             float x = Mathf.Max(0, Width / 2 - half.x), y = Mathf.Max(0, Height / 2 - half.y);
             return new Vector3(Mathf.Clamp(p.x, -x, x), Mathf.Clamp(p.y, -y, y), -10);
         }

@@ -4,7 +4,7 @@ param(
     [int] $Height = 900,
     [string] $Name = $Mode,
     # The parts of the gallery run side by side, each in its own player. A tour is one recording and stays in one piece.
-    [string[]] $Parts = @('start','master','journey','wonders','end'),
+    [string[]] $Parts = @('start','master','journey','wonders','end','hud'),
     [int] $AtOnce = 3
 )
 $ErrorActionPreference = 'Stop'

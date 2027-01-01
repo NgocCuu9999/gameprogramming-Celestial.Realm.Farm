@@ -9,15 +9,6 @@ namespace CelestialFarm
     [DefaultExecutionOrder(50)]
     public sealed class WorldLabels : MonoBehaviour
     {
-        sealed class PlotTag
-        {
-            public RectTransform bar;
-            public Meter growth;
-            public Text time;
-            public Image symbol;
-            public float next;
-        }
-
         // The name of a station or of somebody who lives here. Whatever E would use now shows the key instead of its name.
         sealed class NameTag
         {
@@ -40,10 +31,13 @@ namespace CelestialFarm
             public int shown;
         }
 
-        const float KeyRoom = 30, KnownFrom = 4.4f;
+        const float KeyRoom = 30, KnownFrom = 2.7f;
+        static readonly Color WaterBlue = Art.ColorOf("66E9FF");
         // The stone from the sky wears a tag like everybody else and comes after the last of them.
         const int Stone = Residents.Count;
-        readonly PlotTag[] plots = new PlotTag[Beds.Count];
+        readonly Image[] symbols = new Image[Beds.Count];
+        RectTransform growing;
+        Meter growth;
         readonly List<NameTag> places = new List<NameTag>(), faces = new List<NameTag>();
         readonly FoeTag[] foes = new FoeTag[6];
         readonly RectTransform[] corners = new RectTransform[4];
@@ -77,11 +71,19 @@ namespace CelestialFarm
             Layer.gameObject.AddComponent<Canvas>();
             for (int k = 0; k < 4; k++)
             {
-                corners[k] = Ui.Rect(Layer, "Selection", 0, 0, 25, 25);
-                Ui.Box(corners[k], k % 2 == 0 ? 0 : 19, 0, 6, 25, Ui.Cream, true);
-                Ui.Box(corners[k], 0, k < 2 ? 0 : 19, 25, 6, Ui.Cream, true);
+                corners[k] = Ui.Rect(Layer, "Selection", 0, 0, 20, 20);
+                Ui.Box(corners[k], k % 2 == 0 ? 0 : 16, 0, 4, 20, Ui.LightGold, true);
+                Ui.Box(corners[k], 0, k < 2 ? 0 : 16, 20, 4, Ui.LightGold, true);
             }
-            for (int i = 0; i < plots.Length; i++) plots[i] = MakePlot(i);
+            // A single meter belongs to the plot under inspection. Its countdown lives in the context line.
+            growing = Ui.Rect(Layer, "Growth", 0, 0, 110, 13);
+            Ui.Capsule(growing, 0, 0, 110, 13, Ui.Alpha(Ui.Deep, .9f));
+            growth = new Meter(growing, 3, 3, 104, 7, Ui.Mint);
+            for (int i = 0; i < symbols.Length; i++)
+            {
+                symbols[i] = Ui.Image(Layer, "Crop state " + i, Art.Drop, 0, 0, 32, 32, Color.white);
+                Ui.Shadow(symbols[i], Ui.Alpha(Ui.Deep, .8f), 0, -2);
+            }
             foreach (var place in game.Stations)
                 if (place.place != Place.Dummy || places.TrueForAll(p => p.place.place != Place.Dummy)) places.Add(MakeName(place, -1));
             for (int i = 0; i <= Stone; i++) faces.Add(MakeName(null, i));
@@ -93,17 +95,6 @@ namespace CelestialFarm
             landPrice = Ui.Label(land, "", 66, 28, 80, 26, 17, Ui.LightGold, true);
             for (int i = 0; i < foes.Length; i++) foes[i] = MakeFoe();
             Refresh();
-        }
-
-        PlotTag MakePlot(int i)
-        {
-            var tag = new PlotTag { bar = Ui.Rect(Layer, "Plot " + i, 0, 0, 122, 25) };
-            Put(tag.bar, game.map.Center(i), -61, 34);
-            Ui.Box(tag.bar, 0, 0, 122, 25, Ui.Alpha(Ui.Deep, .9f), true);
-            tag.growth = new Meter(tag.bar, 8, 8, 52, 9, Ui.Mint);
-            tag.time = Ui.Center(tag.bar, "", 62, -1, 58, 25, 14, Ui.Cream, true);
-            tag.symbol = Ui.IconImage(Layer, Art.Item(Icon.Water), 0, 0, 42);
-            return tag;
         }
 
         NameTag MakeName(Station station, int who)
@@ -153,7 +144,7 @@ namespace CelestialFarm
 
         void LateUpdate()
         {
-            if (!Layer) return;
+            if (!Layer || !Layer.gameObject.activeInHierarchy) return;
             var center = game.landscape.Center;
             Layer.anchoredPosition = new Vector2(-100 * center.x, -100 * center.y);
             Monsters();
@@ -167,7 +158,7 @@ namespace CelestialFarm
             covered.Clear();
             foreach (var panel in Panels)
                 if (panel.gameObject.activeInHierarchy) covered.Add(Area(panel));
-            foreach (var tag in places) Fade(tag.group, tag.root, tag.near, step);
+            foreach (var tag in places) Fade(tag.group, tag.root, tag.near, step, tag.close);
             foreach (var tag in faces) Fade(tag.group, tag.root, tag.near, step, tag.close);
             Fade(landGroup, land, false, step);
         }
@@ -192,28 +183,33 @@ namespace CelestialFarm
 
         public void Refresh()
         {
-            for (int i = 0; i < plots.Length; i++) Plot(i);
+            for (int i = 0; i < symbols.Length; i++) Plot(i);
             var player = game.player.Position;
+            var point = game.PointedWorld;
             foreach (var tag in places)
             {
                 Show(tag.root, !Covered(tag.place.Top));
                 bool near = game.NearStation && game.NearStation.place == tag.place.place;
+                tag.close = near || tag.place.Distance(player) < KnownFrom || point.HasValue && tag.place.Contains(point.Value);
                 if (near != tag.near) Caption(tag, near);
             }
-            foreach (var tag in faces) Person(tag, player);
+            int pointed = point.HasValue && game.People != null ? game.People.At(point.Value) : -1;
+            foreach (var tag in faces) Person(tag, player, pointed);
             Selection();
             int next = game.map.NextLand;
-            if (next == landShown) return;
+            int hovered = point.HasValue ? game.map.At(point.Value) : -1;
+            bool inspect = next >= 0 && (Vector2.Distance(player, game.map.Center(next)) < KnownFrom ||
+                hovered >= 0 && Beds.Of(hovered) == Beds.Of(next));
+            Show(land, inspect);
+            if (!inspect || next == landShown) return;
             landShown = next;
-            land.gameObject.SetActive(next >= 0);
-            if (next < 0) return;
             Put(land, game.map.Center(next), -75, 22);
             landName.text = Beds.Name(state.expansions);
             landPrice.text = Ui.Number(Beds.Price(state.expansions));
         }
 
         // People are introduced from a few steps away, so a busy garden is not covered with names.
-        void Person(NameTag tag, Vector2 player)
+        void Person(NameTag tag, Vector2 player, int pointed)
         {
             bool stone = tag.who == Stone;
             bool here = game.People != null && (stone ? game.MeteorLanded : game.People.Here(tag.who)) && !Covered(Top(tag));
@@ -222,7 +218,7 @@ namespace CelestialFarm
             Show(tag.root, here);
             if (!here) return;
             // A stone that fell into the garden may be seen from anywhere. It lies there for a minute only.
-            tag.close = stone || Vector2.Distance(player, game.People.Feet(tag.who)) < KnownFrom;
+            tag.close = stone || pointed == tag.who || Vector2.Distance(player, game.People.Feet(tag.who)) < KnownFrom;
             bool near = stone ? game.AtMeteor : game.NearbyResident == tag.who;
             if (fresh || near != tag.near) Caption(tag, near);
             // Somebody at work takes a few steps, and the name goes along.
@@ -245,37 +241,33 @@ namespace CelestialFarm
         void Plot(int i)
         {
             var plot = state.plots[i];
-            var tag = plots[i];
             var stage = plot.Stage;
             var at = game.map.Center(i);
-            bool seen = stage != Stage.Empty && game.landscape.Sees(at), growing = seen && stage == Stage.Growing;
-            Show(tag.bar, growing);
-            Show(tag.symbol, seen && !growing);
-            if (growing)
-            {
-                tag.growth.Set(plot.Progress);
-                if (Time.time < tag.next && tag.time.text.Length > 0) return;
-                tag.next = Time.time + .4f;
-                tag.time.text = Herbs.Time(game.Farm.Field.Remaining(plot));
-            }
-            else if (seen)
-            {
-                bool dry = stage == Stage.Dry;
-                tag.symbol.sprite = dry ? Art.Item(Icon.Water) : Art.Sparkle;
-                tag.symbol.color = dry ? Color.white : Ui.LightGold;
-                Put(tag.symbol.rectTransform, at, 20, -72 - Mathf.Sin(state.played * 4 + i) * 4);
-                tag.time.text = "";
-            }
+            var symbol = symbols[i];
+            bool dry = stage == Stage.Dry;
+            bool seen = (dry || stage == Stage.Ripe) && game.landscape.Sees(at);
+            Show(symbol, seen);
+            if (!seen) return;
+            symbol.sprite = dry ? Art.Drop : Art.Sparkle;
+            symbol.color = dry ? WaterBlue : Ui.LightGold;
+            Put(symbol.rectTransform, at, 26, -61 - Mathf.Sin(state.played * 4 + i) * 3);
         }
 
         void Selection()
         {
-            int focus = game.Hovered >= 0 ? game.Hovered : game.Nearest;
+            int focus = game.FocusedPlot;
             if (!state.Unlocked(focus)) focus = -1;
+            bool show = focus >= 0 && state.plots[focus].Stage == Stage.Growing;
+            Show(growing, show);
+            if (show)
+            {
+                Put(growing, game.map.Center(focus), -55, 43);
+                growth.Set(state.plots[focus].Progress);
+            }
             for (int k = 0; k < corners.Length; k++)
             {
                 Show(corners[k], focus >= 0);
-                if (focus >= 0) Put(corners[k], game.map.Center(focus), k % 2 == 0 ? -79 : 54, k < 2 ? -65 : 40);
+                if (focus >= 0) Put(corners[k], game.map.Center(focus), k % 2 == 0 ? -78 : 58, k < 2 ? -64 : 44);
             }
         }
 
@@ -286,7 +278,8 @@ namespace CelestialFarm
             for (int i = 0; i < bodies.Count && n < foes.Length; i++)
             {
                 var body = bodies[i];
-                if (!body || body.Beaten || !game.landscape.Sees(body.Position)) continue;
+                // Boss health is already pinned to the upper edge, even when the boss is off screen.
+                if (!body || body.Beaten || body.Foe.boss != 0 || !game.landscape.Sees(body.Position)) continue;
                 var tag = foes[n++];
                 Show(tag.root, true);
                 Put(tag.root, body.Head, -110, -46);

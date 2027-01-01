@@ -24,13 +24,14 @@ namespace CelestialFarm
         public bool Meteor => J.festival == Festival.Meteor && (J.stockFlags & 1) == 0;
         public int Offer => Herbs.Secret + J.eventCycle % 12;
         public string Title => Names[(int)J.festival];
+        public static int Duration(Festival kind) => kind == Festival.Invasion ? 85 : 60;
 
         public bool Begin(Festival kind)
         {
             if (!S.IsPlaying || J.Trial || J.festival != Festival.None || kind <= Festival.None || kind > Festival.Invasion) return false;
             J.festival = kind;
             J.eventBag |= 1 << ((int)kind - 1);
-            J.eventLeft = kind == Festival.Invasion ? 85 : 60;
+            J.eventLeft = Duration(kind);
             J.stockFlags = J.killsInEvent = J.contestBest = 0;
             J.eventCycle++;
             J.eventsSeen |= 1 << ((int)kind - 1);
