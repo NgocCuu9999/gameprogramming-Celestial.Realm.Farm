@@ -253,7 +253,7 @@ namespace CelestialFarm
             bool trial = state.journey.Trial;
             foreach (var tag in places)
             {
-                Show(tag.root, !trial && !Covered(tag.place.Top));
+                Show(tag.root, !trial && !Covered(tag.place.Top) && (tag.place.place != Place.Dais || game.DaisCalls));
                 bool near = game.NearStation && game.NearStation.place == tag.place.place;
                 tag.close = near || tag.place.Distance(player) < KnownFrom || point.HasValue && tag.place.Contains(point.Value);
                 if (near != tag.near || near && tag.name.text != tag.place.Action) Caption(tag, near);

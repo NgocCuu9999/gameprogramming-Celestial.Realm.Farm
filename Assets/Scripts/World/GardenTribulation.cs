@@ -16,6 +16,8 @@ namespace CelestialFarm
         // Beyond the gate there is no garden to work in.
         public bool Away => State.journey.within;
         public bool Crossing => crossing;
+        // The sign of the dais hangs where the numbers rise, so it waits until the last one has faded. Without another storm to call it stays away.
+        public bool DaisCalls => Farm.Tribulation.Ready && farewell < Farewell - .8f;
 
         void InitTribulation()
         {

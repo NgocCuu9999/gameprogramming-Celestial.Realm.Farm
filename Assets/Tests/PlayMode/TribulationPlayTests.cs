@@ -13,6 +13,8 @@ namespace CelestialFarm.Tests
         static readonly Vector2 Dais = new Vector2(Tribulation.AltarX, Tribulation.AltarY);
 
         Station At(Place place) => game.Stations.First(s => s.place == place);
+        // The sign of a place, as long as it may be seen at all.
+        GameObject Sign(Place place) => GameObject.Find(At(place).Name);
 
         // Until the screen is bright again on the other side of the gate.
         IEnumerator Crossed(bool away)
@@ -51,6 +53,7 @@ namespace CelestialFarm.Tests
             Assert.Less(Vector2.Distance(Camera.main.transform.position, Landscape.Summit), .2f);
             Assert.AreEqual(pills, S.journey.gatePills[0]);
             foreach (string name in new[] { "Seeds", "Wind", "Rain", "Sow" }) Assert.IsNull(GameObject.Find(name), name + " belongs to the garden");
+            Assert.IsNotNull(Sign(Place.Dais));
             foreach (var key in new[] { KeyCode.Q, KeyCode.R, KeyCode.G, KeyCode.X, KeyCode.F2 }) yield return Press(key);
             Assert.AreEqual(Window.None, game.Panel);
             Assert.AreEqual(0, S.windCooldown + S.rainCooldown + S.sowCooldown);
@@ -88,6 +91,9 @@ namespace CelestialFarm.Tests
             yield return null;
             Assert.IsTrue(Shows("dùng bằng phím 6"), "The banner tells the key of the new power");
             Assert.AreEqual(Place.Return, game.NearStation.place, "Only the way home is left");
+            yield return new WaitForSeconds(.3f);
+            Assert.IsNotNull(Sign(Place.Return));
+            Assert.IsNull(Sign(Place.Dais), "Nothing hangs in front of the last number");
             yield return Crossed(false);
             Assert.Less(Vector2.Distance(game.player.Position, new Vector2(Tribulation.GardenX, Tribulation.GardenY)), .1f);
             Assert.IsNotNull(GameObject.Find("Seeds"));
@@ -202,6 +208,10 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(pills - attempt, S.journey.gatePills[0]);
                 yield return null;
                 Assert.IsTrue(Shows("Độ kiếp thất bại"));
+                yield return new WaitForSeconds(.3f);
+                Assert.IsNull(Sign(Place.Dais), "Nothing hangs in front of the last number");
+                yield return new WaitForSeconds(.9f);
+                Assert.IsNotNull(Sign(Place.Dais), "The dais takes the next pill at once");
                 yield return Crossed(false);
                 yield return Press(KeyCode.Y);
                 Assert.IsTrue(Button("Begin trial").interactable);
