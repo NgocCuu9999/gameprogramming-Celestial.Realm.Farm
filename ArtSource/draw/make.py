@@ -1,10 +1,10 @@
 """Vẽ lại toàn bộ hình do dự án tự tạo và ghi vào thư mục Assets.
 
     python make.py            vẽ tất cả
-    python make.py herbs      chỉ 200 linh dược, yêu quái, thú và bảng số liệu
+    python make.py herbs      chỉ 200 linh dược, yêu quái, loài vật và bảng số liệu
     python make.py extra      24 loài của bốn nhóm mới và bảng số liệu của chúng
-    python make.py companions linh thú, trấn thủ, cư dân, pháp bảo, hình trận, linh tinh, đất vỡ và đan độ kiếp
-    python make.py icons | props | garden
+    python make.py figures    cư dân, trấn thủ, pháp bảo, hình trận, khiên đỡ sét, linh tinh, đất vỡ và đan độ kiếp
+    python make.py icons | props | garden | summit
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -95,7 +95,7 @@ def extra(pool):
         '\n        };\n    }\n}\n', encoding='utf-8')
 
 
-def companions(pool):
+def figures(pool):
     from spirits import sprite
     sheet = np.zeros((8 * CELL, SIDE * CELL, 4), np.uint8)
     for i, cell in enumerate(pool.map(sprite, range(60), chunksize=5)):
@@ -136,7 +136,12 @@ def write_garden(_):
     Image.fromarray(garden.build(ROOT / 'ArtSource/Garden-goc.png')).save(ART / 'Garden.png', optimize=True)
 
 
-STEPS = dict(herbs=herbs, extra=extra, companions=companions, icons=write_icons, props=write_props, garden=write_garden)
+def write_summit(_):
+    import summit
+    Image.fromarray(summit.build()).save(ART / 'Summit.png', optimize=True)
+
+
+STEPS = dict(herbs=herbs, extra=extra, figures=figures, icons=write_icons, props=write_props, garden=write_garden, summit=write_summit)
 
 if __name__ == '__main__':
     with ProcessPoolExecutor(6) as pool:

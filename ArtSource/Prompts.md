@@ -8,10 +8,13 @@ Các hình còn lại không tạo bằng AI mà vẽ bằng chương trình Pyt
 |---|---|
 | Herbs0.png đến Herbs3.png, gồm 200 linh dược, 12 dáng cây non, 11 yêu quái và 8 loài vật | plants.py, catalog.py, creatures.py |
 | HerbsValley.png, gồm 24 loài của nhóm sơn trà, linh quả, thủy sinh và dị chủng | valley.py |
-| Spirits.png, gồm sáu linh thú và dạng tiến hóa, bốn trấn thủ, cư dân, pháp bảo, sáu trận và dụng cụ | spirits.py |
+| Spirits.png, gồm Bạch Mi và cư dân, bốn trấn thủ, pháp bảo, sáu trận, khiên đỡ sét, mười đan độ kiếp và dụng cụ | spirits.py |
 | Icons.png, 40 biểu tượng | icons.py |
-| Assets/Art/Props, 42 vật trang trí và công trình | props.py |
+| Assets/Art/Props, 47 vật trang trí và công trình, có Cổng Độ Kiếp, xoáy lôi kiếp và lôi trụ | props.py |
 | Garden.png, tranh vườn gốc được nối rộng thêm rồi vẽ lối đi, sân đá và viền ruộng | widen.py, garden.py |
+| Summit.png, Tế Đàn Độ Kiếp trên biển mây | summit.py |
+
+Hai hình gốc Dawn và Items có một con hồ ly trắng. Từ khi trò chơi bỏ phần linh thú, chương trình retouch.py đã xóa nó: ảnh bình minh được tô bù bằng chính mây, cỏ và vạt áo ở ngay bên cạnh, còn bảng vật phẩm để trống ô thứ 14. Các phần khác của hai hình giữ nguyên. Yêu cầu tạo hình bên dưới vẫn ghi nguyên văn như lúc tạo.
 
 ## Dawn.png
 

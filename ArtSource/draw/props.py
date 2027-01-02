@@ -503,6 +503,84 @@ def ruined_furnace(c):      # Lò đan vỡ, cùng khổ với Lò Luyện Đan
         c.facet([(x - r, y + r * .5), (x - r * .4, y - r * .7), (x + r * .1, y + r * .1)], .78, BRONZE, None)
 
 
+def _hole(c, x, y, r):
+    """Khoét một lỗ tròn: cổng chỉ có khung, xoáy sét là một hình riêng đặt phía sau."""
+    out = np.hypot(c.x - x, c.y - y) < r
+    c.alpha &= ~out
+    c.rgb[out] = 0
+
+
+GATE = (72, 74, 37)         # tâm và bán kính của vòng cổng
+
+
+def gate(c):                # Cổng Độ Kiếp, 144 x 144
+    x, y, r = GATE
+    box(c, 6, 128, 138, 141, 5, SLATE, .40, .70)
+    box(c, 20, 120, 124, 131, 5, STONE, .44, .78)
+    for s in (-1, 1):                   # hai trụ đá hai bên
+        box(c, x + s * 50 - 9, 46, x + s * 50 + 9, 124, 0, SLATE, .46)
+        c.facet([(x + s * 50 - 9, 46), (x + s * 50 - 3, 46), (x + s * 50 - 3, 124), (x + s * 50 - 9, 124)], .72, SLATE, None)
+        for k, tint in ((60, 'cyan'), (78, 'violet'), (96, 'cyan')):
+            c.facet([(x + s * 50, k - 7), (x + s * 50 + 5, k), (x + s * 50, k + 7), (x + s * 50 - 5, k)], .62, C[tint], 'soft')
+        c.ball(x + s * 50, 122, 13, 6, STONE, gloss=False)
+    c.facet([(28, 40), (116, 40), (116, 124), (28, 124)], .50, STONE)
+    rng = np.random.default_rng(3)
+    for row in range(7):                # tường đá xếp so le
+        for k in range(-1, 6):
+            x0, y0 = 29 + k * 16 + (row % 2) * 8, 41 + row * 12
+            a, b = max(29, x0 + .6), min(115, x0 + 15.2)
+            if b - a > 3:
+                c.facet([(a, y0), (b, y0), (b, y0 + 10.6), (a, y0 + 10.6)], .50 + rng.uniform(-.09, .10), STONE, None, .10)
+    c.ball(x, y, r + 11, None, SLATE, gloss=False, flat=.35)
+    c.ball(x, y, r + 8.4, None, BRONZE, gloss=False, flat=.55, line='soft')
+    for k in range(16):                 # chữ triện phát sáng quanh vòng cổng
+        q = math.pi * k / 8 + math.pi / 16
+        ux, uy = math.cos(q), math.sin(q)
+        p = [(x + ux * (r + 5.4) - uy * t, y + uy * (r + 5.4) + ux * t) for t in (-3.2, 3.2)]
+        c.stroke(p, 1.3, C['cyan'] if k % 2 else C['lemon'], 'even', line='soft')
+    c.ball(x, y, r + 2.4, None, '2A2346', gloss=False, line='soft', flat=.8)
+    _hole(c, x, y, r)
+    # Bậc thềm che phần dưới của vòng cổng.
+    box(c, 44, 112, 100, 122, 4, STONE, .46, .80)
+    box(c, 36, 120, 108, 132, 5, STONE, .42, .78)
+    c.ball(x, 34, 12, 7, C['gold'], gloss=False)
+    roof(c, x, 14, 44, 68, '4B5FA8', lift=13, rows=4)
+    c.ball(x, 11, 6, None, C['cyan'])
+    for s in (-1, 1):                   # dây xích treo chuông
+        c.lines([((x + s * 62, 34), (x + s * 62, 44))], '3A2A1A', -1)
+        c.ball(x + s * 62, 50, 5.4, 6, C['gold'])
+        c.lines([((x + s * 62, 56), (x + s * 62, 61))], C['red'], -3)
+    tufts(c, ((10, 140), (134, 140)))
+
+
+def storm_swirl(c):         # Xoáy sét trong cổng, 96 x 96, quay bằng mã
+    X, Y = c.x - 48, c.y - 48
+    d, a = np.hypot(X, Y), np.arctan2(Y, X)
+    c.part(d < 46, .10 + .30 * (1 - d / 46), '3B3C8E', None)
+    arm = np.sin(a * 3 - d * .17 + 1.2 * np.sin(d * .09))
+    for tint, low, tone in (('4F57C4', -.25, .45), ('5E8EE8', .30, .58), ('9FD8FF', .74, .78), ('F4FBFF', .945, .9)):
+        c.part((d < 45) & (d > 3) & (arm > low + .18 * d / 45), np.full(d.shape, tone, np.float32), tint, None)
+    c.ball(48, 48, 7, None, 'E6F6FF', gloss=False, line=None, tone=.3, flat=.6)
+    c.dots([(48 + r * math.cos(q), 48 + r * math.sin(q)) for q, r in ((.3, 37), (1.2, 21), (2.1, 40), (2.9, 27), (3.8, 36), (4.6, 18), (5.5, 31))], 'FFF3B0', 5)
+
+
+def storm_pillar(c):        # Lôi trụ, 52 x 128
+    c.ball(26, 120, 23, 6.4, SLATE, gloss=False)
+    box(c, 7, 106, 45, 119, 5, STONE, .42, .76)
+    c.facet([(13, 38), (39, 38), (41, 108), (11, 108)], .46, SLATE)
+    c.facet([(13, 38), (20, 38), (19, 108), (11, 108)], .74, SLATE, None)
+    for y0 in (52, 70, 88):             # rồng vàng quấn quanh trụ
+        c.stroke([(11, y0 + 9), (22, y0 + 7), (33, y0 + 1), (41, y0 - 6)], 3, C['gold'], 'even')
+        c.dots([(16 + 6 * k, y0 + 7 - 2.4 * k) for k in range(4)], C['amber'], 1)
+    c.stroke([(41, 46), (36, 40), (28, 42)], 3.4, C['gold'], 'stem')
+    c.ball(26, 43, 4.6, 3.6, C['gold'])
+    box(c, 9, 28, 43, 39, 4, STONE, .46, .80)
+    c.facet([(14, 28), (26, 31), (38, 28), (34, 23), (18, 23)], .5, BRONZE)
+    c.facet([(18, 20), (26, 3), (34, 20), (26, 28)], .55, C['sky'])
+    c.facet([(18, 20), (26, 3), (26, 28)], .86, C['sky'], None)
+    c.dots([(23, 14), (23, 15), (24, 12)], C['white'], 5)
+
+
 PROPS = dict(
     LoLuyenDan=(124, 132, furnace), DinhToaThien=(216, 196, pavilion), BangDonHang=(104, 108, board), NhatQuy=(84, 104, armillary),
     MocNhan=(72, 96, dummy), GianPhoi=(132, 88, rack), LinhTuyen=(116, 84, spring), BiaCanhGioi=(72, 104, stele), KheYeuKhi=(132, 92, rift),
@@ -517,4 +595,5 @@ PROPS = dict(
     CayDao=(96, 96, lambda c: tree(c, 'fresh', None, 'round', flower='pink', r=6, n=11)), CayTung=(96, 96, lambda c: tree(c, 'pine', None, 'pine')),
     CayPhong=(96, 96, lambda c: tree(c, 'E0762F', None, 'cloud')), CayQua=(96, 96, lambda c: tree(c, 'fresh', 'red', 'round', r=4.4, n=9)),
     LinhThach=(96, 96, lambda c: crystal(c, 'cyan', second='jade')), TeDan=(92, 108, altar), LoDanVo=(124, 132, ruined_furnace),
+    CongDoKiep=(144, 144, gate), XoayLoiKiep=(96, 96, storm_swirl), LoiTru=(52, 128, storm_pillar),
 )

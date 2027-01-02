@@ -59,7 +59,7 @@ HERBS = [Row(*r) for r in (
     ('Băng Tâm Thảo', L, Do, 20, 'Một mảnh lòng băng, trấn tâm hỏa', 'leaf', lambda c: herb(c, 'ice', 'sky', 'star', 4, 10, heart='white'), False, 'sky'),
     ('Tuyết Liên', H, Do, 120, 'Sen tuyết, chữa nội thương', 'lotus', lambda c: lotus(c, 'white', 'gold', 29, 'ice', 3, tips='sky'), False, 'sky'),
     # ---- cấp 41 - 60
-    ('Thảo Mai', P, X, 2, 'Dâu đất, linh thú rất thích', 'leaf', lambda c: herb(c, 'fresh', 'white', 'daisy', 2, 7, 7, 9, 34, cut=5, berry='red', size=5)),
+    ('Thảo Mai', P, X, 2, 'Dâu đất, hái một quả lại muốn hái thêm', 'leaf', lambda c: herb(c, 'fresh', 'white', 'daisy', 2, 7, 7, 9, 34, cut=5, berry='red', size=5)),
     ('Tam Thất', L, Th, 24, 'Kim bất hoán, trị thương', 'root', lambda c: root(c, 'olive', 'deep', 'red', 'tuber')),
     ('Huyết Cao Lương', P, Th, 3, 'Cao lương đỏ, cất linh tửu', 'grain', lambda c: grain(c, 'fresh', 'crimson', 'millet')),
     ('Lam Chung Hoa', P, X, 2.5, 'Chuông lam, gió qua nghe tiếng', 'leaf', lambda c: herb(c, 'deep', 'blue', 'bell', 5)),

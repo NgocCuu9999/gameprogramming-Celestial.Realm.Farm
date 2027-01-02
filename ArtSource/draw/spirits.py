@@ -1,10 +1,10 @@
-"""Original sprites for the journal and garden. Side 96, two movement frames per animal."""
+"""Original sprites for the journal and the garden, 96 points a side: people, relics, lords of the seasons, seals and pills."""
 from math import cos, sin, pi
+from numpy import sin as _sin
 from pixel import Canvas
 from creatures import eyes, MONSTERS
 
 GOLD, JADE, NIGHT, CREAM, RED = 'F2B83B', '36ACA2', '25395C', 'F7EBCA', 'D64545'
-COLORS = ('F7CF94', '35B995', 'E9EAED', '71BD6A', 'F05237', 'F7B332')
 
 
 def streak(c, pts, size, color):
@@ -26,80 +26,70 @@ def crown(c, x, y, color, size=1.):
     jewel(c,x,y-4*size,5*size,color)
 
 
-def pet(c, k, frame, grown=False):
-    fur = COLORS[k]
-    h = 4 if frame else -3
-    if k == 0:
-        # The fox grows a fan of nine separate white-tipped tails.
-        for n in range(9 if grown else 1):
-            a = n * pi / 9 + .16
-            tx, ty = ((48 + 45*cos(a), 62-53*sin(a)) if grown else (90, 22+h))
-            c.stroke([(48,72),(tx*.75+16,ty*.5+34),(tx,ty)], 8 if grown else 14, 'FAAB59', 'leaf', vein=.12)
-            c.stroke([(tx*.84+8,ty*.82+12),(tx,ty)], 4.5 if grown else 7, CREAM, 'leaf',line=None)
-    elif k == 1:
-        c.stroke([(28,64),(63,78),(81,65),(72,45),(85,26+h)], 10, fur,'round',vein=.18)
-        c.stroke([(37,69),(64,73),(77,60)], 3.4, CREAM,'even',line=None)
-        for x,y in [(66,79),(81,68),(79,50),(84,32+h)]:
-            c.leaf(x,y,-.9,13,4,GOLD)
-        for d in (-1,1):
-            x = 36+d*10
-            streak(c, [(x,37),(x+6*d,20),(x+4*d,8)], 3, GOLD)
-            streak(c, [(x+6*d,20),(x+14*d,12)], 2,GOLD)
-    elif k == 2:
-        streak(c, [(65,69),(86,56),(80,33+h),(73,40+h)], 5, NIGHT)
-        streak(c, [(67,65),(82,55),(82,44+h)], 4, 'D9DAE2')
-    elif k == 3:
-        c.ball(58,56,31,28,'2B7762')
-        for x,y,r in [(55,48,14),(40,40,8),(74,42,9),(75,61,10),(54,67,8)]:
-            c.ball(x,y,r,r*.91,'48AF78', line='soft')
-        c.ball(58,71,33,7,GOLD)
-    elif k == 4:
-        for i in range(3):
-            c.stroke([(53,65),(68+i*5,77-i*7),(91-i*3,65-i*15+h)], 6, [GOLD,RED,'FF8931'][i],vein=.2)
-        for d in (-1,1):
-            for t in range(4):
-                c.stroke([(45,56),(45+d*(22+3*t), 39+t*6+h),(45+d*(34+t*3),14+t*11+2*h)], 6, [RED,'F26E31',GOLD,CREAM][t])
-        for x in (28,40,52): c.stroke([(37,41),(x,13)],5,GOLD)
-    else:
-        for side in (-1,1):
-            c.ball(49+side*18,36+h,15,24,'BDEEF8',turn=-side*.6)
-            c.ball(51+side*21,43+h,12,14,'F9FFFF',turn=-side*.5)
-        c.ball(62,64,23,16,GOLD)
-        for x in (57,71): streak(c, [(x-2,50),(x+1,60),(x-2,77)],3,NIGHT)
-        for d in (-1,1):
-            streak(c,[(34+d*7,39),(34+d*14,22+h)],1.4,NIGHT)
-            c.ball(34+d*14,22+h,3,None,RED)
-    if k in (0,2,3,4):
-        if k != 3: c.ball(48,64,22,17,fur)
-        for x in (33,58):
-            c.ball(x,79+(h*.5 if x==33 else -h*.5),8,6,CREAM if k!=3 else fur)
-    y = 48 if k not in (3,5) else 58
-    x = 37 if k != 3 else 25
-    if k == 0:
-        for d in (-1,1):
-            c.facet([(x+8*d,y-12),(x+22*d,y-34),(x+23*d,y)],.58,fur)
-            c.facet([(x+13*d,y-13),(x+20*d,y-27),(x+20*d,y-5)],.6,'E88486',None)
-    if k == 2:
-        for d in (-1,1):
-            c.ball(x+17*d,y-14,9,10,NIGHT)
-            c.ball(x+17*d,y-14,6,6,'F1B396')
-    c.ball(x,y,23 if k!=3 else 19,19 if k!=3 else 16,fur)
-    if k in (0,1,2):
-        c.ball(x,y+9,17,9,CREAM,line=None,gloss=False)
-        c.ball(x-2,y+6,3,2.3,NIGHT,line=None)
-    if k==2:
-        for dx in (-10,0,10):
-            streak(c,[(x+dx,y-16),(x+dx,y-10)],1.8,NIGHT)
-        for d in (-1,1):
-            for dy in (2,7): streak(c,[(x+d*21,y+dy),(x+d*15,y+dy-2)],1.5,NIGHT)
-    if k in (0,1,4): jewel(c,x,y-10,4.5, 'E54640' if k==0 else GOLD)
-    if k==4: c.facet([(x-7,y+4),(x+4,y+4),(x-3,y+11)],.6,GOLD)
-    eyes(c,x-1,y,9,3.8,'teal' if k==0 else 'white')
-    if grown: crown(c,x,y-13,'F45444' if k<4 else JADE,.72)
-    if k!=3:
-        streak(c,[(x-9,y+16),(x+1,y+19),(x+14,y+15)],2,'E34537')
-        c.ball(x+2,y+20,4,None,GOLD)
-    else: jewel(c,58,49,7,'5DE4CE')
+def elder(c):
+    """Bạch Mi, keeper of the valley: white brows down to the shoulders, a long beard and a gourd on the staff."""
+    robe, trim, white = 'DDE6E4','2E8F86','EEF2F5'
+    streak(c,[(77,86),(76,52),(77,14)],3.1,'8A5A34')
+    c.stroke([(77,17),(79,7),(87,6),(89,13)],2.9,'8A5A34','stem')
+    streak(c,[(89,14),(89,20)],1.3,RED)
+    c.ball(89,25,3.6,3.5,'D9953C'); c.ball(89,32.5,5.4,5.6,'D9953C'); c.ball(89,21,1.6,1.3,RED,gloss=False)
+    for d in (-1,1):
+        c.ball(48+d*8,84,8,4,NIGHT)
+        c.ball(48+d*17,64,9.4,12,robe)
+        streak(c,[(48+d*11,73),(48+d*23,72)],2.2,trim)
+    c.facet([(37,45),(59,45),(69,82),(27,82)],.60,robe)
+    for d in (-1,1): streak(c,[(48+d*8,51),(48+d*12,80)],2.2,trim)
+    streak(c,[(28,81),(48,83),(68,81)],2.2,trim)
+    streak(c,[(33,68),(63,68)],2.6,trim)
+    c.ball(48,33,23,22,white)
+    c.ball(48,39,19,16,'F0BE98')
+    c.ball(48,24,15,7.4,'F0BE98',line=None,gloss=False,tone=.06)
+    c.ball(48,12,9,7.4,white)
+    streak(c,[(37,16),(59,16)],2.2,GOLD)
+    for d in (-1,1): c.stroke([(48+d*19,26),(48+d*23,38),(48+d*19,54)],5,white,'leaf')
+    # Eyes that smile, and the brows that gave him his name.
+    for d in (-1,1):
+        c.lines([((48+d*4,41),(48+d*7,39)),((48+d*7,39),(48+d*11,39)),((48+d*11,39),(48+d*14,41))],'3A2A30',0)
+        c.stroke([(48+d*4,33),(48+d*13,31),(48+d*21,39),(48+d*23,56)],3.4,white,'leaf',.06)
+        c.ball(48+d*12,46,3.4,2,'E88F7C',line=None,gloss=False)
+    c.stroke([(48,49),(46,64),(48,80)],9.5,white,'leaf',vein=.1)
+    for d in (-1,1): c.stroke([(48,48),(48+d*9,50),(48+d*13,58)],3.2,white,'leaf')
+
+
+def union(c):
+    """Hợp thể: the gold soul and the jade body turn into one."""
+    for tint,s in ((GOLD,1),(JADE,-1)):
+        c.stroke([(48-s*6,48-s*30),(48+s*26,48-s*26),(48+s*34,48+s*4),(48+s*14,48+s*30)],13,tint,'leaf',vein=.1)
+        c.stroke([(48+s*2,48-s*27),(48+s*23,48-s*19),(48+s*27,48+s*4)],3,CREAM,'leaf',line=None)
+    c.ball(48,48,19,19,'F7EBCA')
+    c.ball(48,38,6.4,6.4,JADE)
+    c.stroke([(48,45),(48,64)],9,JADE,'round')
+    c.ball(48,37,3,2.4,CREAM,line=None,gloss=False)
+    return c.image('FFE9A0',.7,4,'FFF6D8')
+
+
+def guard(c):
+    """Raised against the lightning: eight trigrams around the two fish. What lies between them stays clear."""
+    X,Y=c.x-48,c.y-48
+    d=(X*X+Y*Y)**.5
+    for r,w,t in ((43,2.6,GOLD),(30,1.5,JADE),(17.5,1.6,GOLD)):
+        m=abs(d-r)<w
+        c.part(m,.62-.16*(Y/r),t,'soft')
+    for k in range(8):
+        a=pi*k/4
+        for j in range(3):
+            r=33.6+j*3.1; w=.155
+            for lo,hi in ((-1,1),) if (k>>j)&1 else ((-1,-.22),(.22,1)):
+                p=[(48+r*cos(a+w*t),48+r*sin(a+w*t)) for t in (lo,hi)]
+                c.stroke(p,1.05,CREAM,'even',line='soft')
+        c.ball(48+23.6*cos(a+pi/8),48+23.6*sin(a+pi/8),2.3,None,GOLD,line='soft')
+    half=15.6
+    inside=d<half
+    dark=(X>half/2*_sin(Y/half*pi))&inside
+    c.part(inside&~dark,.78-.01*Y,'F3EBD2',None)
+    c.part(dark,.40-.01*Y,'2C4C66',None)
+    for s,t in ((-1,'F3EBD2'),(1,'2C4C66')): c.part((X*X+(Y-s*half/2)**2)**.5<2.5,.7,t,None)
+    return c.image('FFD86B',.75,3,'FFF6D8')
 
 
 def equipment(c,k):
@@ -297,8 +287,10 @@ def sprite(k):
     if k==48: return crystal_star(c)
     if k==49: return ruin(c)
     if k>=50: return pill(c,k-50)
-    if k<12: pet(c,k//2,k%2)
-    elif k<18: pet(c,k-12,0,True)
+    if k==0: elder(c)
+    elif k==1: return union(c)
+    elif k==2: return guard(c)
+    elif k<18: pass                     # free cells
     elif k<24: equipment(c,k-18)
     elif k<28:
         MONSTERS[[5,0,8,6][k-24]](c)

@@ -10,14 +10,15 @@ namespace CelestialFarm.Editor
         public const string Props = "Assets/Art/Props/";
         public const float PropScale = 104;
 
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessTexture()
         {
             bool prop = assetPath.StartsWith(Props, StringComparison.Ordinal);
             if (!prop && !assetPath.StartsWith("Assets/Resources/Art/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
-            bool garden = assetPath.EndsWith("/Garden.png"), backdrop = garden || assetPath.EndsWith("/Dawn.png");
+            bool garden = assetPath.EndsWith("/Garden.png"), summit = assetPath.EndsWith("/Summit.png");
+            bool backdrop = garden || summit || assetPath.EndsWith("/Dawn.png");
             bool sheet = assetPath.Contains("/Herbs") || assetPath.EndsWith("/Icons.png") || assetPath.EndsWith("/Spirits.png");
             texture.textureType = backdrop || prop ? TextureImporterType.Sprite : TextureImporterType.Default;
             if (backdrop || prop)
@@ -38,7 +39,7 @@ namespace CelestialFarm.Editor
             texture.filterMode = FilterMode.Bilinear;
             texture.wrapMode = TextureWrapMode.Clamp;
             texture.alphaIsTransparency = true;
-            texture.textureCompression = garden || sheet ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
+            texture.textureCompression = garden || summit || sheet ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
 
         // The lettering came with a faint haze that stops in a hard line at the top of the picture.
