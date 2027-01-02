@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace CelestialFarm.Tests
 {
@@ -153,6 +154,13 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(Window.Market, game.Panel);
             Assert.IsTrue(Shows("Kết Kim Đan"));
             for (int i = 0; i < Pharmacy.Count; i++) Assert.IsFalse(Button("Trade medicine " + i).interactable, "No crystals " + i);
+            var shelf = Enumerable.Range(0, Pharmacy.Count).Select(i => GameObject.Find("Medicine " + i).transform.GetChild(1).GetComponent<Image>().sprite).ToArray();
+            CollectionAssert.AllItemsAreUnique(shelf);
+            game.Journal(JourneyTab.Alchemy);
+            yield return null;
+            var recipes = GameObject.Find("Page content").GetComponentsInChildren<Image>().Where(p => p.rectTransform.sizeDelta.x == 70).Select(p => p.sprite).ToArray();
+            var made = System.Enum.GetValues(typeof(Formula)).Cast<Formula>().Select(r => shelf[(int)Pharmacy.Made(r)]).ToArray();
+            CollectionAssert.AreEqual(made, recipes, "The furnace and the counter show the same picture of a medicine");
             S.stones = game.Farm.Pharmacy.Stones(Medicine.Gate);
             S.journey.crystals = game.Farm.Pharmacy.Crystals(Medicine.Might) + game.Farm.Pharmacy.Crystals(Medicine.Healing);
             game.ShowMedicine();
@@ -171,6 +179,12 @@ namespace CelestialFarm.Tests
             yield return Press(KeyCode.Escape);
             yield return Press(KeyCode.Y);
             Click("Begin trial");
+            yield return Arrive();
+            yield return Crossed(true);
+            Assert.AreEqual(1, S.journey.gatePills[1], "Walking through the gate costs nothing");
+            yield return Press(KeyCode.Y);
+            Click("Begin trial");
+            yield return Arrive();
             Assert.IsTrue(S.journey.Trial);
             Assert.AreEqual(0, S.journey.gatePills[1]);
         }

@@ -313,7 +313,7 @@ namespace CelestialFarm
             yield return Hold(1.5f);
             yield return Photo("11-Master");
             yield return Hold(2.6f);
-            Say("Toàn cảnh dược cốc: 8 khu đất, 30 ô trồng, 10 nơi sử dụng", 4);
+            Say("Toàn cảnh dược cốc: 8 khu đất, 30 ô trồng, 11 nơi sử dụng", 4);
             yield return Overview();
             yield return Tour(new Vector2(-9.2f, -2.6f), "12-West");
             Click("Wind");
@@ -420,66 +420,41 @@ namespace CelestialFarm
             Controls.FireAssist = false;
             Require(garden.Farm.Alchemy.Result == Batch.Perfect, "Heated the furnace by hand");
             yield return Hold(1);
-            Click("Tab 6");
+            Click("Tab 5");
             yield return Photo("38-Realm");
             yield return Hold(2);
-            Click("Begin trial");
-            Require(garden.State.journey.Trial, "Started a trial");
-            Say("Độ thiên kiếp  ·  Di chuyển khỏi vòng sét", 5);
-            for (int i = 0; i < 3; i++)
-            {
-                yield return new WaitForSeconds(.33f);
-                garden.WalkTo(new Vector2(i % 2 == 0 ? -3.2f : -6.2f, -2.61f));
-                if (i == 0) { yield return new WaitForSeconds(.3f); yield return Photo("39-Trial"); }
-                if (i == 1)
-                {
-                    yield return new WaitForSeconds(.3f);
-                    yield return Photo("53-Storm");
-                    while (!garden.State.journey.trialHit) yield return null;
-                    yield return Photo("54-Lightning");
-                }
-                while (garden.State.journey.trialRound == i + 1) yield return null;
-            }
-            Require(garden.State.level == 21 && !garden.State.journey.Trial, "Won trial");
-            yield return new WaitForSeconds(.5f);
-            yield return Photo("55-Breakthrough");
-            yield return Hold(2);
+            Click("Return to garden");
+            yield return Ascend();
 
             yield return Load(PracticeGarden.Create(61));
             Click("More");
             yield return Hold(.6f);
-            Click("Meet fox");
-            yield return Photo("52-Fox");
+            Click("Ask keeper");
+            yield return Photo("52-Keeper");
             yield return Hold(1.4f);
             Click("Visit service");
             yield return Photo("40-Journal");
-            Click("Tab 7");
-            Click("Path 4");
+            Click("Tab 6");
+            Click("Path 1");
             Click("Choose path");
             for (int k = 0; k < 4; k++) Click("Learn " + k);
-            Say("Năm đạo tu với kỹ năng riêng", 2);
+            Say("Bốn đạo tu với kỹ năng riêng", 2);
             yield return Photo("41-Paths");
             yield return Hold(2);
             Click("Tab 3");
-            Click("Partner 0");
-            Click("Partner 4");
-            Click("Feed 0");
-            yield return Photo("42-Pets");
-            yield return Hold(2.3f);
-            Click("Tab 4");
             Click("Forge 0");
             Click("Forge 1");
             Click("Forge 2");
             yield return Photo("43-Forge");
             yield return Hold(2.1f);
-            Click("Tab 8");
+            Click("Tab 7");
             yield return Photo("44-Awards");
-            Click("Tab 5");
+            Click("Tab 4");
             yield return Photo("45-Events");
             yield return Hold(1.3f);
             Click("Challenge");
             Require(garden.Farm.Battle.BossActive, "Season boss");
-            Say("Trấn thủ mùa xuân  ·  Linh thú cùng chiến đấu", 3.8f);
+            Say("Trấn thủ mùa xuân  ·  Kích hoạt trận pháp để phản công", 3.8f);
             yield return new WaitForSeconds(1);
             yield return Photo("46-Boss");
             garden.Discharge();
@@ -519,6 +494,48 @@ namespace CelestialFarm
             Click("Close");
         }
 
+        // Through the gate to the altar. Every bolt falls on the hero, who only chooses the moment to raise the guard.
+        IEnumerator Ascend()
+        {
+            var trial = garden.Farm.Tribulation;
+            var j = garden.State.journey;
+            Say("Viên mãn và đã có Trúc Cơ Đan: Cổng Độ Kiếp mở ra", 4);
+            yield return Visit(Place.Gate);
+            yield return Photo("39-Gate");
+            yield return Hold(1.7f);
+            garden.ActionAtPlayer();
+            while (garden.Crossing || !garden.Away) yield return null;
+            // Up there the game explains everything itself, in the place where the captions would be.
+            captionLeft = 0;
+            yield return new WaitForSeconds(.75f);
+            yield return Photo("53-Altar");
+            yield return Hold(1.7f);
+            garden.WalkToTrial();
+            while (!j.Trial) yield return null;
+            for (int n = 1; n <= trial.Bolts; n++)
+            {
+                // The first two are held, the last one is met in the very last moment.
+                float raise = n < trial.Bolts ? .52f : .2f;
+                while (j.trialTimer > 1.25f) yield return null;
+                if (n == 1) yield return Photo("54-Gathering");
+                while (j.trialTimer > raise) yield return null;
+                Click("Ward");
+                Require(j.guard > 0, "The guard is up");
+                yield return new WaitForSeconds(.12f);
+                if (n == 2) yield return Photo("55-Guard");
+                while (j.Trial && !j.trialHit) yield return null;
+                if (n == 2) yield return Photo("94-Blocked");
+                while (j.trialHit) yield return null;
+            }
+            Require(garden.State.level == 21 && j.blocked == trial.Bolts, "Withstood the tribulation");
+            yield return new WaitForSeconds(.5f);
+            yield return Photo("95-Breakthrough");
+            while (garden.Away) yield return null;
+            yield return new WaitForSeconds(.8f);
+            yield return Photo("96-Home");
+            yield return Hold(1);
+        }
+
         IEnumerator Walked()
         {
             yield return null;
@@ -547,7 +564,6 @@ namespace CelestialFarm
             for (int i = 0; i < 3; i++) j.disciples[i] = i + 1;
             j.path = PathKind.Sword;
             j.skills = 15;
-            j.party = 1 << (int)Spirit.Tiger;
             j.eventIn = 900;
             sect.threatIn = 60;
             sect.playerX = 2.6f;
@@ -600,12 +616,6 @@ namespace CelestialFarm
             yield return new WaitForSeconds(2);
             yield return Photo("64-Bloom");
             yield return Hold(1);
-            yield return Next(Festival.Visitor);
-            garden.WalkTo(garden.People.Feet(Residents.Beast) + new Vector2(1.7f, .3f));
-            Say("Kỳ ngộ  ·  Thần thú đến kết duyên", 3);
-            yield return Walked();
-            yield return Photo("65-Visitor");
-            yield return Hold(1);
             yield return Next(Festival.Trader);
             garden.WalkTo(garden.People.Feet(0) + new Vector2(.5f, -.55f));
             yield return Walked();
@@ -627,7 +637,7 @@ namespace CelestialFarm
             Controls.FireAssist = false;
             Require(garden.State.journey.contestBest > 0, "The batch was judged");
             yield return Photo("68-Judged");
-            Click("Tab 5");
+            Click("Tab 4");
             yield return Photo("69-Ranking");
             yield return Hold(1.6f);
             Click("Return to garden");

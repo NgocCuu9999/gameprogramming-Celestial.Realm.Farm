@@ -8,26 +8,26 @@ namespace CelestialFarm
         public const int StoryCount = 11;
         public static readonly string[] Speakers = { "Bạch Mi", "Bạch Mi", "Đan sư Liễu", "Lão thợ rèn", "Bạch Mi", "Kiếm khách Vân", "Đan sư Liễu", "Bạch Mi", "Kiếm khách Vân", "Bạch Mi", "Đệ tử An" };
         public static readonly string[] Titles = { "Mầm đầu mùa", "Hàng cây phát sáng", "Lò lửa đầu tiên", "Rèn vật hộ thân",
-            "Kết bạn phương xa", "Thủ hộ bốn mùa", "Vượt cửa Trúc Cơ", "Hạt giống bí ẩn", "Tứ linh quy phục", "Con đường phi thăng", "Một mái nhà" };
+            "Khách phương xa", "Thủ hộ bốn mùa", "Vượt cửa Trúc Cơ", "Hạt giống bí ẩn", "Bốn mùa quy phục", "Con đường phi thăng", "Một mái nhà" };
         public static readonly string[] Lines = {
-            "Cậu còn nhớ cách hái thuốc chứ? Hãy hái cây đã chín ở góc dưới bên phải.",
+            "Con còn nhớ cách hái thuốc chứ? Hãy hái cây đã chín ở góc dưới bên phải.",
             "Gieo Hỏa Linh Chi bên trái sen giữa vườn, rồi tưới cả hàng. Một trận bất kỳ cũng được.",
-            "Mở lò nâng cao. Luyện thành một mẻ. Ngự Linh Hoàn chỉ cần hai cỏ và một nấm.",
+            "Mở lò nâng cao. Luyện thành một mẻ. Ngọc Lộ chỉ cần hai cỏ và hai sen.",
             "Trấn một yêu quái rồi rèn pháp bảo. Ta tặng quặng từ chương trước để con thử tay.",
-            "Cho linh thú ăn ba lần. Mật linh từ đan hoặc linh quả sẽ khiến chúng mau lớn.",
+            "Kỳ ngộ sẽ tự tìm tới cốc. Con hãy đón một lần, hoặc thắp hương ở mục Thiên biến để mời sớm.",
             "Đến mục Thiên biến khi đạt cấp 5. Hãy gọi và hạ một thủ lĩnh mùa.",
-            "Tu đến Luyện Khí viên mãn, luyện hoặc mua Trúc Cơ Đan rồi vượt thiên kiếp. Ta sẽ chờ con ở Trúc Cơ.",
+            "Tu đến Luyện Khí viên mãn, mang Trúc Cơ Đan qua Cổng Độ Kiếp. Đứng vững trên tế đàn mà đỡ sét, đừng nao núng!",
             "Khám phá ít nhất bốn dị chủng. Dược Phổ có giữ lại các manh mối đấy!",
             "Mỗi mùa có một vị trấn thủ. Đánh bại cả bốn để lấy lại ấn giữ núi.",
-            "Mỗi cảnh giới mở một phép mới. Hẹn gặp cậu ở Tiên Đế, sau lần độ kiếp cuối cùng.",
+            "Mỗi cảnh giới mở một phép mới. Ta hẹn gặp con ở Tiên Đế, sau lần độ kiếp cuối cùng.",
             "Xin sư phụ dựng môn phái và giao việc cho cả ba đệ tử. Chúng con sẽ tiếp quản khu vườn!"
         };
         public static readonly string[] Awards = { "Gieo duyên", "Lục trận đồ", "Bách thảo", "Vạn hoa", "Dị chủng toàn thư", "Đan sư",
-            "Sáu tri kỷ", "Cửu vĩ", "Bốn mùa yên bình", "Đại hội", "Thiên kiếp", "Tiên môn", "Dược vương", "Bảy kỳ ngộ" };
+            "Thần binh", "Diệt yêu", "Bốn mùa yên bình", "Đại hội", "Thiên kiếp", "Tiên môn", "Dược vương", "Sáu kỳ ngộ" };
         public static readonly string[] Requirements = {
             "Thu hoạch 10 lần", "Lập đủ sáu trận", "Hái 100 loài", "Hái 203 loài", "Mở 12 dị chủng", "Luyện 3 mẻ hoàn mỹ",
-            "Kết khế ước với cả 6 thú", "Bạch Mi đạt 9 đuôi", "Hạ bốn trấn thủ", "Thắng 1 hội luyện đan",
-            "Né 10 lần sét độ kiếp", "Thành lập tông môn", "Thu cả 227 loài", "Gặp 7 sự kiện"
+            "Rèn một pháp bảo lên bậc 5", "Trừ đại yêu 5 lần", "Hạ bốn trấn thủ", "Thắng 1 hội luyện đan",
+            "Đỡ vững 10 tia lôi kiếp", "Thành lập tông môn", "Thu cả 227 loài", "Gặp 6 sự kiện"
         };
         public static readonly string[] Disciples = { "An", "Nhiên", "Tịnh" };
         public static readonly string[] Duties = { "Nghỉ", "Chăm vườn", "Luyện đan", "Hộ viện" };
@@ -54,7 +54,7 @@ namespace CelestialFarm
                     case 1: return J.learnedArrays != 0;
                     case 2: return J.mixed > 0;
                     case 3: return S.repelled > 0 && Array.Exists(J.forge, v => v > 0);
-                    case 4: return J.fed >= 3;
+                    case 4: return J.eventsSeen != 0;
                     case 5: return J.bossKills > 0;
                     case 6: return S.Peak >= 21;
                     case 7: return Journey.Bits(J.discoveries) >= 4;
@@ -76,7 +76,7 @@ namespace CelestialFarm
             S.stones = Math.Min(FarmState.MaxStones, S.stones + earned);
             S.AddScore(J.chapter * 100);
             if (J.chapter == 1) { S.seeds[1]++; S.seeds[2]++; }
-            if (J.chapter == 2) { Produce.Add(S, 0, 2, 0); Produce.Add(S, 1, 1, 0); }
+            if (J.chapter == 2) { Produce.Add(S, 0, 2, 0); Produce.Add(S, 2, 2, 0); }
             if (J.chapter == 5) J.cores += 2;
             if (J.chapter == 6) Ascension.Grant(S);
             return "Thưởng chương " + J.chapter + "  ·  +" + earned + " nguyên thạch, 2 quặng và 1 hương.";
@@ -92,14 +92,14 @@ namespace CelestialFarm
                 case 3: return Species >= 203;
                 case 4: return Journey.Bits(J.discoveries) == 12;
                 case 5: return J.perfect >= 3;
-                case 6: return J.tame == 63;
-                case 7: return Companions.Level(S, Spirit.Fox) == 9;
+                case 6: return Array.Exists(J.forge, v => v == Armoury.Highest);
+                case 7: return J.raidWins >= 5;
                 case 8: return J.bosses == 15;
                 case 9: return J.contests > 0;
-                case 10: return J.escaped >= 10;
+                case 10: return J.blocked >= 10;
                 case 11: return J.founded;
                 case 12: return Species == Herbs.Count;
-                case 13: return J.eventsSeen == 127;
+                case 13: return J.eventsSeen == Phenomena.Everything;
                 default: return false;
             }
         }
@@ -110,9 +110,9 @@ namespace CelestialFarm
             J.achievements |= 1 << id;
             J.ore += 3;
             J.incense++;
-            J.nectar += 2;
+            S.pills += 2;
             S.AddScore(500);
-            return Awards[id] + "  ·  +3 tinh quặng, 1 hương, 2 mật linh.";
+            return Awards[id] + "  ·  +3 tinh quặng, 1 hương, 2 Hồi Nguyên Đan.";
         }
 
         public string Found()
@@ -150,7 +150,7 @@ namespace CelestialFarm
 
         public void Tick(float seconds)
         {
-            if (!J.founded || J.Trial) return;
+            if (!J.founded || J.within) return;
             J.chores = Math.Max(0, J.chores - seconds);
             if (J.chores > 0) return;
             J.chores = 30;

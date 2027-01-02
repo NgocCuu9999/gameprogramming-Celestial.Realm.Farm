@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    public enum Cue { Click, Seed, Water, Ripe, Harvest, Coin, Magic, Bruise, Level, Win, Lose, Strike, Slay, Thunder, Drink, Crash, Laugh }
+    public enum Cue { Click, Seed, Water, Ripe, Harvest, Coin, Magic, Bruise, Level, Win, Lose, Strike, Slay, Thunder, Drink, Crash, Laugh, Gate, Gather, Guard, Block, Perfect }
     public enum Ambience { None, Rain, Crickets }
 
     public sealed class SoundBus : MonoBehaviour
@@ -146,6 +146,8 @@ namespace CelestialFarm
             const int rate = 44100;
             float seconds = .28f, start = 550, end = 780, noise = 0, gain = .32f;
             int pulses = 1;
+            // Most sounds start with their peak. These two grow until something happens.
+            bool swells = false;
             switch (cue)
             {
                 case Cue.Click: seconds = .08f; start = 990; end = 590; gain = .18f; break;
@@ -165,6 +167,11 @@ namespace CelestialFarm
                 case Cue.Drink: seconds = .8f; start = 520; end = 860; pulses = 3; gain = .24f; break;
                 case Cue.Crash: seconds = .62f; start = 150; end = 46; pulses = 2; noise = 1.3f; gain = .34f; break;
                 case Cue.Laugh: seconds = 1.05f; start = 290; end = 176; pulses = 5; noise = .24f; gain = .34f; break;
+                case Cue.Gate: seconds = 1.1f; start = 130; end = 420; noise = .8f; gain = .28f; swells = true; break;
+                case Cue.Gather: seconds = .8f; start = 210; end = 980; noise = .55f; gain = .24f; swells = true; break;
+                case Cue.Guard: seconds = .30f; start = 620; end = 930; noise = .12f; gain = .22f; break;
+                case Cue.Block: seconds = .42f; start = 360; end = 210; noise = .65f; gain = .34f; break;
+                case Cue.Perfect: seconds = .62f; start = 980; end = 1320; pulses = 2; gain = .30f; break;
             }
             var data = new float[Mathf.RoundToInt(seconds * rate)];
             var random = new System.Random(14);
@@ -177,7 +184,7 @@ namespace CelestialFarm
                 phase += frequency * Mathf.PI * 2 / rate;
                 hiss = Mathf.Lerp(hiss, (float)random.NextDouble() * 2 - 1, .26f);
                 float wave = Mathf.Sin(phase) + .19f * Mathf.Sin(phase * 2.01f) + noise * hiss;
-                float env = Mathf.Min(1, local * 24) * (1 - local) * (1 - local);
+                float env = swells ? local * local * Mathf.Min(1, (1 - local) * 16) : Mathf.Min(1, local * 24) * (1 - local) * (1 - local);
                 data[i] = wave * env * gain;
             }
             var clip = AudioClip.Create(cue.ToString(), data.Length, 1, rate, false);

@@ -9,7 +9,6 @@ namespace CelestialFarm
         readonly GardenController game;
         FarmState S => game.State;
         readonly Text hint, hintTitle;
-        readonly Image guideFox;
         readonly HudButton story, realm, events;
         public RectTransform Panel { get; }
 
@@ -29,15 +28,15 @@ namespace CelestialFarm
             events = Item(7, "Events", Art.SpiritArt(35), "I", "Kỳ ngộ", () => game.Journal(JourneyTab.Events));
             Item(8, "Formations", Art.SpiritArt(44), "Z", "Trận pháp", () => game.Journal(JourneyTab.Formations));
             Item(9, "Alchemy", Art.Symbol(Glyph.Cauldron), "U", "Luyện đan", () => game.Journal(JourneyTab.Alchemy));
-            Item(10, "Pets", Art.SpiritArt(4), "N", "Linh thú", () => game.Journal(JourneyTab.Pets));
+            Item(10, "Relics", Art.SpiritArt(18), "N", "Pháp bảo", () => game.Journal(JourneyTab.Relics));
             Item(11, "Sky details", Art.Symbol(Glyph.Sky), "L", "Thiên thời", () => game.Show(Window.Sky));
 
-            var fox = Ui.Image(Panel, "Meet fox", Art.Pill, 14, 293, 404, 99, Ui.Deep);
-            guideFox = Ui.IconImage(fox.transform, Art.SpiritArt(0), 8, 18, 62);
-            hintTitle = Ui.Label(fox.transform, "", 76, 3, 317, 28, 17, Ui.LightGold, true);
-            hint = Ui.Label(fox.transform, "", 76, 30, 317, 62, 16, Ui.Pale);
+            var advice = Ui.Image(Panel, "Ask keeper", Art.Pill, 14, 293, 404, 99, Ui.Deep);
+            Ui.IconImage(advice.transform, Residents.Face(Residents.Keeper), 6, 15, 68);
+            hintTitle = Ui.Label(advice.transform, "", 76, 3, 317, 28, 17, Ui.LightGold, true);
+            hint = Ui.Label(advice.transform, "", 76, 30, 317, 62, 16, Ui.Pale);
             Ui.Fit(hint, 13);
-            Ui.Bind(fox, () => game.Talk(7));
+            Ui.Bind(advice, () => game.Talk(Residents.Keeper));
             Panel.gameObject.SetActive(false);
         }
 
@@ -56,19 +55,20 @@ namespace CelestialFarm
         void UpdateHint()
         {
             bool danger = S.HasFoes;
-            guideFox.sprite = Art.SpiritArt(Companions.Level(S, Spirit.Fox) == 9 ? 12 : 0);
             hintTitle.color = danger ? Ui.Coral : Ui.LightGold;
             hintTitle.text = danger ? "Yêu quái tới!" : "Bạch Mi";
-            if (S.journey.Trial)
+            if (game.Away)
             {
-                hintTitle.text = "Vượt thiên kiếp";
-                hint.text = "Di chuyển ra ngoài vòng sét. Nhấn F khi cần hồi máu.";
+                hintTitle.text = "Tế Đàn Độ Kiếp";
+                hint.text = S.journey.Trial ? "Chờ vòng sáng khép tới bệ đá rồi nhấn Space. Giơ khiên sát lúc sét giáng thì con không mất chút máu nào." :
+                    game.Farm.Tribulation.Ready ? "Hồi đầy máu rồi bước lên bệ đá, nhấn E để bắt đầu. Mỗi lần thử tốn một viên đan." :
+                    "Xong việc ở đây rồi. Con qua cổng về vườn thôi.";
                 return;
             }
             if (S.journey.raid == RaidPhase.Warning)
             {
                 hintTitle.text = "Đại yêu sắp tới!";
-                hint.text = "Ăn đan, hồi đầy máu rồi đứng cạnh trận pháp nhé. Hạ hết thật nhanh thì vườn mới nguyên vẹn.";
+                hint.text = "Con ăn đan, hồi đầy máu rồi đứng cạnh trận pháp. Hạ hết thật nhanh thì vườn mới nguyên vẹn.";
                 return;
             }
             if (danger && S.journey.raid != RaidPhase.None && !game.Battlefield.InReach && S.health >= game.Farm.Hero.MaxHealth * .35f)
@@ -84,9 +84,9 @@ namespace CelestialFarm
             else if (S.harvests == 0) hint.text = "Nhấp cây hoa trắng để hái. Hoặc đi bằng WASD và nhấn E.";
             else if (game.Farm.Chronicle.Complete) hint.text = "Đã xong mục tiêu chương " + (S.journey.chapter + 1) + ". Mở Tiên lộ để nhận thưởng.";
             else if (S.journey.chapter == 1 && S.journey.learnedArrays == 0) hint.text = "Nhấn Z, chọn Hàng 2 và gieo Liệt Hỏa. Tưới cả ba cây nhé!";
-            else if (game.Farm.Hero.Waiting) hint.text = game.Farm.Ascension.Pills > 0 ? "Có " + Alchemy.GatePill(S.level) + " rồi! Nhấn Y để độ kiếp." :
-                "Cần " + Alchemy.GatePill(S.level) + " để độ kiếp. Luyện ở lò hoặc mua ở quầy đan dược.";
-            else if (S.traitPoints >= 6) hint.text = "Bạn còn " + S.traitPoints + " điểm thuộc tính. Nhấn C để nâng sức mạnh.";
+            else if (game.Farm.Hero.Waiting) hint.text = game.Farm.Ascension.Pills > 0 ? "Có " + Alchemy.GatePill(S.level) + " rồi! Con hãy bước qua Cổng Độ Kiếp ở phía bắc vườn." :
+                "Cần " + Alchemy.GatePill(S.level) + " để mở Cổng Độ Kiếp. Luyện ở lò hoặc mua ở quầy đan dược.";
+            else if (S.traitPoints >= 6) hint.text = "Con còn " + S.traitPoints + " điểm thuộc tính. Nhấn C để nâng sức mạnh.";
             else if (S.result == SeasonResult.FreePlay) hint.text = "Tự do chăm vườn. Nhấn O khi muốn nhận đơn mới.";
             else if (S.StockCount >= 4) hint.text = "Giỏ đã có " + S.StockCount + " cây. Nhấn M để bán và tính vào đơn hàng.";
             else if (S.expansions < Beds.Expansions && S.stones >= Beds.Price(S.expansions) * 1.3f)

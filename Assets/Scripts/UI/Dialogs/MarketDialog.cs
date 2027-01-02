@@ -53,7 +53,7 @@ namespace CelestialFarm
                 pager.Draw(card, "Page", 40, 742, Turn);
             }
             if (Game.NeedsRescue)
-                Ui.Button(card, "Rescue", "Nhận 2 hạt miễn phí từ Bạch Mi", 40, 742, 440, 50, Game.Rescue, Ui.Gold, Ui.Deep, 19, Art.Item(Icon.Fox));
+                Ui.Button(card, "Rescue", "Nhận 2 hạt miễn phí từ Bạch Mi", 40, 742, 440, 50, Game.Rescue, Ui.Gold, Ui.Deep, 19, Residents.Face(Residents.Keeper));
             else
                 Ui.Available(Ui.Button(card, "Sell all", "Bán cả giỏ   +" + Ui.Number(S.StockPrice), 300, 742, 330, 50,
                     () => Game.Sell(-1, 1), Ui.Teal, Ui.Cream, 20, Art.Item(Icon.Basket)), S.StockCount > 0);
@@ -144,7 +144,7 @@ namespace CelestialFarm
                 var item = (Medicine)i;
                 var row = Ui.Rect(card, "Medicine " + i, 40 + 555 * (i % 2), 204 + 99 * (i / 2), 545, 94);
                 Ui.Box(row, 0, 0, 545, 94, item == Medicine.Gate ? Ui.Cream : Ui.Paper, true);
-                Ui.IconImage(row, Picture(item), 10, 10, 74);
+                Ui.IconImage(row, Dose(item), 10, 10, 74);
                 Ui.Fit(Ui.Label(row, shop.Name(item), 96, 4, 290, 30, 20, Ui.Teal, true), 13);
                 Ui.Fit(Ui.Label(row, Owned(item), 390, 4, 144, 30, 15, Ui.Stone, true, TextAnchor.MiddleRight), 11);
                 Ui.Fit(Ui.Label(row, shop.Note(item), 96, 31, 438, 24, 15, Ui.Ink), 11);
@@ -156,9 +156,6 @@ namespace CelestialFarm
             }
         }
 
-        Sprite Picture(Medicine item) => item == Medicine.Gate ? GatePill(S.level) : item == Medicine.Healing ? Art.Item(Icon.Pill) :
-            Art.Symbol(new[] { Glyph.Insight, Glyph.Power, Glyph.Root, Glyph.Meditate, Glyph.Gift, Glyph.Guard, Glyph.Essence, Glyph.Gale }[item - Medicine.Insight]);
-
         // What is left of it, in pills or in time.
         string Owned(Medicine item)
         {
@@ -168,7 +165,6 @@ namespace CelestialFarm
                 case Medicine.Gate: return "Có " + Farm.Ascension.Pills + " viên";
                 case Medicine.Healing: return "Có " + S.pills + " viên";
                 case Medicine.Renewal: return "Có " + j.changes + " viên";
-                case Medicine.Beast: return "Có " + j.nectar + " mật linh";
                 case Medicine.Warding: return Running(j.spectral);
                 case Medicine.Dew: return Running(j.tea);
                 case Medicine.Gale: return Running(j.haste);
@@ -193,7 +189,7 @@ namespace CelestialFarm
                 else Ui.Center(card, open ? "Đã mở" : Ui.Number(Beds.Price(i)) + " nguyên thạch", 470, y, 194, 68, 18, open ? Ui.Teal : Ui.Stone, true);
             }
             Ui.Box(card, 704, 166, 436, 518, Ui.Dark);
-            Ui.IconImage(card, Art.Item(Icon.Fox), 862, 182, 120);
+            Ui.IconImage(card, Residents.Face(Residents.Keeper), 857, 176, 130);
             Ui.Center(card, S.OpenPlots + " / " + Beds.Count + " ô đất", 724, 306, 396, 44, 28, Ui.LightGold, true);
             Ui.Label(card, "Càng nhiều luống, càng nhiều cây lớn cùng lúc. Loài chín sau nhiều giờ nên trồng ở luống xa, chừa luống gần cho loài chín nhanh.",
                 734, 364, 376, 130, 19, Ui.Cream, false, TextAnchor.UpperCenter);

@@ -33,16 +33,8 @@ namespace CelestialFarm
             j.cores = 56;
             j.ore = 85;
             j.incense = 8;
-            j.nectar = 50;
             j.chapter = level == 20 ? 6 : level < 201 ? 7 : 10;
-            j.bond[0] = level == 201 ? 160 : 75;
-            j.tame = level == 20 ? 5 : 63;
-            if (level >= 61)
-            {
-                j.bond[2] = 120;
-                j.party = 1 << (int)Spirit.Tiger;
-                for (int i = 0; i < (level > 61 ? 12 : 3); i++) Lineage.Discover(s, Herbs.Secret + i);
-            }
+            for (int i = 0; i < (level == 20 ? 0 : level == 61 ? 3 : 12); i++) Lineage.Discover(s, Herbs.Secret + i);
             foreach (int k in new[] { 0, 1, 2, 3, 4, 5, 7, 10, 11, 12, 16, 17, 20, 203, 204, 207, 211 })
             {
                 s.seeds[k] = 12;

@@ -71,7 +71,7 @@ namespace CelestialFarm
     public struct Hit
     {
         public Foe foe;
-        public int damage, seed, foxSeed, experience, cores, ore, crystals, bonus;
+        public int damage, seed, experience, cores, ore, crystals, bonus;
         public bool critical, killed, pill;
     }
 
@@ -99,10 +99,10 @@ namespace CelestialFarm
         public float SpawnDelay => Math.Max(22, 30 - .08f * s.level) * (sky.Night ? .7f : 1);
         Journey J => s.journey;
         public bool BossActive => s.foes.Exists(foe => foe.boss > 0);
-        public bool CanSpawn => !Quiet && s.harvests > 0 && !J.Trial && s.foes.Count < Limit && !BossActive &&
+        public bool CanSpawn => !Quiet && s.harvests > 0 && !J.within && s.foes.Count < Limit && !BossActive &&
             J.raid == RaidPhase.None && !Raid.Due(s);
         public int CurrentSeason => sky.Day / Almanac.SeasonDays;
-        public bool CanDuel => s.IsPlaying && !s.HasFoes && s.level >= 5 && !J.Trial && J.raid == RaidPhase.None && J.seasonChallenge != CurrentSeason;
+        public bool CanDuel => s.IsPlaying && !s.HasFoes && s.level >= 5 && !J.within && J.raid == RaidPhase.None && J.seasonChallenge != CurrentSeason;
 
         public Foe Challenge(float x, float y)
         {
@@ -152,7 +152,7 @@ namespace CelestialFarm
         // At the rift the player picks the moment, and what comes out is at least an elite.
         public Foe Lure(float x, float y)
         {
-            if (!s.IsPlaying || s.HasFoes || J.Trial || J.raid != RaidPhase.None) return null;
+            if (!s.IsPlaying || s.HasFoes || J.within || J.raid != RaidPhase.None) return null;
             int roll = s.Dice(100);
             return Spawn(x, y, roll < 60 ? FoeRank.Elite : roll < 90 ? FoeRank.Chief : FoeRank.King);
         }
@@ -263,33 +263,21 @@ namespace CelestialFarm
             return true;
         }
 
+        // The flying swords look for the nearest monster by themselves.
         public bool Assist()
         {
             Hits.Clear();
-            if (!s.IsPlaying || !s.HasFoes || J.assistWait > 0) return false;
-            float nearest = 64, power = 0;
+            if (!s.IsPlaying || J.blades <= 0 || J.assistWait > 0) return false;
+            float nearest = 64;
             int target = -1;
-            bool tiger = J.With(Spirit.Tiger), fire = J.With(Spirit.Phoenix);
-            if (tiger) power += .56f + .09f * Companions.Level(s, Spirit.Tiger);
-            if (J.blades > 0) power += 1.15f;
-            if (J.path == PathKind.Beast && J.techniqueTime > 0) power += 1.2f;
-            if (power <= 0 && !fire) return false;
             for (int i = 0; i < s.foes.Count; i++)
             {
                 float dx = s.foes[i].x - s.playerX, dy = s.foes[i].y - s.playerY, d = dx * dx + dy * dy;
                 if (d < nearest) { nearest = d; target = i; }
             }
             if (target < 0) return false;
-            Foe anchor = s.foes[target];
-            for (int i = s.foes.Count - 1; i >= 0; i--)
-            {
-                var foe = s.foes[i];
-                float dx = anchor.x - foe.x, dy = anchor.y - foe.y;
-                float hit = i == target ? power : 0;
-                if (fire && dx * dx + dy * dy <= 9) hit += .38f + .07f * Companions.Level(s, Spirit.Phoenix);
-                if (hit > 0) Wound(i, (int)(hero.Attack * hit), false);
-            }
-            J.assistWait = J.blades > 0 || (J.path == PathKind.Beast && J.techniqueTime > 0) ? .85f : 2.7f;
+            Wound(target, (int)(hero.Attack * 1.15f), false);
+            J.assistWait = .85f;
             return true;
         }
 
@@ -297,7 +285,7 @@ namespace CelestialFarm
         {
             var foe = s.foes[index];
             foe.health = Math.Max(0, foe.health - damage);
-            var hit = new Hit { foe = foe, damage = damage, critical = critical, seed = -1, foxSeed = -1, killed = foe.health == 0 };
+            var hit = new Hit { foe = foe, damage = damage, critical = critical, seed = -1, killed = foe.health == 0 };
             if (hit.killed)
             {
                 s.foes.RemoveAt(index);
@@ -315,7 +303,6 @@ namespace CelestialFarm
                     Ascension.Grant(s);
                 }
                 Lineage.StrikePlant(s, Lineage.DemonMark, foe.x, foe.y, 3.6f);
-                Companions.Loot(s, foe, ref hit);
                 s.stones = Math.Min(FarmState.MaxStones, s.stones + foe.Stones);
                 s.AddScore(foe.Points);
                 if (s.Chance(.10f + .08f * foe.rank))
@@ -333,14 +320,15 @@ namespace CelestialFarm
             Hits.Add(hit);
         }
 
-        // Returns the damage taken, 0 for a dodge and -1 when nothing happened.
+        // The part of a blow that gets through everything the hero has prepared, no matter whether a monster or the sky strikes.
         public static float Protected(FarmState state)
         {
             var j = state.journey;
-            return (1 - Arrays.Shield(state)) * (j.petGuard > 0 ? .68f : 1) * (j.spectral > 0 ? .72f : 1) *
+            return (1 - Arrays.Shield(state)) * (j.spectral > 0 ? .72f : 1) *
                 (j.fusion > 0 ? .65f : 1) * (1 - .04f * j.Gear(Relic.Mirror)) * (1 - .06f * j.Workers(Job.Guard));
         }
 
+        // Returns the damage taken, 0 for a dodge and -1 when nothing happened.
         public int Touch(Foe foe, float scale = 1, float slow = 0)
         {
             if (!s.IsPlaying || s.grace > 0 || !s.foes.Contains(foe)) return -1;

@@ -5,7 +5,7 @@ using UnityEngine.Tilemaps;
 
 namespace CelestialFarm.Editor
 {
-    // Lays out the valley once: soil grid, places, scenery, walls, lights and the two actors.
+    // Lays out the valley and the altar above the clouds once: soil grid, places, scenery, walls, lights and the two actors.
     // The saved scene is what the game uses, so everything can be moved by hand in the Editor afterwards.
     static class GardenScene
     {
@@ -37,6 +37,7 @@ namespace CelestialFarm.Editor
             Trees();
             Edges();
             Walls();
+            Summit();
             Actors(map, landscape);
         }
 
@@ -127,7 +128,8 @@ namespace CelestialFarm.Editor
             Light(house, -.3f, 1.35f, Lantern, 2.2f);
 
             Place(Prop("BangDonHang", -8.3f, 3.75f, 1.6f, .35f), CelestialFarm.Place.Orders, new Rect(-1, 0, 2, 2.05f), new Vector2(0, -.65f));
-            Prop("GianPhoi", -5.75f, 4.05f, 2.3f, .3f);
+            const float ahead = .7f;
+            Place(Gate(Tribulation.GardenX, Tribulation.GardenY + ahead, 1), CelestialFarm.Place.Gate, new Rect(-1.15f, 0, 2.3f, 2.6f), new Vector2(0, -ahead));
             var globe = Prop("NhatQuy", -3.2f, 3.75f, 1.2f, .4f);
             Place(globe, CelestialFarm.Place.Sundial, new Rect(-.8f, 0, 1.6f, 2), new Vector2(0, -.65f));
             Light(globe, 0, 1.3f, Jade, .8f, true);
@@ -176,6 +178,64 @@ namespace CelestialFarm.Editor
             Move(incense, 0, .95f, Motion.Steam, .7f);
         }
 
+        // The frame has a round opening. The storm turns behind it, so the swirl is a picture of its own.
+        static GameObject Gate(float x, float y, float size)
+        {
+            const float middle = 1.346f, room = .84f;
+            var gate = Prop("CongDoKiep", x, y, 1.9f, .3f);
+            gate.transform.localScale = Vector3.one * size;
+            Move(gate, 0, middle, Motion.Spin);
+            var spin = gate.GetComponentInChildren<Ornament>();
+            var swirl = Prop("XoayLoiKiep", 0, 0).GetComponent<SpriteRenderer>();
+            swirl.sortingOrder = Art.Depth(y) - 1;
+            swirl.transform.SetParent(spin.transform, false);
+            swirl.transform.localScale = Vector3.one * room;
+            swirl.transform.localPosition = new Vector3(0, -swirl.sprite.bounds.size.y / 2 * room, 0);
+            Light(gate, 0, middle, Violet, 1.9f, true);
+            var portal = gate.AddComponent<Portal>();
+            portal.swirl = swirl;
+            portal.spin = spin;
+            portal.glow = gate.GetComponentInChildren<LightSpot>();
+            return gate;
+        }
+
+        // Another painting far beside the garden: a terrace above the clouds with the altar, six pillars and the way back.
+        static void Summit()
+        {
+            var garden = scenery;
+            scenery = new GameObject("Tribulation altar").transform;
+            var sky = new GameObject("Summit background", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            sky.transform.SetParent(scenery);
+            sky.transform.position = Landscape.Summit;
+            sky.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Resources/Art/Summit.png");
+            if (!sky.sprite) throw new BuildFailedException("Backdrop import failed for Summit");
+            sky.sortingOrder = -200;
+            Art.Size(sky, new Vector2(Landscape.Width, Landscape.Height));
+
+            Place(Gate(57.55f, 1.3f, .9f), CelestialFarm.Place.Return, new Rect(-1.1f, 0, 2.2f, 2.4f), new Vector2(0, -.6f), 2.2f);
+            var dais = new GameObject("Dais");
+            dais.transform.SetParent(scenery);
+            dais.transform.position = new Vector3(Tribulation.AltarX, Tribulation.AltarY, 0);
+            Place(dais, CelestialFarm.Place.Dais, new Rect(-1.25f, -.7f, 2.5f, 1.4f), Vector2.zero, 1.35f);
+
+            var view = scenery.gameObject.AddComponent<ThunderAltar>();
+            view.eye = new GameObject("Eye of the storm").transform;
+            view.eye.SetParent(scenery);
+            view.eye.position = new Vector3(Landscape.Summit.x, Landscape.Summit.y + 3.85f, 0);
+            // Clockwise from the back right, so the light walks once around the hero.
+            var spots = new[] { (62.15f, 1.85f), (63.45f, 1.12f), (63.9f, -.6f), (62.64f, -1.66f), (57.36f, -1.66f), (56.1f, -.6f) };
+            view.pillars = new SpriteRenderer[spots.Length];
+            for (int i = 0; i < spots.Length; i++)
+            {
+                view.pillars[i] = Prop("LoiTru", spots[i].Item1, spots[i].Item2).GetComponent<SpriteRenderer>();
+                view.pillars[i].transform.localScale = Vector3.one * .8f;
+            }
+            // The seasons of the garden do not reach up here.
+            var plain = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            foreach (var picture in scenery.GetComponentsInChildren<SpriteRenderer>()) picture.sharedMaterial = plain;
+            scenery = garden;
+        }
+
         // Whoever is killed wakes up in front of it.
         static void Altar()
         {
@@ -213,6 +273,7 @@ namespace CelestialFarm.Editor
             Prop("ToOng", -11.95f, 2.75f, .9f, .3f);
             Prop("ThungNuoc", -11.25f, 2.3f, .8f, .3f);
             Prop("XeCutKit", 7.9f, -5.75f, 1.5f, .35f);
+            Prop("GianPhoi", 5.6f, -6.05f, 2.3f, .3f);
             Prop("VoRuou", -.85f, -6.6f, .7f, .3f);
             Prop("ThungNuoc", -.35f, -6.1f, .8f, .3f);
             Prop("BanDa", -2.05f, -6.75f, 1.7f, .35f);

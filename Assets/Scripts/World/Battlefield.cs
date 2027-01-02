@@ -150,7 +150,6 @@ namespace CelestialFarm
                 if (hit.crystals > 0) loot += "  ·  +" + hit.crystals + " linh tinh";
                 loot += "  ·  +" + hit.cores + " yêu đan";
                 if (hit.ore > 0) loot += "  ·  +" + hit.ore + " quặng";
-                if (hit.foxSeed >= 0) loot += "  ·  Bạch Mi nhặt " + Herbs.All[hit.foxSeed].Name;
                 if (hit.foe.boss > 0) loot += farm.Hero.AtPeak ? "  ·  +1 hương" : "  ·  +1 " + Alchemy.GatePill(farm.State.level);
                 if (hit.seed >= 0) loot += "  ·  1 hạt " + Herbs.All[hit.seed].Name;
                 if (hit.pill) loot += "  ·  1 đan hồi phục";

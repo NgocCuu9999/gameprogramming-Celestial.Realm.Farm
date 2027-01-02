@@ -42,6 +42,10 @@ namespace CelestialFarm
         }
 
         protected static Sprite GatePill(int level) => Art.SpiritArt(50 + Mathf.Clamp(Ascension.Gate(level), 0, Ascension.Gates - 1));
+        static readonly Glyph[] Doses = { Glyph.Insight, Glyph.Power, Glyph.Root, Glyph.Meditate, Glyph.Guard, Glyph.Essence, Glyph.Gale };
+        // The same medicine has the same picture at the furnace and at the counter.
+        protected Sprite Dose(Medicine item) => item == Medicine.Gate ? GatePill(S.level) : item == Medicine.Healing ? Art.Item(Icon.Pill) :
+            Art.Symbol(Doses[item - Medicine.Insight]);
 
         // The five ranks and the four newer groups. The book and the market sort their herbs the same way.
         protected static readonly string[] Shelves = { "Tất cả", "Phàm", "Linh", "Huyền", "Địa", "Thiên", "Trà", "Quả", "Thủy", "Dị chủng" };

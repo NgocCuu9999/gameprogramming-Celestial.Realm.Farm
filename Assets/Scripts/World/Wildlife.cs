@@ -16,16 +16,11 @@ namespace CelestialFarm
         }
 
         Animal[] animals;
-        SpriteRenderer fox;
         GardenController game;
 
         public void Init(GardenController controller)
         {
             game = controller;
-            // Bạch Mi waits in front of the herb house.
-            var den = new Vector2(-10.05f, 4.05f);
-            Art.Place(transform, "Shadow", Art.Shadow, den, new Vector2(.94f, .24f), 5, Ui.Alpha(Ui.Deep, .43f));
-            fox = Art.Place(transform, "Bạch Mi", Art.Item(Icon.Fox), den, Vector2.one * 1.15f, Art.Depth(den.y));
             var yard = new Rect(-11.9f, -5.2f, 1.6f, 1.6f);
             var pond = new Rect(12.5f, -4.4f, 1.3f, 8.6f);
             animals = new[]
@@ -57,7 +52,6 @@ namespace CelestialFarm
         {
             if (animals == null || game.Paused) return;
             var sky = game.Farm.Sky;
-            fox.transform.localPosition = new Vector3(-10.05f, 4.49f + .028f * Mathf.Sin(game.State.played * 3.3f), 0);
             bool sleep = sky.Night || sky.Season == Season.Winter || sky.Raining;
             foreach (var a in animals)
             {

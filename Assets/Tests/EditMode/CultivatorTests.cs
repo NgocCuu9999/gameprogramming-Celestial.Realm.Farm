@@ -29,12 +29,9 @@ namespace CelestialFarm.Tests
             if (farm.Hero.Waiting)
             {
                 Ascension.Grant(s);
-                farm.Ascension.Start();
-                for (int i = 0; i < 12 && s.journey.Trial; i++)
-                {
-                    if (!s.journey.trialHit) s.playerX = -s.playerX;
-                    farm.Ascension.Tick(3);
-                }
+                Assert.IsTrue(farm.Tribulation.Enter() && farm.Tribulation.Start());
+                TribulationTests.Withstand(farm, .2f);
+                farm.Tribulation.Leave();
             }
             Assert.AreEqual(before + 1, s.level);
         }
@@ -348,8 +345,7 @@ namespace CelestialFarm.Tests
             farm.Hero.Gain(Cultivator.Need(20) + 50);
             Assert.AreEqual(20, s.level);
             Assert.IsTrue(farm.Hero.Waiting);
-            farm.Ascension.Start();
-            Assert.IsFalse(s.journey.Trial);
+            Assert.IsFalse(farm.Tribulation.Enter());
             NextLevel();
             Assert.AreEqual(21, s.level);
             Assert.AreEqual(trials + 1, s.journey.breakthroughs);

@@ -261,7 +261,7 @@ namespace CelestialFarm.Tests
                 for (int step = 0; step < 900; step++)
                 {
                     farm.Tick((float)random.NextDouble() * 9);
-                    switch (random.Next(22))
+                    switch (random.Next(23))
                     {
                         case 0: farm.Market.Buy(random.Next(Herbs.Count + 1) % s.OpenHerbs, random.Next(6)); break;
                         case 1: farm.Market.Sell(random.Next(-1, 9), random.Next(4)); break;
@@ -282,8 +282,9 @@ namespace CelestialFarm.Tests
                         case 16: farm.Raid.Call(); break;
                         case 17: Raid.Mend(s, random.Next(-1, 31)); break;
                         case 18: if (random.Next(5) == 0) Raid.MendAll(s); break;
-                        case 19: farm.Pharmacy.Buy((Medicine)random.Next(-1, 11), random.Next(2) == 0); break;
-                        case 20: farm.Ascension.Start(); break;
+                        case 19: farm.Pharmacy.Buy((Medicine)random.Next(-1, Pharmacy.Count + 1), random.Next(2) == 0); break;
+                        case 20: if (!farm.Tribulation.Enter() && !farm.Tribulation.Start()) farm.Tribulation.Leave(); break;
+                        case 21: farm.Tribulation.Guard(); break;
                         default: farm.Field.Interact(random.Next(-1, 31)); break;
                     }
                     if (s.result == SeasonResult.Lost) s.Recover();

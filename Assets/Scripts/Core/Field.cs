@@ -6,6 +6,7 @@ namespace CelestialFarm
     public sealed class Field
     {
         public const int WindDelay = 10, RainDelay = 15, SowDelay = 8, WindLevel = 2, RainLevel = 3, SowLevel = 5;
+        public const float FruitHeals = .15f;
         readonly FarmState s;
         readonly Almanac sky;
         readonly Cultivator hero;
@@ -26,8 +27,7 @@ namespace CelestialFarm
         {
             var j = s.journey;
             return sky.Growth(Herbs.All[kind]) * hero.GrowthFactor * (s.buffs[(int)Brew.Bloom] > 0 ? 1.5f : 1) *
-                (j.festival == Festival.Bloom ? 1.65f : 1) * (j.With(Spirit.Dragon) ? 1.12f + .02f * Companions.Level(s, Spirit.Dragon) : 1) *
-                (j.haste > 0 ? 4 : 1) * (j.path == PathKind.Wood && j.techniqueTime > 0 ? 2 : 1) *
+                (j.festival == Festival.Bloom ? 1.65f : 1) * (j.haste > 0 ? 4 : 1) * (j.path == PathKind.Wood && j.techniqueTime > 0 ? 2 : 1) *
                 (Lineage.Water(kind) && sky.Raining ? 1.4f : 1);
         }
         public double Remaining(Plot plot) => plot.kind < 0 ? 0 : (Herbs.All[plot.kind].Seconds - plot.elapsed) / Rate(plot.kind);
@@ -114,6 +114,8 @@ namespace CelestialFarm
             var herb = Herbs.All[plot.kind];
             int amount = s.Chance(hero.DoubleHarvest) ? 2 : 1;
             Lineage.Gather(plot, amount);
+            // A spirit fruit is eaten on the spot.
+            if (Lineage.Fruit(plot.kind)) hero.Heal(FruitHeals * hero.MaxHealth * amount);
             s.grown[plot.kind] += amount;
             s.harvests++;
             LastAmount += amount;

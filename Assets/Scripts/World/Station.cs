@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    public enum Place { Shop, Orders, Sundial, Stele, Furnace, Spring, Pavilion, Dummy, Rift, Altar }
+    // The last two stand beyond the gate, on the ground of the tribulation.
+    public enum Place { Shop, Orders, Sundial, Stele, Furnace, Spring, Pavilion, Dummy, Rift, Altar, Gate, Dais, Return }
 
     // A thing in the garden that can be used. The scene decides where it stands, this decides what it is called.
     public sealed class Station : MonoBehaviour
@@ -16,19 +17,23 @@ namespace CelestialFarm
         float wobble;
         Sprite whole;
         public bool Broken { get; private set; }
+        // A gate that leads nowhere for now. It can still be asked what is missing.
+        public bool Shut { get; set; }
 
         static readonly string[] Names =
         {
             "Dược Các", "Bảng Đơn Hàng", "Hồn Thiên Nghi", "Bia Cảnh Giới", "Lò Luyện Đan", "Linh Tuyền", "Đình Tọa Thiền", "Mộc Nhân", "Khe Yêu Khí",
-            "Tế Đàn Hồi Sinh"
+            "Tế Đàn Hồi Sinh", "Cổng Độ Kiếp", "Tế Đàn Độ Kiếp", "Cổng Về Vườn"
         };
         static readonly string[] Actions =
         {
-            "Mua bán", "Xem đơn", "Xem thiên thời", "Nâng thuộc tính", "Luyện đan", "Uống hồi máu", "Tọa thiền", "Luyện đòn", "Dụ yêu quái", "Xem tế đàn"
+            "Mua bán", "Xem đơn", "Xem thiên thời", "Nâng thuộc tính", "Luyện đan", "Uống hồi máu", "Tọa thiền", "Luyện đòn", "Dụ yêu quái", "Xem tế đàn",
+            "Bước vào", "Độ kiếp", "Về vườn"
         };
 
         public string Name => Names[(int)place];
-        public string Action => Broken ? "Dựng lại lò" : Actions[(int)place];
+        public string Action => Broken ? "Dựng lại lò" : Shut ? "Xem cổng" : Actions[(int)place];
+        public bool Beyond => place >= Place.Dais;
         public Vector2 Position => transform.position;
         public Vector2 Spot => Position + stand;
         public Vector2 Top => Position + new Vector2(0, label);

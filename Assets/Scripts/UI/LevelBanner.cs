@@ -75,7 +75,7 @@ namespace CelestialFarm
         }
 
         static string Benefit(int kind) => Lineage.Tea(kind) ? "hái xong dễ lên phẩm trong 90 giây" :
-            Lineage.Fruit(kind) ? "mỗi quả cho 1 mật linh để nuôi thú" : "lớn nhanh dưới mưa, hái xong tăng 30% tu vi";
+            Lineage.Fruit(kind) ? "hái xong hồi 15% sinh lực" : "lớn nhanh dưới mưa, hái xong tăng 30% tu vi";
 
         public void Hide()
         {

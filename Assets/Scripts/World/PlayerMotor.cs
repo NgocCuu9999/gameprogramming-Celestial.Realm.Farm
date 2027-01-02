@@ -29,23 +29,39 @@ namespace CelestialFarm
             body = GetComponent<Rigidbody2D>();
             var start = Limit(new Vector2(state.playerX, state.playerY));
             // A saved position may lie inside furniture that was moved in the scene since.
-            if (!ways.Free(start)) start = new Vector2(-3.2f, -2.6f);
-            body.position = start;
-            transform.position = start;
+            if (!state.journey.within && !ways.Free(start)) start = new Vector2(-3.2f, -2.6f);
+            Stand(start);
             bodyArt.sprite = Art.Hero(0, 0);
             Art.Place(transform, "Foot shadow", Art.Shadow, Vector2.zero, new Vector2(.72f, .21f), 18, Ui.Alpha(Ui.Deep, .54f));
         }
 
-        public static Vector2 Limit(Vector2 point)
+        // The garden is a rectangle. Around the altar lies an open round terrace with an abyss behind its edge.
+        public Vector2 Limit(Vector2 point)
         {
+            if (farm.journey.within)
+            {
+                var size = new Vector2(Tribulation.Wide, Tribulation.Deep);
+                var centre = new Vector2(Tribulation.AltarX, Tribulation.AltarY);
+                return centre + Vector2.ClampMagnitude((point - centre) / size, 1) * size;
+            }
             point.x = Mathf.Clamp(point.x, -12.1f, 13.2f);
             point.y = Mathf.Clamp(point.y, -6.05f, 5.4f);
             return point;
         }
 
+        // Puts the hero somewhere else at once, facing the player.
+        public void Stand(Vector2 at)
+        {
+            Stop();
+            transform.position = at;
+            body.position = at;
+            destination = at;
+            direction = 0;
+        }
+
         public void WalkTo(Vector2 target)
         {
-            path = walkway.Find(Position, Limit(target));
+            path = farm.journey.within ? new List<Vector2> { Limit(target) } : walkway.Find(Position, Limit(target));
             input = Vector2.zero;
             corner = 0;
             pathTime = 1;
@@ -85,6 +101,9 @@ namespace CelestialFarm
         }
         public void Push(Vector2 from) => push = (Position - from).normalized * 7;
 
+        // Walls stop the hero in the garden. The edge of the terrace has none.
+        Vector2 Step(Vector2 way) => farm.journey.within ? Limit(Position + way) : Position + way;
+
         void FixedUpdate()
         {
             if (!body || paused) return;
@@ -99,12 +118,12 @@ namespace CelestialFarm
             }
             if (push.sqrMagnitude > .1f)
             {
-                body.MovePosition(Position + push * dt);
+                body.MovePosition(Step(push * dt));
                 push = Vector2.Lerp(push, Vector2.zero, 10 * dt);
             }
             else if (travel.sqrMagnitude > 0)
             {
-                body.MovePosition(Position + travel);
+                body.MovePosition(Step(travel));
                 if (Mathf.Abs(travel.x) > Mathf.Abs(travel.y)) direction = 1;
                 else direction = travel.y > 0 ? 2 : 0;
                 bodyArt.flipX = direction == 1 && travel.x < 0;

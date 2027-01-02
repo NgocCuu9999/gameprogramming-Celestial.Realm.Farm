@@ -5,12 +5,14 @@ namespace CelestialFarm
     // Draw without replacement so every event can be seen before a repeat.
     public sealed class Phenomena
     {
+        // All kinds as one mask. The invasion is the last of them and stays away from beginners.
+        public const int Kinds = (int)Festival.Invasion, Everything = (1 << Kinds) - 1;
         public static readonly string[] Names = { "Bình yên", "Huyết Nguyệt", "Thiên Thạch", "Thương nhân thần bí",
-            "Linh Khí Bạo Phát", "Thần Thú Giáng Lâm", "Đại Hội Luyện Đan", "Ma Khí Xâm Nhập" };
+            "Linh Khí Bạo Phát", "Đại Hội Luyện Đan", "Ma Khí Xâm Nhập" };
         public static readonly string[] Notes = {
             "Dược cốc đang yên ổn. Kỳ ngộ kế tiếp sẽ tự tới, bạn cũng có thể thắp hương để mời sớm.", "Quái mạnh, rơi thêm yêu đan. Tưới cây để đón ánh trăng đỏ.",
             "Thiên thạch rơi gần sân. Đến gần nhặt tinh quặng.", "Pháp bảo có ấn Vân Du mạnh hơn một bậc khi trang bị, kể cả khi đã rèn tối đa. Mỗi món mua một lần.",
-            "Cây lớn nhanh hơn 65%, dễ lên phẩm và có hạt lai.", "Một linh thú muốn kết duyên miễn phí. Chọn thu phục trước khi hết giờ.",
+            "Cây lớn nhanh hơn 65%, dễ lên phẩm và có hạt lai.",
             "Ba đan sư đã nộp bài. Mẻ đan luyện tay tốt nhất của bạn sẽ được chấm điểm và xếp hạng cùng họ.",
             "Hạ ba yêu quái trước khi hết giờ để nhận thưởng. Mỗi đợt sau đến nhanh hơn."
         };
@@ -28,7 +30,7 @@ namespace CelestialFarm
 
         public bool Begin(Festival kind)
         {
-            if (!S.IsPlaying || J.Trial || J.raid != RaidPhase.None || J.festival != Festival.None || kind <= Festival.None || kind > Festival.Invasion) return false;
+            if (!S.IsPlaying || J.within || J.raid != RaidPhase.None || J.festival != Festival.None || kind <= Festival.None || kind > Festival.Invasion) return false;
             J.festival = kind;
             J.eventBag |= 1 << ((int)kind - 1);
             J.eventLeft = Duration(kind);
@@ -37,14 +39,9 @@ namespace CelestialFarm
             J.eventsSeen |= 1 << ((int)kind - 1);
             if (kind == Festival.Trader)
             {
-                J.rareItem = S.Dice(Companions.Relics.Length);
-                for (int n = 0; n < Companions.Relics.Length && J.Marked(J.rareItem); n++)
-                    J.rareItem = (J.rareItem + 1) % Companions.Relics.Length;
-            }
-            if (kind == Festival.Visitor)
-            {
-                J.visitor = 1 + S.Dice(5);
-                for (int n = 0; n < 5 && J.Has((Spirit)J.visitor); n++) J.visitor = J.visitor % 5 + 1;
+                int relics = Armoury.Names.Length;
+                J.rareItem = S.Dice(relics);
+                for (int n = 0; n < relics && J.Marked(J.rareItem); n++) J.rareItem = (J.rareItem + 1) % relics;
             }
             if (kind == Festival.Invasion) S.threatIn = 1;
             return true;
@@ -52,7 +49,7 @@ namespace CelestialFarm
 
         public string Invite()
         {
-            if (!S.IsPlaying || J.Trial || J.raid != RaidPhase.None || J.festival != Festival.None || S.harvests == 0)
+            if (!S.IsPlaying || J.within || J.raid != RaidPhase.None || J.festival != Festival.None || S.harvests == 0)
                 return "Chưa thể thắp hương lúc này.";
             if (J.incense == 0 && J.cores < 2) return "Cần một nén hương hoặc hai yêu đan.";
             if (J.incense > 0) J.incense--; else J.cores -= 2;
@@ -62,11 +59,12 @@ namespace CelestialFarm
 
         void Draw()
         {
-            if (J.eventBag == 127) J.eventBag = 0;
-            int available = 127 & ~J.eventBag;
-            if (S.level < 3 && (available & 63) != 0) available &= 63;
+            const int peaceful = Everything >> 1;
+            if (J.eventBag == Everything) J.eventBag = 0;
+            int available = Everything & ~J.eventBag;
+            if (S.level < 3 && (available & peaceful) != 0) available &= peaceful;
             int choice = S.Dice(Journey.Bits(available));
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < Kinds; i++)
                 if ((available & (1 << i)) != 0 && choice-- == 0) { Begin((Festival)(i + 1)); return; }
         }
 
@@ -79,15 +77,6 @@ namespace CelestialFarm
             J.ore += 6;
             J.incense++;
             return "Thiên thạch  ·  +6 tinh quặng và 1 nén hương.";
-        }
-
-        public string Visit()
-        {
-            if (!S.IsPlaying || J.festival != Festival.Visitor || (J.stockFlags & 1) != 0) return "Chưa có linh thú ghé thăm.";
-            J.stockFlags |= 1;
-            if (!J.Has((Spirit)J.visitor)) return f.Pets.Tame((Spirit)J.visitor);
-            J.nectar += 5;
-            return "Linh thú tặng bạn 5 mật linh.";
         }
 
         public string Trade(int index)
@@ -106,8 +95,8 @@ namespace CelestialFarm
                 int i = J.rareItem;
                 J.enchanted |= 1 << i;
                 J.forge[i] = Math.Max(J.forge[i], 1);
-                if (Journey.Bits(J.equipped) < 3) J.equipped |= 1 << i;
-                return Companions.Relics[i] + " đã có ấn Vân Du. Mở Pháp bảo để xem.";
+                if (Journey.Bits(J.equipped) < Armoury.Slots) J.equipped |= 1 << i;
+                return Armoury.Names[i] + " đã có ấn Vân Du. Mở Pháp bảo để xem.";
             }
             return "Đã nhận hàng của Vân Du.";
         }
@@ -119,7 +108,7 @@ namespace CelestialFarm
             J.tea = Math.Max(0, J.tea - seconds);
             J.focus = Math.Max(0, J.focus - seconds);
             J.spectral = Math.Max(0, J.spectral - seconds);
-            if (J.Trial || S.harvests == 0 || J.raid != RaidPhase.None) return;
+            if (J.within || S.harvests == 0 || J.raid != RaidPhase.None) return;
             if (J.festival == Festival.None)
             {
                 // The great demons go first. They wait for a running event, and the next event waits for them.

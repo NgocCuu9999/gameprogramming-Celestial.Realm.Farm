@@ -12,6 +12,7 @@ namespace CelestialFarm
         void Realm()
         {
             var a = Farm.Ascension;
+            var trial = Farm.Tribulation;
             bool peak = Farm.Hero.AtPeak;
             bool complete = Cultivator.Complete(S.level);
             int gate = Ascension.Gate(S.level);
@@ -21,7 +22,7 @@ namespace CelestialFarm
             if (!peak) Layers(complete);
             string tried = Ui.Number(S.exp) + " / " + Ui.Number(Cultivator.Need(S.level));
             string next = peak ? "Đã lên tới đỉnh. Mở Tông môn để nhận đệ tử." : Farm.Hero.Waiting ?
-                "Đầy tu vi   ·   Dự trữ " + Ui.Number(J.gateReserve) + "   ·   " + a.Waves + " đợt lôi kiếp" :
+                "Đầy tu vi   ·   Dự trữ " + Ui.Number(J.gateReserve) + "   ·   Lôi kiếp có " + trial.Bolts + " tia sét" :
                 "Tu vi " + tried + "   ·   " + (complete ? "Tích đầy để độ kiếp vào " + Cultivator.Realm(S.level + 1) : "Viên mãn ở cấp " + (gate + 1) * Cultivator.RealmLevels);
             Line(next, 148, peak ? 57 : 78, 548, peak ? 42 : 34, 18, false, Ui.Cream);
             Line(peak ? "Bạn có thể tiếp tục chơi tự do." : "Có " + a.Pills + " " + Alchemy.GatePill(S.level) +
@@ -29,11 +30,7 @@ namespace CelestialFarm
             if (peak) Act("Go sect", "Tông môn", 715, 54, 246, () => Go(JourneyTab.Sect), true, true);
             else
             {
-                Act("Begin trial", "Bắt đầu độ kiếp", 715, 23, 246, () => {
-                    string text = a.Start();
-                    // A live trial immediately shows its own countdown and instructions.
-                    Say(J.Trial ? null : text, J.Trial);
-                }, a.Ready, true);
+                Act("Begin trial", J.Trial ? "Đang độ kiếp" : J.within ? "Bước lên tế đàn" : "Đến Cổng Độ Kiếp", 715, 23, 246, Game.WalkToTrial, trial.Ready, true);
                 Act("Make gate pill", "Luyện đan", 715, 88, 118, () => { recipe = Formula.Ascent; Go(JourneyTab.Alchemy); });
                 Act("Buy gate pill", "Mua đan", 843, 88, 118, Game.ShowMedicine);
             }
@@ -109,10 +106,10 @@ namespace CelestialFarm
         void Paths()
         {
             var a = Farm.Ascension;
-            for (int i = 0; i < 5; i++)
+            for (int i = 1; i < Ascension.Paths.Length; i++)
             {
-                var path = (PathKind)(i + 1);
-                Choose("Path " + i, Ascension.Paths[i+1], i * 200, 0, 190, selectedPath == path, () => { selectedPath = path; Redraw(); }, 60);
+                var path = (PathKind)i;
+                Choose("Path " + (i - 1), Ascension.Paths[i], (i - 1) * 249, 0, 243, selectedPath == path, () => { selectedPath = path; Redraw(); }, 60);
             }
             Paper(0, 78, 990, 108, true);
             int p = (int)selectedPath - 1;

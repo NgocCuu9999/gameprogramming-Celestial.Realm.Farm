@@ -45,7 +45,7 @@ namespace CelestialFarm
             new Herb("Hướng Dương Hoa", "Theo mặt trời, tích dương khí", 52, 123, 180, 79, 118, 0, 1, 0, false),
             new Herb("Băng Tâm Thảo", "Một mảnh lòng băng, trấn tâm hỏa", 225, 540, 1200, 320, 480, 1, 3, 0, false),
             new Herb("Tuyết Liên", "Sen tuyết, chữa nội thương", 955, 2280, 7200, 1260, 1890, 2, 3, 7, false),
-            new Herb("Thảo Mai", "Dâu đất, linh thú rất thích", 41, 98, 120, 63, 95, 0, 0, 0, false),
+            new Herb("Thảo Mai", "Dâu đất, hái một quả lại muốn hái thêm", 41, 98, 120, 63, 95, 0, 0, 0, false),
             new Herb("Tam Thất", "Kim bất hoán, trị thương", 275, 655, 1440, 385, 575, 1, 2, 1, false),
             new Herb("Huyết Cao Lương", "Cao lương đỏ, cất linh tửu", 57, 136, 180, 86, 130, 0, 2, 6, false),
             new Herb("Lam Chung Hoa", "Chuông lam, gió qua nghe tiếng", 51, 121, 150, 78, 117, 0, 0, 0, false),

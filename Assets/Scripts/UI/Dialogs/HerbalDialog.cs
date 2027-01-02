@@ -78,7 +78,7 @@ namespace CelestialFarm
             Ui.Center(card, Herbs.Name(herb.Rank) + (secret ? "   ·   Dị chủng" : "   ·   Cấp " + Herbs.LevelOf(kind)), x + 14, 306, w - 28, 28, 18, Ui.Ink, true);
             string description = secret ? "Cách lai   ·   " + Lineage.Hints[kind - Herbs.Secret] :
                 Lineage.Tea(kind) ? "Sơn trà   ·   Tăng cơ hội hái phẩm cao trong 90 giây." :
-                Lineage.Fruit(kind) ? "Linh quả   ·   Mỗi quả cho 1 mật linh để nuôi thú." :
+                Lineage.Fruit(kind) ? "Linh quả   ·   Hái xong hồi 15% sinh lực." :
                 Lineage.Water(kind) ? "Thủy sinh   ·   Lớn nhanh dưới mưa. Hái xong tăng 30% tu vi trong 60 giây." : herb.Note;
             Ui.Fit(Ui.Center(card, description, x + 24, 334, w - 48, 50, 17, Ui.Stone), 13);
             string season = (herb.Season == Season.Any ? "Quanh năm" : "Mùa " + Herbs.Name(herb.Season)) + (herb.Night ? ", ưa đêm" : "");

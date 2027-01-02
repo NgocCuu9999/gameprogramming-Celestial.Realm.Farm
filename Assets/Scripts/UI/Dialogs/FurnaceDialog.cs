@@ -6,8 +6,6 @@ namespace CelestialFarm
     // Harvested herbs become medicine at the furnace on the plaza.
     public sealed class FurnaceDialog : Dialog
     {
-        static readonly Glyph[] Icons = { Glyph.Insight, Glyph.Power, Glyph.Root, Glyph.Essence };
-
         public FurnaceDialog(GardenController game) : base(game) { }
 
         protected override void Build(string notice)
@@ -19,7 +17,7 @@ namespace CelestialFarm
                 int i = (int)brew, need = Furnace.Amount(brew), have = Farm.Furnace.Available(brew);
                 float y = 112 + 112 * i;
                 Ui.Box(card, 40, y, 920, 102, Ui.Paper, true);
-                Ui.IconImage(card, Art.Symbol(Icons[i]), 54, y + 12, 78);
+                Ui.IconImage(card, Dose(Pharmacy.Made(brew)), 54, y + 12, 78);
                 Ui.Label(card, Furnace.Name(brew), 150, y + 8, 460, 38, 23, Ui.Dark, true);
                 Ui.Label(card, Furnace.Note(brew), 150, y + 42, 470, 28, 17, Ui.Ink);
                 string rank = Furnace.Needs(brew) == Rank.Common ? "" : " từ " + Herbs.Name(Furnace.Needs(brew)) + " trở lên";

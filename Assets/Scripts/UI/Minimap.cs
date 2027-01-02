@@ -30,9 +30,9 @@ namespace CelestialFarm
             for (int i = 0; i < map.plots.Length; i++)
                 map.plots[i] = map.Dot("Plot", Art.Dot, game.map.Center(i), 1.44f * Scale, 1.16f * Scale, Bare);
             foreach (var station in game.Stations)
-                if (station.place != Place.Rift) map.Dot(station.Name, Art.Circle, station.Position + Vector2.up * .5f, 7, 7, Ui.LightGold);
+                if (station.place != Place.Rift && !station.Beyond) map.Dot(station.Name, Art.Circle, station.Position + Vector2.up * .5f, 7, 7, Ui.LightGold);
             for (int i = 0; i < map.foes.Length; i++) map.foes[i] = map.Dot("Monster", Art.Circle, Vector2.zero, 9, 9, Ui.Coral);
-            map.wonder = map.Dot("Visitor or meteor", Art.Sparkle, Vector2.zero, 22, 22, Ui.LightGold);
+            map.wonder = map.Dot("Something new", Art.Sparkle, Vector2.zero, 22, 22, Ui.LightGold);
             map.view = Ui.Rect(area, "View", 0, 0, 10, 10);
             for (int i = 0; i < 4; i++)
             {
@@ -71,14 +71,13 @@ namespace CelestialFarm
                 foes[i].enabled = i < state.foes.Count;
                 if (foes[i].enabled) foes[i].rectTransform.anchoredPosition = At(new Vector2(state.foes[i].x, state.foes[i].y), 9, 9);
             }
-            // Something to walk up to: the fallen stone, the trader or the beast that came to visit.
-            var festival = state.journey.festival;
-            int guest = festival == Festival.Trader ? 0 : festival == Festival.Visitor ? Residents.Beast : -1;
-            bool person = guest >= 0 && game.People != null && game.People.Here(guest);
-            wonder.enabled = person || game.Farm.Events.Meteor;
+            // Something to walk up to: the fallen stone, the trader or the open gate.
+            bool stone = game.Farm.Events.Meteor, trader = state.journey.festival == Festival.Trader && game.People != null, gate = game.Farm.Tribulation.Ready;
+            wonder.enabled = stone || trader || gate;
             if (wonder.enabled)
             {
-                wonder.rectTransform.anchoredPosition = At(person ? game.People.Feet(guest) : ValleyLife.Meteor, 22, 22);
+                wonder.rectTransform.anchoredPosition = At(stone ? ValleyLife.Meteor : trader ? game.People.Feet(0) :
+                    new Vector2(Tribulation.GardenX, Tribulation.GardenY + 1.6f), 22, 22);
                 wonder.color = Ui.Alpha(Ui.LightGold, .65f + .35f * Mathf.Sin(state.played * 5));
             }
             player.anchoredPosition = At(game.player.Position + Vector2.up * .3f, 10, 10);

@@ -60,7 +60,6 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(9, s.sold[5]);
             Assert.AreEqual(19, s.plots[5].kind);
             Assert.AreEqual(old.health, s.foes[0].health);
-            Assert.IsTrue(j.With(Spirit.Fox));
             Assert.IsFalse(s.Opened(Herbs.Secret));
             Assert.IsTrue(s.Opened(214));
             Assert.IsTrue(s.seeds.Skip(203).All(x => x == 0));
@@ -75,7 +74,7 @@ namespace CelestialFarm.Tests
             j.trialRound = 1;
             Assert.IsFalse(s.Valid());
             j.trialRound = 0;
-            j.bond = null;
+            j.gatePills = null;
             Assert.IsFalse(s.Valid());
             Reset(1);
             s.version = 2;
@@ -175,11 +174,11 @@ namespace CelestialFarm.Tests
         {
             int[] pairs = { 1, 2, 211, 203, 207, 3, 215, 216, 0 };
             for (int i = 0; i < 9; i++) s.plots[i].Plant(pairs[i], true, 0);
-            j.tame |= 1 << (int)Spirit.Bee;
-            j.party = 1 << (int)Spirit.Bee;
             s.clock = 1.8 * Almanac.DaySeconds;
             s.weather = (int)Weather.Heat;
             f.Events.Begin(Festival.BloodMoon);
+            f.Field.Lineage.Observe();
+            s.weather = (int)Weather.Gale;
             f.Field.Lineage.Observe();
             int marks = s.plots.Aggregate(0, (m, p) => m | p.signs);
             s.plots[0].Plant(205, true);
@@ -226,7 +225,6 @@ namespace CelestialFarm.Tests
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(4)]
-        [TestCase(5)]
         public void BatchMustBeSealedOnceAndMasteredBeforeAutomation(int index)
         {
             Formula recipe = (Formula)index;
@@ -257,57 +255,10 @@ namespace CelestialFarm.Tests
             Reload();
         }
 
-        [Test]
-        public void ATrialNeedsAPillAndPeaceAndCanResumeAfterClosing()
-        {
-            Reset(20);
-            f.Hero.Gain(Cultivator.Need(20) + 31);
-            f.Hero.Gain(57);
-            Assert.That(f.Hero.Waiting);
-            Assert.AreEqual(88, j.gateReserve);
-            Assert.IsFalse(f.Ascension.Ready);
-            j.gatePills[1] = 9;
-            StringAssert.Contains("Trúc Cơ Đan", f.Ascension.Start());
-            Assert.IsFalse(j.Trial, "Only the pill of the next realm opens this gate");
-            j.gatePills[0] = 2;
-            f.Battle.Spawn(0, 0);
-            f.Ascension.Start();
-            Assert.That(!j.Trial && j.gatePills[0] == 2);
-            s.foes.Clear();
-            j.raid = RaidPhase.Warning;
-            f.Ascension.Start();
-            Assert.That(!j.Trial && j.gatePills[0] == 2);
-            j.raid = RaidPhase.None;
-            f.Ascension.Start();
-            Assert.AreEqual(1, j.gatePills[0]);
-            Assert.That(j.Trial && !f.Battle.CanSpawn);
-            f.Field.Rest(15000);
-            Assert.AreEqual(1, j.trialRound);
-            Reload();
-            for (int i = 0; i < 12 && j.Trial; i++) f.Ascension.Tick(3);
-            Assert.AreEqual(20, s.level);
-            Assert.That(s.IsPlaying && f.Hero.Waiting && s.health > 0 && !j.Trial);
-            f.Ascension.Start();
-            int waves = f.Ascension.Waves;
-            for (int i = 0; i < 12 && j.Trial; i++)
-            {
-                if (!j.trialHit) s.playerX *= -1;
-                f.Ascension.Tick(3);
-            }
-            Assert.AreEqual(waves, j.escaped);
-            Assert.AreEqual(21, s.level);
-            Assert.AreEqual(88, s.exp);
-            Assert.AreEqual(0, j.gateReserve);
-            Assert.AreEqual(0, j.gatePills[0]);
-            Assert.AreEqual(9, f.Ascension.Pills, "The pill of the second gate was kept for it");
-            Reload();
-        }
-
         [TestCase(PathKind.Sword)]
         [TestCase(PathKind.Elixir)]
         [TestCase(PathKind.Wood)]
         [TestCase(PathKind.Array)]
-        [TestCase(PathKind.Beast)]
         public void PathBranchesAndRespecRespectTheirCost(PathKind kind)
         {
             f.Ascension.Follow(kind);
@@ -323,7 +274,7 @@ namespace CelestialFarm.Tests
             f.Ascension.Technique();
             Assert.Greater(j.techniqueTime, 0);
             Assert.AreEqual(0, f.Ascension.SkillPoints);
-            PathKind next = kind == PathKind.Sword ? PathKind.Beast : PathKind.Sword;
+            PathKind next = kind == PathKind.Sword ? PathKind.Array : PathKind.Sword;
             f.Ascension.Follow(next);
             Assert.AreEqual(kind, j.path);
             j.changes = 1;
@@ -381,27 +332,26 @@ namespace CelestialFarm.Tests
         }
 
         [Test]
-        public void FoxEvolvesAndPartyAndGearHaveSlotLimits()
+        public void OnlyThreeRelicsFitAndOnlyFlyingSwordsStrikeByThemselves()
         {
             Reset(60);
-            j.ore = j.cores = j.nectar = 50;
-            for (int n = 0; n < 15; n++) f.Pets.Feed(Spirit.Fox);
-            Assert.AreEqual(9, Companions.Level(s, Spirit.Fox));
-            f.Ascension.Follow(PathKind.Beast);
-            f.Ascension.Learn(0);
-            f.Ascension.Learn(2);
-            foreach (Spirit pet in Enum.GetValues(typeof(Spirit))) if (pet != Spirit.Fox)
-            {
-                f.Pets.Tame(pet);
-                f.Pets.Toggle(pet);
-            }
-            Assert.AreEqual(63, j.tame);
-            Assert.AreEqual(3, Journey.Bits(j.party));
-            foreach (Relic relic in Enum.GetValues(typeof(Relic))) f.Pets.Forge(relic);
-            Assert.AreEqual(3, Journey.Bits(j.equipped));
-            var foe = f.Battle.Spawn(-3, -3);
-            Assert.That(f.Battle.Assist());
-            Assert.Less(foe.health, foe.MaxHealth);
+            j.ore = 50;
+            foreach (Relic relic in Enum.GetValues(typeof(Relic))) f.Armoury.Forge(relic);
+            Assert.AreEqual(Armoury.Slots, Journey.Bits(j.equipped));
+            f.Armoury.Equip(Relic.Mirror);
+            Assert.AreEqual(0, j.Gear(Relic.Mirror), "All three places are taken");
+            f.Armoury.Equip(Relic.Sword);
+            f.Armoury.Equip(Relic.Mirror);
+            Assert.AreEqual(1, j.Gear(Relic.Mirror));
+            Assert.AreEqual(Armoury.Slots, Journey.Bits(j.equipped));
+            var near = f.Battle.Spawn(-3, -3);
+            var far = f.Battle.Spawn(4, 3);
+            Assert.IsFalse(f.Battle.Assist());
+            f.Ascension.Cast(Rite.Blades);
+            Assert.IsTrue(f.Battle.Assist());
+            Assert.Less(near.health, near.MaxHealth);
+            Assert.AreEqual(far.MaxHealth, far.health, "They look for the nearest one");
+            Assert.IsFalse(f.Battle.Assist(), "And need a moment to come back");
             Reload();
         }
 
@@ -410,7 +360,7 @@ namespace CelestialFarm.Tests
         {
             Reset(6);
             s.harvests = 1;
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < Phenomena.Kinds; i++)
             {
                 f.Events.Tick(200);
                 Assert.AreNotEqual(Festival.None, j.festival);
@@ -427,7 +377,7 @@ namespace CelestialFarm.Tests
         }
 
         [Test]
-        public void MerchantVisitorAndMeteorOnlyPayOnce()
+        public void MerchantAndMeteorOnlyPayOnce()
         {
             s.harvests = 1;
             s.stones = 200;
@@ -436,12 +386,6 @@ namespace CelestialFarm.Tests
             f.Events.Trade(0);
             Assert.AreEqual(100, s.stones);
             Assert.AreEqual(1, Journey.Bits(j.discoveries));
-            f.Events.Tick(65);
-            f.Events.Begin(Festival.Visitor);
-            f.Events.Visit();
-            f.Events.Visit();
-            Assert.AreEqual(2, Journey.Bits(j.tame));
-            Assert.AreEqual(0, j.nectar);
             f.Events.Tick(65);
             f.Events.Begin(Festival.Meteor);
             f.Events.Collect();
@@ -476,25 +420,6 @@ namespace CelestialFarm.Tests
             f.Chronicle.Claim(8);
             f.Chronicle.Claim(8);
             Assert.AreEqual(ore + 3, j.ore);
-            Reload();
-        }
-
-        [Test]
-        public void PetsEatTheCheapestHerbAndLeaveTheRest()
-        {
-            // The dear herb lies first in the basket.
-            int dear = 40, cheap = Herbs.Classic;
-            Assert.Less(Herbs.All[cheap].Price, Herbs.All[dear].Price);
-            Array.Clear(s.stock, 0, s.stock.Length);
-            Produce.Add(s, dear, 2, 0);
-            Produce.Add(s, cheap, 1, 0);
-            Assert.AreEqual(cheap, Produce.Cheapest(s));
-            f.Pets.Feed(Spirit.Fox);
-            Assert.AreEqual(0, s.stock[cheap]);
-            Assert.AreEqual(2, s.stock[dear]);
-            f.Pets.Feed(Spirit.Fox);
-            Assert.AreEqual(1, s.stock[dear]);
-            Assert.AreEqual(2, j.fed);
             Reload();
         }
 
@@ -541,15 +466,15 @@ namespace CelestialFarm.Tests
         {
             for (int n = 0; n < 3; n++) s.stock[n] = 40;
             j.cores = 50;
-            j.mastery[(int)Formula.Beast] = Alchemy.Mastery;
+            j.mastery[(int)Formula.Dew] = Alchemy.Mastery;
             f.Events.Begin(Festival.Contest);
-            Assert.That(f.Alchemy.Start(Formula.Beast, -1, true));
+            Assert.That(f.Alchemy.Start(Formula.Dew, -1, true));
             Assert.AreEqual(0, j.contestBest);
-            Assert.That(f.Alchemy.Start(Formula.Beast));
+            Assert.That(f.Alchemy.Start(Formula.Dew));
             f.Alchemy.Tick(10, false);
             Assert.AreEqual(Batch.Failed, f.Alchemy.Result);
             Assert.AreEqual(0, j.contestBest);
-            Assert.That(f.Alchemy.Start(Formula.Beast, 0));
+            Assert.That(f.Alchemy.Start(Formula.Dew, 0));
             for (int t = 0; t < 400 && f.Alchemy.Running; t++) f.Alchemy.Tick(.02f, f.Alchemy.Heat < f.Alchemy.Center);
             Assert.AreEqual(Batch.Perfect, f.Alchemy.Result);
             Assert.AreEqual(f.Alchemy.Points, j.contestBest);

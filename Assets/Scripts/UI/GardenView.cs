@@ -42,7 +42,11 @@ namespace CelestialFarm
 
         void CloseDrawer() { SetDrawer(null); Draw(); }
         void ToggleMenu() => Toggle(menu.Panel);
-        void ToggleMap() => Toggle(mapPanel);
+        void ToggleMap()
+        {
+            if (game.Away) Toast("Tế đàn nằm trên biển mây, không có trên bản đồ của cốc.");
+            else Toggle(mapPanel);
+        }
         void TogglePowers()
         {
             if (powers.Available) Toggle(powers.Panel);

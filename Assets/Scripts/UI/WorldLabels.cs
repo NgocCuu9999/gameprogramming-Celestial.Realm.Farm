@@ -137,8 +137,8 @@ namespace CelestialFarm
             Put(tag.root, Top(tag), -width / 2, -36);
         }
 
-        string Title(NameTag tag) => tag.place ? tag.place.Name : tag.who == Stone ? "Thiên thạch" : game.People.Name(tag.who);
-        string Action(NameTag tag) => tag.place ? tag.place.Action : tag.who == Stone ? "Nhặt đá" : game.People.Action(tag.who);
+        static string Title(NameTag tag) => tag.place ? tag.place.Name : tag.who == Stone ? "Thiên thạch" : ResidentDialog.Names[tag.who];
+        static string Action(NameTag tag) => tag.place ? tag.place.Action : tag.who == Stone ? "Nhặt đá" : "Trò chuyện";
         Vector2 Top(NameTag tag) => tag.place ? tag.place.Top : tag.who == Stone ? ValleyLife.StoneTop : game.People.Head(tag.who);
 
         FoeTag MakeFoe()
@@ -249,9 +249,11 @@ namespace CelestialFarm
             for (int i = 0; i < symbols.Length; i++) Plot(i);
             var player = game.player.Position;
             var point = game.PointedWorld;
+            // Nothing may hang in front of the lightning.
+            bool trial = state.journey.Trial;
             foreach (var tag in places)
             {
-                Show(tag.root, !Covered(tag.place.Top));
+                Show(tag.root, !trial && !Covered(tag.place.Top));
                 bool near = game.NearStation && game.NearStation.place == tag.place.place;
                 tag.close = near || tag.place.Distance(player) < KnownFrom || point.HasValue && tag.place.Contains(point.Value);
                 if (near != tag.near || near && tag.name.text != tag.place.Action) Caption(tag, near);

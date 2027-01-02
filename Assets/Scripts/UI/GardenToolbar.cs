@@ -98,8 +98,8 @@ namespace CelestialFarm
         // Width varies with progression. Keep the primary action away from both corner groups even at 1400 units.
         public void Align(float width)
         {
-            float w = Actions.sizeDelta.x;
-            float start = Mathf.Max((width - w) / 2, 24 + Seeds.sizeDelta.x + 14);
+            float w = Actions.sizeDelta.x, seeds = Seeds.gameObject.activeSelf ? Seeds.sizeDelta.x + 14 : 0;
+            float start = Mathf.Max((width - w) / 2, 24 + seeds);
             Actions.anchoredPosition = new Vector2((Ui.Width - width) / 2 + start, -796);
         }
 
@@ -127,8 +127,11 @@ namespace CelestialFarm
                 seed.Caption.text = "×" + Ui.Number(S.seeds[kind]);
             }
             Seeds.sizeDelta = new Vector2(x + 3, 88);
+            // Beyond the gate there is nothing to sow or to water, and during the trial nothing to walk up to.
+            bool away = game.Away;
+            if (Seeds.gameObject.activeSelf == away) Seeds.gameObject.SetActive(!away);
             ContextAction();
-            x = Place(action, 8);
+            x = Place(action, 8, !S.journey.Trial);
             x = Ability(wind, x, Field.WindLevel, S.windCooldown, "Thu hái");
             x = Ability(rain, x, Field.RainLevel, S.rainCooldown, "Gọi mưa");
             x = Ability(sow, x, Field.SowLevel, S.sowCooldown, "Gieo khắp");
@@ -137,7 +140,7 @@ namespace CelestialFarm
             x = Place(spells, x, hasPowers);
             Actions.sizeDelta = new Vector2(x + 3, 88);
             Align(width);
-            ward.Plate.color = game.Battlefield.InReach ? Ui.Red : Ui.Teal;
+            Defence(away);
             spells.Tint(expanded ? Ui.Mint : Ui.Teal, expanded ? Ui.Deep : Ui.Cream);
             pills.text = Ui.Number(S.pills);
             heal.Icon.color = S.pills > 0 ? Color.white : Ui.Alpha(Color.white, .45f);
@@ -149,9 +152,20 @@ namespace CelestialFarm
             reward.enabled = !menu && (game.Farm.Chronicle.Complete || game.Farm.Hero.Waiting);
         }
 
+        // One key for both: the sword against monsters, the guard against the lightning.
+        void Defence(bool away)
+        {
+            var j = S.journey;
+            ward.Icon.sprite = Art.Symbol(away ? Glyph.Guard : Glyph.Sword);
+            ward.Caption.text = away ? "Đỡ sét" : "Trấn yêu";
+            if (!away) { ward.Tint(game.Battlefield.InReach ? Ui.Red : Ui.Teal, Ui.Cream); return; }
+            bool now = game.Farm.Tribulation.Closing && j.guardWait <= 0;
+            ward.Tint(now ? Ui.Gold : j.guard > 0 ? Ui.Jade : j.guardWait > 0 ? Ui.Deep : Ui.Teal, now ? Ui.Ink : Ui.Cream);
+        }
+
         float Ability(HudButton slot, float x, int level, float delay, string title)
         {
-            if (S.level < level) return Place(slot, x, false);
+            if (S.level < level || game.Away) return Place(slot, x, false);
             slot.Caption.text = delay > 0 ? Mathf.CeilToInt(delay) + "s" : title;
             slot.Icon.color = delay > 0 ? Ui.Alpha(Color.white, .45f) : Color.white;
             slot.Tint(delay > 0 ? Ui.Deep : Ui.Teal, delay > 0 ? Ui.LightGold : Ui.Cream);
@@ -164,7 +178,7 @@ namespace CelestialFarm
             Sprite icon = Art.Item(Icon.Sprout);
             var place = game.NearStation;
             if (game.AtMeteor) { text = "Nhặt đá"; icon = Art.SpiritArt(35); }
-            else if (game.NearbyResident >= 0) { text = game.People.Action(game.NearbyResident); icon = game.People.Face(game.NearbyResident); }
+            else if (game.NearbyResident >= 0) { text = "Trò chuyện"; icon = Residents.Face(game.NearbyResident); }
             else if (place) { text = place.Action; icon = GardenHud.StationIcon(place.place); }
             else if (game.Nearest >= 0)
                 switch (S.plots[game.Nearest].Stage)
@@ -181,13 +195,14 @@ namespace CelestialFarm
 
         public string Hint()
         {
+            bool away = game.Away;
             for (int i = 0; i < seeds.Length; i++)
                 if (S.quick[i] >= 0 && seeds[i].Hovered) return SeedInfo(S.quick[i]);
             if (wind.Hovered) return "Phong Thuật  ·  Thu hái mọi cây chín ngoài hàng đã khóa";
             if (rain.Hovered) return "Vũ Thuật  ·  Tưới cả vườn";
             if (sow.Hovered) return "Địa Thuật  ·  Gieo " + Herbs.All[S.selected].Name + " vào các ô trống";
-            if (ward.Hovered) return "Giữ Space để liên tục trấn yêu trong tầm kiếm";
-            if (heal.Hovered) return "Dùng một viên đan để hồi 40% sinh lực";
+            if (ward.Hovered) return away ? "Nhấn Space khi vòng sáng khép tới bệ đá. Sát lúc sét giáng thì không mất máu" : "Giữ Space để liên tục trấn yêu trong tầm kiếm";
+            if (heal.Hovered) return "Dùng một viên đan để hồi 40% sinh lực" + (away ? "  ·  Giữa hai tia sét chỉ kịp một viên" : "");
             if (spells.Hovered) return "P  ·  Mở hoặc thu hàng thần thông";
             if (bag.Hovered) return "Giỏ đồ  ·  " + Ui.Number(S.StockCount) + " dược liệu";
             return null;

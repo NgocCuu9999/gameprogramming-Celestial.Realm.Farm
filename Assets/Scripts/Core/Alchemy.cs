@@ -2,21 +2,21 @@ using System;
 
 namespace CelestialFarm
 {
-    public enum Formula { Ascent, Renewal, Beast, Warding, Dew, Gale }
+    public enum Formula { Ascent, Renewal, Warding, Dew, Gale }
     public enum Batch { None, Failed, Ordinary, Perfect }
 
     // An attempt lives only while the fire is on. Recheck and settle everything once, at the instant of sealing.
     public sealed class Alchemy
     {
-        public const int Count = 6, Mastery = 3;
+        public const int Count = 5, Mastery = 3;
         public const float Duration = 7;
-        static readonly string[] Names = { "Chuyển Đạo Đan", "Ngự Linh Hoàn", "Kim Cương Đan", "Ngọc Lộ", "Tật Phong Đan" };
+        static readonly string[] Names = { "Chuyển Đạo Đan", "Kim Cương Đan", "Ngọc Lộ", "Tật Phong Đan" };
         public static readonly string[] Effects = {
             "Dùng một viên để độ kiếp khi đã viên mãn.", "Đổi đạo và hoàn điểm kỹ năng.",
-            "Thêm 3 mật linh để dưỡng thú.", "Khiên giảm sát thương trong 90 giây.",
+            "Khiên giảm 28% sát thương trong 90 giây, kể cả lôi kiếp.",
             "Tăng chất lượng và tu vi trong 3 phút.", "Tăng tốc lớn của cây gấp 4 trong 45 giây."
         };
-        static readonly int[,] Costs = { { 3, 2, 1, 1 }, { 2, 1, 2, 2 }, { 2, 1, 0, 0 }, { 1, 2, 1, 1 }, { 2, 0, 2, 0 }, { 0, 3, 2, 1 } };
+        static readonly int[,] Costs = { { 3, 2, 1, 1 }, { 2, 1, 2, 2 }, { 1, 2, 1, 1 }, { 2, 0, 2, 0 }, { 0, 3, 2, 1 } };
         readonly FarmState s;
         Journey J => s.journey;
         public Formula Recipe { get; private set; }
@@ -26,8 +26,7 @@ namespace CelestialFarm
         public float Heat { get; private set; }
         public float InZone { get; private set; }
         public float Center => 51 + 4 * ((int)Recipe % 3) + (TimeLeft < 3.5f ? 8 : 0);
-        public float Width => 12 + (J.Skill(PathKind.Elixir, 0) ? 7 : 0) + (J.With(Spirit.Phoenix) ? 4 : 0) +
-            (J.path == PathKind.Elixir && J.techniqueTime > 0 ? 8 : 0);
+        public float Width => 12 + (J.Skill(PathKind.Elixir, 0) ? 7 : 0) + (J.path == PathKind.Elixir && J.techniqueTime > 0 ? 8 : 0);
         public bool InRange => Math.Abs(Heat - Center) <= Width;
         public Batch Result { get; private set; }
         // 0 to 100, the mark of the last batch at a contest.
@@ -126,9 +125,7 @@ namespace CelestialFarm
                 Produce.Value(s, Catalyst, 1, true);
             }
             J.cores -= Need(Recipe, 3);
-            float aid = Math.Min(1, grades * .12f) + Aid(Catalyst) +
-                (J.With(Spirit.Phoenix) ? .35f : 0);
-            float score = InZone + aid + (InRange ? .5f : 0);
+            float score = InZone + Math.Min(1, grades * .12f) + Aid(Catalyst) + (InRange ? .5f : 0);
             Result = auto ? Batch.Ordinary : score >= 5.6f && InRange ? Batch.Perfect : score >= 2.7f ? Batch.Ordinary : Batch.Failed;
             Points = auto ? 0 : Math.Max(1, Math.Min(100, (int)(score * 12)));
             if (Result == Batch.Failed) { J.failed++; return Result; }
@@ -151,7 +148,6 @@ namespace CelestialFarm
             {
                 case Formula.Ascent: Ascension.Grant(s, amount); break;
                 case Formula.Renewal: j.changes += amount; break;
-                case Formula.Beast: j.nectar += 3 * amount; break;
                 case Formula.Warding: j.spectral = Math.Max(j.spectral, 90 * amount); break;
                 case Formula.Dew:
                     j.tea = Math.Max(j.tea, 180 * amount);

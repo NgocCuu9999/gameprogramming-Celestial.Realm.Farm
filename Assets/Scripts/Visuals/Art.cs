@@ -6,7 +6,7 @@ namespace CelestialFarm
     public enum Icon
     {
         Leaf, Mushroom, Lotus, Sprout, LeafSeed, MushroomSeed, LotusSeed, Water,
-        Stone, Basket, Pill, Wind, Spirit, Fox, Market, Scroll
+        Stone, Basket, Pill, Wind, Spirit, Market = 14, Scroll
     }
 
     // Same order as ICONS in ArtSource/draw/icons.py. The first eight match Weather, the next four Season.
@@ -25,7 +25,7 @@ namespace CelestialFarm
         static readonly Sprite[] Cells = new Sprite[256], Glyphs = new Sprite[40];
         static readonly Texture2D[] Pages = new Texture2D[4];
         static Texture2D glyphs;
-        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, dangerRing, glow, streak, flake, dot, cloud, eye, menu, drop;
+        static Sprite panel, pill, capsule, circle, shadow, sparkle, petal, ring, dangerRing, glow, streak, flake, dot, eye, menu, drop;
 
         public static Sprite Whole(string file)
         {
@@ -96,7 +96,7 @@ namespace CelestialFarm
 
         // One picture for each power of a realm: the same on its page, in the quick bar and among the running effects.
         static readonly Glyph[] Powers = { Glyph.Ride, Glyph.Volley, Glyph.Double, Glyph.Sky, Glyph.Root, Glyph.Monster, Glyph.Essence, Glyph.Storm, Glyph.Moon, Glyph.Crown };
-        public static Sprite Gift(Rite rite) => rite == Rite.Union ? SpiritArt(0) : Symbol(Powers[(int)rite]);
+        public static Sprite Gift(Rite rite) => rite == Rite.Union ? SpiritArt(1) : Symbol(Powers[(int)rite]);
 
         // Foot pivots compensate for the sash and long asymmetric hair in each pose.
         public static Sprite Hero(int row, int frame)
@@ -199,22 +199,6 @@ namespace CelestialFarm
         {
             float r = Mathf.Sqrt(u * u + v * v), a = Mathf.Atan2(v, u) * 3 / Mathf.PI;
             return Mathf.Max((.34f - r) * 12, (1 - r) * 6 * (1 - Mathf.Abs(a - Mathf.Round(a)) * r * 13));
-        });
-        // A bank of storm cloud, wide discs that melt into each other. Drawn about twice as wide as high.
-        static readonly Vector3[] Puffs =
-        {
-            new Vector3(-.58f, -.18f, .40f), new Vector3(-.26f, .16f, .52f), new Vector3(.20f, .24f, .56f), new Vector3(.60f, -.08f, .38f),
-            new Vector3(-.02f, -.24f, .60f), new Vector3(.38f, -.30f, .44f), new Vector3(-.40f, -.34f, .42f)
-        };
-        public static Sprite Cloud => cloud ? cloud : cloud = Shape("Cloud", 160, (u, v) =>
-        {
-            float solid = 0;
-            foreach (var puff in Puffs)
-            {
-                float d = Mathf.Sqrt((u - puff.x) * (u - puff.x) + (v - puff.y) * (v - puff.y)) / puff.z;
-                solid = Mathf.Max(solid, Mathf.SmoothStep(0, 1, (1 - d) * 2.6f));
-            }
-            return solid;
         });
         public static Sprite Dot => dot ? dot : dot = Shape("Dot", 4, (u, v) => 1);
 

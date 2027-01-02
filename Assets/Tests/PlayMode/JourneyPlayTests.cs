@@ -50,7 +50,7 @@ namespace CelestialFarm.Tests
             yield return StartGarden();
             yield return Press(KeyCode.J);
             Assert.AreEqual(Window.Journal, game.Panel);
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 9; i++)
             {
                 Click("Tab " + i);
                 yield return null;
@@ -59,7 +59,7 @@ namespace CelestialFarm.Tests
                 Assert.IsTrue(Button("Tab " + i).interactable);
             }
             Assert.IsFalse(Button("Found sect").interactable);
-            foreach (var (key, control) in new[] { (KeyCode.Z, "Inscribe"), (KeyCode.N, "Feed 0"), (KeyCode.I, "Invite"),
+            foreach (var (key, control) in new[] { (KeyCode.Z, "Inscribe"), (KeyCode.N, "Forge 0"), (KeyCode.I, "Invite"),
                 (KeyCode.Y, "Make gate pill"), (KeyCode.U, "Manual batch") })
             {
                 yield return Press(key);
@@ -106,78 +106,18 @@ namespace CelestialFarm.Tests
         }
 
         [UnityTest]
-        public IEnumerator TrialResumesWithTheSameWarningAndCanBeDodged()
-        {
-            yield return StartGarden(PracticeGarden.Create(20));
-            yield return Press(KeyCode.Y);
-            Click("Begin trial");
-            Assert.IsTrue(S.journey.Trial);
-            float x = S.journey.strikeX;
-            Click("Pause");
-            float remaining = S.journey.trialTimer;
-            yield return new WaitForSeconds(.15f);
-            Assert.AreEqual(remaining, S.journey.trialTimer);
-            Click("Logout");
-            yield return WaitScene("MainMenu");
-            yield return StartGarden();
-            Assert.IsTrue(S.journey.Trial);
-            Assert.AreEqual(x, S.journey.strikeX);
-            Assert.AreEqual(3, S.journey.gatePills[0]);
-            for (int n = 1; n <= 3; n++)
-            {
-                Assert.AreEqual(n, S.journey.trialRound);
-                yield return Stand(new Vector2(n % 2 == 0 ? -3.2f : -6.2f, -2.6f));
-                float until = Time.time + 4;
-                while (S.journey.trialRound == n && Time.time < until) yield return null;
-            }
-            Assert.AreEqual(21, S.level);
-            Assert.AreEqual(3, S.journey.escaped);
-            Assert.AreEqual(1, S.journey.breakthroughs);
-            yield return null;
-            Assert.IsTrue(Shows("dùng bằng phím 6"), "The banner tells the key of the new power");
-            yield return Press(KeyCode.Y);
-            Click("Power 0");
-            Click("Cast power");
-            Assert.IsTrue(S.journey.mounted);
-            Assert.IsTrue(S.Valid());
-        }
-
-        [UnityTest]
-        public IEnumerator FailedTrialRestoresTheLevelAndAllowsAnotherAttempt()
-        {
-            var state = PracticeGarden.Create(20);
-            state.health = 1;
-            yield return StartGarden(state);
-            yield return Press(KeyCode.Y);
-            Click("Begin trial");
-            yield return new WaitForSeconds(2.4f);
-            Assert.IsFalse(S.journey.Trial);
-            Assert.IsTrue(S.IsPlaying && game.Farm.Hero.Waiting && S.health > 0);
-            Assert.AreEqual(3, S.journey.gatePills[0]);
-            yield return Press(KeyCode.Y);
-            Assert.IsTrue(Button("Begin trial").interactable);
-        }
-
-        [UnityTest]
-        public IEnumerator SchoolPetsEquipmentAndSpecialAttacksShareTheSameSave()
+        public IEnumerator PathEquipmentAndSpecialAttacksShareTheSameSave()
         {
             yield return StartGarden(PracticeGarden.Create(61));
             yield return Press(KeyCode.J);
-            Click("Tab 7");
-            Click("Path 4");
+            Click("Tab 6");
+            Click("Path 0");
             Click("Choose path");
             for (int node = 0; node < 4; node++) Click("Learn " + node);
             Click("Tab 3");
-            int bond = S.journey.bond[0];
-            Click("Partner 0");
-            Click("Partner 4");
-            Click("Feed 0");
-            Assert.Greater(S.journey.bond[0], bond);
-            Assert.AreEqual(3, Journey.Bits(S.journey.party));
-            Click("Tab 4");
             for (int i = 0; i < 3; i++) Click("Forge " + i);
             Assert.AreEqual(7, S.journey.equipped);
-            Click("Tab 5");
+            Click("Tab 4");
             Click("Challenge");
             yield return null;
             Assert.AreEqual(1, game.Battlefield.Bodies.Count);
@@ -192,7 +132,7 @@ namespace CelestialFarm.Tests
             Assert.IsTrue(restored.Valid());
             Assert.AreEqual(7, restored.journey.equipped);
             Assert.AreEqual(15, restored.journey.skills);
-            Assert.AreEqual(S.journey.party, restored.journey.party);
+            Assert.AreEqual(PathKind.Sword, restored.journey.path);
             Assert.AreEqual(1, restored.foes[0].boss);
         }
 
@@ -231,7 +171,7 @@ namespace CelestialFarm.Tests
             Click("Tab 0");
             Click("Advance story");
             Assert.IsTrue(Shows("Ngày dược cốc nở hoa"));
-            Click("Tab 8");
+            Click("Tab 7");
             Click("Next awards");
             Click("Claim 11");
             Assert.IsFalse(Button("Claim 11").interactable);
@@ -277,7 +217,7 @@ namespace CelestialFarm.Tests
             {
                 for (int i = 0; i < 3; i++) S.journey.disciples[i] = job;
                 yield return null;
-                for (int who = job == 0 ? 1 : 4; who < Residents.People; who++)
+                for (int who = job == 0 ? 1 : 4; who < Residents.Count; who++)
                 {
                     Calm();
                     string name = ResidentDialog.Names[who] + " in job " + job;
@@ -304,8 +244,8 @@ namespace CelestialFarm.Tests
                 }
             }
             Click("More");
-            Click("Meet fox");
-            Assert.AreEqual(7, game.Speaker);
+            Click("Ask keeper");
+            Assert.AreEqual(Residents.Keeper, game.Speaker);
             Click("Visit service");
             Assert.AreEqual(Window.Journal, game.Panel);
         }
@@ -316,7 +256,7 @@ namespace CelestialFarm.Tests
             var state = Sect();
             for (int i = 0; i < 3; i++) state.journey.disciples[i] = i + 1;
             yield return StartGarden(state);
-            foreach (var station in game.Stations)
+            foreach (var station in game.Stations.Where(p => !p.Beyond))
             {
                 Calm();
                 yield return Stand(station.Spot);
@@ -504,17 +444,16 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(Window.Journal, game.Panel);
                 Assert.IsTrue(Shows(Phenomena.Notes[(int)kind]), kind.ToString());
                 yield return Press(KeyCode.Escape);
-                if (kind == Festival.Trader || kind == Festival.Visitor)
+                Assert.AreEqual(kind == Festival.Trader, game.People.Here(0), "The trader only comes with his own event");
+                if (kind == Festival.Trader)
                 {
-                    int who = kind == Festival.Trader ? 0 : Residents.Beast;
-                    Assert.IsTrue(game.People.Here(who));
-                    game.ClickWorld(game.People.Feet(who) + Vector2.up * .6f);
+                    game.ClickWorld(game.People.Feet(0) + Vector2.up * .6f);
                     yield return Arrive();
-                    Assert.AreEqual(who == 0 ? Window.Conversation : Window.Journal, game.Panel, kind.ToString());
-                    if (who == 0) Click("Visit service");
-                    Click(who == 0 ? "Event offer 0" : "Visit");
+                    Assert.AreEqual(Window.Conversation, game.Panel);
+                    Click("Visit service");
+                    Click("Event offer 0");
                     Click("Return to garden");
-                    Assert.AreEqual(1, S.journey.stockFlags & 1, kind.ToString());
+                    Assert.AreEqual(1, S.journey.stockFlags & 1);
                 }
                 if (kind == Festival.Contest)
                 {
@@ -528,7 +467,7 @@ namespace CelestialFarm.Tests
                 yield return null;
                 Assert.AreEqual(Festival.None, S.journey.festival);
             }
-            Assert.AreEqual(127, S.journey.eventsSeen);
+            Assert.AreEqual(Phenomena.Everything, S.journey.eventsSeen);
             Assert.IsTrue(S.Valid());
             LogAssert.NoUnexpectedReceived();
         }
@@ -544,7 +483,7 @@ namespace CelestialFarm.Tests
             Calm();
             for (int chapter = 0; chapter < 3; chapter++)
             {
-                if (chapter < 2) { Click("More"); Click("Meet fox"); }
+                if (chapter < 2) { Click("More"); Click("Ask keeper"); }
                 else
                 {
                     yield return Stand(game.People.Feet(1) + Vector2.down * .3f);

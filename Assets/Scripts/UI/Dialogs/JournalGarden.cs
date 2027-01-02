@@ -69,13 +69,13 @@ namespace CelestialFarm
             for (int i = 0; i < Alchemy.Count; i++)
             {
                 var item = (Formula)i;
-                int y = 92 * i;
+                int y = 110 * i;
                 bool selected = recipe == item;
-                var bg = Ui.Image(body, "Formula " + i, Art.Panel, 0, y, 353, 83, selected ? Ui.Dark : Ui.Paper);
+                var bg = Ui.Image(body, "Formula " + i, Art.Panel, 0, y, 353, 100, selected ? Ui.Dark : Ui.Paper);
                 Ui.Bind(bg, () => { recipe = item; catalyst = -1; Redraw(); });
-                Picture(item == Formula.Ascent ? GatePill(S.level) : Art.Symbol(new[] { Glyph.Storm, Glyph.Meditate, Glyph.Gift, Glyph.Guard, Glyph.Essence, Glyph.Gale }[i]), 12, y + 10, 61);
-                Line(a.Name(item), 85, y + 6, 254, 38, 21, true, selected ? Ui.LightGold : Ui.Dark);
-                Line(J.mastery[i] >= a.Needed ? "Đã thành thạo" : "Luyện tay " + J.mastery[i] + " / " + a.Needed, 85, y + 44, 246, 29, 17, false, selected ? Ui.Mint : Ui.Stone);
+                Picture(Dose(Pharmacy.Made(item)), 14, y + 14, 70);
+                Line(a.Name(item), 98, y + 14, 241, 38, 21, true, selected ? Ui.LightGold : Ui.Dark);
+                Line(J.mastery[i] >= a.Needed ? "Đã thành thạo" : "Luyện tay " + J.mastery[i] + " / " + a.Needed, 98, y + 52, 241, 29, 17, false, selected ? Ui.Mint : Ui.Stone);
             }
             Act("Basic furnace", "Công thức cơ bản", 0, 560, 353, () => Game.Show(Window.Furnace));
             Paper(368, 0, 622, 611);

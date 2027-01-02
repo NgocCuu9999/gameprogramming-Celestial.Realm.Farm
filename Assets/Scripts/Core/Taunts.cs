@@ -7,7 +7,7 @@ namespace CelestialFarm
         public static readonly string[] Parting =
         {
             "Đồ gà, có thế cũng không làm được!", "Kiếp sau tu luyện lại cho tốt đi!", "Tu bao nhiêu năm mà đánh như gãi ngứa cho bản tọa.",
-            "Về trồng rau đi, tu tiên không hợp với ngươi đâu.", "Kiếm của ngươi chỉ để thái rau thôi à?", "Con hồ ly nhà ngươi đánh còn đau hơn ngươi.",
+            "Về trồng rau đi, tu tiên không hợp với ngươi đâu.", "Kiếm của ngươi chỉ để thái rau thôi à?", "Con thỏ ngoài vườn cắn còn đau hơn ngươi.",
             "Ta đi đây. Ở lại thêm lại mang tiếng bắt nạt trẻ con.", "Linh tinh ta mang về nhé, ngươi có cầm nổi đâu.",
             "Cấp này mà cũng đòi độ kiếp? Sét nó còn chê.", "Gọi sư phụ ra đây, đánh với ngươi phí sức quá.",
             "Mai ta quay lại, nhớ trồng nhiều cây cho ta phá.", "Bản tọa đứng yên cho đánh mà ngươi còn trượt.",

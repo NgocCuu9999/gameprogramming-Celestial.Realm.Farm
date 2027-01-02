@@ -78,7 +78,7 @@ namespace CelestialFarm
             practiceLevel = level;
             Farm = new Farm(garden);
             Account = null;
-            Notice = level == 20 ? "Vườn mẫu không lưu  ·  Nhấn Y để độ kiếp." :
+            Notice = level == 20 ? "Vườn mẫu không lưu  ·  Bước vào Cổng Độ Kiếp phía bắc để độ kiếp." :
                 level == 61 ? "Vườn mẫu không lưu  ·  Nhấn I gọi trấn thủ hoặc J chọn đạo." :
                 "Vườn mẫu không lưu  ·  Nhấn J để khai tông và giao việc.";
             Enter();

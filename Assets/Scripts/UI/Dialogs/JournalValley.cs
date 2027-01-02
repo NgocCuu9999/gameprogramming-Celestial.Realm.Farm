@@ -4,58 +4,24 @@ namespace CelestialFarm
 {
     public sealed partial class JournalDialog
     {
-        void Pets()
-        {
-            var pets = Farm.Pets;
-            Paper(0, 0, 990, 64, true);
-            Line("Đồng hành " + Journey.Bits(J.party) + " / " + pets.Slots, 17, 0, 276, 64, 20, true, Ui.Mint);
-            int food = Produce.Cheapest(S);
-            string next = J.nectar > 0 ? "Mật linh" : food < 0 ? "Hết thức ăn" : Herbs.All[food].Name;
-            Line("Mật linh " + J.nectar + "      ·      Bữa kế   " + next, 304, 0, 660, 64, 19, true, Ui.Cream, true);
-            for (int i = 0; i < 6; i++)
-            {
-                var pet = (Spirit)i;
-                int x = (i % 2) * 501, y = 77 + (i / 2) * 181;
-                bool owned = J.Has(pet), active = J.With(pet);
-                int level = Companions.Level(S, pet);
-                Paper(x, y, 489, 171);
-                Picture(Art.SpiritArt(level == 9 ? 12 + i : i * 2), x+7, y+7, 96);
-                Line(pets.Name(pet), x+108, y+4, 224, 40, 21, true, Ui.Teal);
-                Line(owned ? "Cấp " + level + "  ·  " + J.bond[i] + "/160" : "Chưa kết duyên", x+317, y+4, 157, 40, 16, true, Ui.Stone, true);
-                Line(Companions.Gifts[i], x+108, y+40, 360, 62, 17);
-                if (owned)
-                {
-                    Act("Partner " + i, active ? "Cho nghỉ" : "Đồng hành", x+16, y+109, 220, () => Say(pets.Toggle(pet)), true, active, 46);
-                    Act("Feed " + i, level == 9 ? "Đã tiến hóa" : "Cho ăn", x+249, y+109, 220, () => Say(pets.Feed(pet)), level < 9 && (J.nectar > 0 || food >= 0), false, 46);
-                }
-                else
-                {
-                    bool visiting = J.festival == Festival.Visitor && J.visitor == i;
-                    int cost = Companions.TameCost(pet);
-                    Act("Tame " + i, visiting ? "Kết duyên miễn phí" : "Thu phục   ·   " + cost + " yêu đan", x+16, y+109, 453,
-                        () => Say(visiting ? Farm.Events.Visit() : pets.Tame(pet)), visiting || J.cores >= cost, visiting, 46);
-                }
-            }
-        }
-
         void Relics()
         {
             Paper(0, 0, 990, 64, true);
-            Line("Đang mang " + Journey.Bits(J.equipped) + " / 3     ·     Công " + Farm.Hero.Attack + "     ·     Thủ " + Farm.Hero.Defence + "     ·     " + J.ore + " tinh quặng",
+            Line("Đang mang " + Journey.Bits(J.equipped) + " / " + Armoury.Slots + "     ·     Công " + Farm.Hero.Attack + "     ·     Thủ " + Farm.Hero.Defence + "     ·     " + J.ore + " tinh quặng",
                 20, 0, 950, 64, 20, true, Ui.Cream, true);
             for (int i = 0; i < 6; i++)
             {
                 var relic = (Relic)i;
                 int x = (i % 2) * 501, y = 77 + (i / 2) * 181;
-                int level = J.forge[i], cost = Companions.ForgeCost(level);
+                int level = J.forge[i], cost = Armoury.Cost(level);
                 bool active = J.Gear(relic) > 0;
                 Paper(x, y, 489, 171);
                 Picture(Art.SpiritArt(18+i), x+6, y+5, 98);
-                Line(Companions.Relics[i] + "   +" + level + (J.Marked(i) ? "   ·   Vân Du +1" : ""), x+114, y+11, 355, 40, 22, true, Ui.Teal);
-                Line(Companions.Effects[i] + " mỗi bậc", x+114, y+51, 355, 40, 17);
-                Act("Forge " + i, level==5 ? "Đạt tối đa" : (level==0 ? "Rèn" : "Nâng") + "   ·   " + cost + " quặng", x+16, y+109, 245,
-                    () => Say(Farm.Pets.Forge(relic)), level < 5 && J.ore >= cost, false, 46);
-                Act("Equip " + i, active ? "Tháo xuống" : "Trang bị", x+273, y+109, 198, () => Say(Farm.Pets.Equip(relic)), level > 0, active, 46);
+                Line(Armoury.Names[i] + "   +" + level + (J.Marked(i) ? "   ·   Vân Du +1" : ""), x+114, y+11, 355, 40, 22, true, Ui.Teal);
+                Line(Armoury.Effects[i] + " mỗi bậc", x+114, y+51, 355, 40, 17);
+                Act("Forge " + i, level == Armoury.Highest ? "Đạt tối đa" : (level==0 ? "Rèn" : "Nâng") + "   ·   " + cost + " quặng", x+16, y+109, 245,
+                    () => Say(Farm.Armoury.Forge(relic)), level < Armoury.Highest && J.ore >= cost, false, 46);
+                Act("Equip " + i, active ? "Tháo xuống" : "Trang bị", x+273, y+109, 198, () => Say(Farm.Armoury.Equip(relic)), level > 0, active, 46);
             }
         }
 
@@ -64,7 +30,7 @@ namespace CelestialFarm
             var e = Farm.Events;
             int n = (int)J.festival;
             Sprite[] signs = { Art.Symbol(Glyph.Sky), Art.Symbol(Glyph.Moon), Art.SpiritArt(35), Art.SpiritArt(28), Art.Symbol(Glyph.Root),
-                Art.SpiritArt(J.visitor * 2), Art.SpiritArt(29), Art.Symbol(Glyph.Monster) };
+                Art.SpiritArt(29), Art.Symbol(Glyph.Monster) };
             Paper(0, 0, 990, 268, true);
             Picture(signs[n], 18, 14, J.festival == Festival.Contest ? 104 : 145);
             Line(e.Title, 181, 16, 534, 49, 27, true, Ui.LightGold);
@@ -74,16 +40,12 @@ namespace CelestialFarm
             switch (J.festival)
             {
                 case Festival.None:
-                    Line("Đã gặp " + Journey.Bits(J.eventsSeen) + " / 7 kỳ ngộ  ·  Có " + J.incense + " hương", 35, 174, 507, 58, 19, true, Ui.Cream);
+                    Line("Đã gặp " + Journey.Bits(J.eventsSeen) + " / " + Phenomena.Kinds + " kỳ ngộ  ·  Có " + J.incense + " hương", 35, 174, 507, 58, 19, true, Ui.Cream);
                     Act("Invite", J.incense > 0 ? "Thắp 1 hương" : "Gọi sớm   ·   2 yêu đan", 568, 174, 384,
-                        () => Say(e.Invite()), S.harvests > 0 && !J.Trial && (J.incense > 0 || J.cores >= 2), true, 56);
+                        () => Say(e.Invite()), S.harvests > 0 && !J.within && (J.incense > 0 || J.cores >= 2), true, 56);
                     break;
                 case Festival.Trader:
                     for (int i = 0; i < 4; i++) Offer(e, i);
-                    break;
-                case Festival.Visitor:
-                    Act("Visit", (J.stockFlags & 1) != 0 ? "Đã gặp" : J.Has((Spirit)J.visitor) ? "Nhận 5 mật linh" :
-                        "Thu phục " + Companions.Names[J.visitor], 263, 173, 462, () => Say(e.Visit()), J.stockFlags == 0, true, 57);
                     break;
                 case Festival.Meteor:
                     Act("Meteor", e.Meteor ? "Đi nhặt thiên thạch" : "Đã nhặt", 263, 173, 462, Game.WalkToMeteor, e.Meteor, true, 57);
@@ -130,7 +92,7 @@ namespace CelestialFarm
         // What it is on the first line, what it costs on the second.
         void Offer(Phenomena e, int index)
         {
-            string what = index == 0 ? "2 hạt " + Herbs.All[e.Offer].Name : index == 1 ? "4 tinh quặng" : index == 2 ? "2 nén hương" : Companions.Relics[J.rareItem];
+            string what = index == 0 ? "2 hạt " + Herbs.All[e.Offer].Name : index == 1 ? "4 tinh quặng" : index == 2 ? "2 nén hương" : Armoury.Names[J.rareItem];
             int price = Phenomena.Price(index);
             if (index == 0 && J.Discovered(e.Offer)) what = "1 hạt " + Herbs.All[e.Offer].Name;
             bool sold = (J.stockFlags & (1 << index)) != 0 || index == 3 && J.Marked(J.rareItem);

@@ -52,7 +52,7 @@ namespace CelestialFarm.Tests
                 state.pills = 120;
                 state.score = state.best = 2000000000;
                 j.crystals = 12345;
-                j.cores = j.ore = j.incense = j.nectar = j.changes = 250;
+                j.cores = j.ore = j.incense = j.changes = 250;
                 for (int i = 0; i < state.seeds.Length; i++) state.seeds[i] = 99;
                 for (int i = 0; i < state.stock.Length; i++) state.stock[i] = 99;
                 for (int i = 0; i < j.gatePills.Length; i++) j.gatePills[i] = 99;
@@ -110,9 +110,9 @@ namespace CelestialFarm.Tests
             Controls.TestPointer = new Vector2(-200, -200);
             foreach (var (button, panel) in new[] {
                 ("Herbal", Window.Herbal), ("Objectives", Window.Orders), ("Stats", Window.Stats), ("Help", Window.Guide),
-                ("Sky details", Window.Sky), ("Meet fox", Window.Conversation), ("Journal", Window.Journal),
+                ("Sky details", Window.Sky), ("Ask keeper", Window.Conversation), ("Journal", Window.Journal),
                 ("Realm", Window.Journal), ("Events", Window.Journal), ("Formations", Window.Journal),
-                ("Alchemy", Window.Journal), ("Pets", Window.Journal) })
+                ("Alchemy", Window.Journal), ("Relics", Window.Journal) })
             {
                 // Raycasts use the depth calculated in the first rendered frame after the drawer opens.
                 yield return null;

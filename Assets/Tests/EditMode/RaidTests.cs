@@ -240,7 +240,7 @@ namespace CelestialFarm.Tests
             j.cores = 9;
             for (int i = 0; i < 3; i++) s.stock[i] = s.seeds[i] = 30;
             Assert.AreEqual(Outcome.Broken, f.Furnace.Make(Brew.Might));
-            Assert.IsFalse(f.Alchemy.Start(Formula.Beast));
+            Assert.IsFalse(f.Alchemy.Start(Formula.Dew));
             StringAssert.StartsWith("Chưa", Arrays.Inscribe(s, 0, 0));
             s.stones = 0;
             Assert.AreEqual(Outcome.NoMoney, f.Field.Interact(0), "Earth costs source stones");
@@ -263,7 +263,7 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(5, s.stones);
             Assert.AreEqual(0, Raid.Bill(s));
             Assert.AreEqual(Outcome.Brew, f.Furnace.Make(Brew.Might));
-            Assert.IsTrue(f.Alchemy.Start(Formula.Beast));
+            Assert.IsTrue(f.Alchemy.Start(Formula.Dew));
             Assert.AreEqual(Outcome.None, Raid.Mend(s, 29), "A closed plot cannot be broken");
             int before = 0;
             foreach (int level in new[] { 10, 20, 50, 100, 150, 201 })
@@ -314,7 +314,7 @@ namespace CelestialFarm.Tests
         [Test]
         public void EveryMedicineHasTwoPricesAndDoesWhatABrewedOneDoes()
         {
-            float Worth() => s.pills + s.buffs.Sum() + j.gatePills.Sum() + j.changes + j.nectar + j.spectral + j.tea + j.haste;
+            float Worth() => s.pills + s.buffs.Sum() + j.gatePills.Sum() + j.changes + j.spectral + j.tea + j.haste;
             foreach (Medicine item in Enum.GetValues(typeof(Medicine)))
                 foreach (bool crystals in new[] { false, true })
                 {
@@ -336,6 +336,10 @@ namespace CelestialFarm.Tests
                     Assert.IsTrue(s.Valid(), what);
                 }
             Reset(30);
+            foreach (Formula recipe in Enum.GetValues(typeof(Formula)))
+                Assert.AreEqual(f.Alchemy.Name(recipe), f.Pharmacy.Name(Pharmacy.Made(recipe)), "The furnace makes what the counter sells");
+            foreach (Brew brew in Enum.GetValues(typeof(Brew)))
+                Assert.AreEqual(Furnace.Name(brew), f.Pharmacy.Name(Pharmacy.Made(brew)), "So does the simple one");
             s.stones = f.Pharmacy.Stones(Medicine.Gate);
             f.Pharmacy.Buy(Medicine.Gate, false);
             Assert.AreEqual("Kết Kim Đan", f.Pharmacy.Name(Medicine.Gate));

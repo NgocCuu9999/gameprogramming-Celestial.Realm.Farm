@@ -23,7 +23,7 @@ namespace CelestialFarm
             Row(card, 1, Art.Symbol(Glyph.Book), Herbs.Count + " loài linh dược",
                 "Có 203 cây gốc, 12 giống trà, quả, cây thủy sinh và 12 dị chủng. T mở Dược Phổ để xem manh mối. Cây đã tưới vẫn lớn khi thoát game.");
             Row(card, 2, Art.Symbol(Glyph.Star), "Cấp độ và thuộc tính",
-                "Mỗi cảnh giới có 9 tầng rồi viên mãn. Khi viên mãn và đầy tu vi, nhấn Y để độ kiếp bằng đan của cảnh giới kế tiếp. Nhấn C nâng thuộc tính. Phép mới dùng từ phím 6, tuyệt kỹ của đạo tu dùng phím K.");
+                "Nhấn C nâng thuộc tính. Mỗi cảnh giới có 9 tầng rồi viên mãn. Khi đầy tu vi, mang đan của cảnh giới kế tiếp qua Cổng Độ Kiếp phía bắc vườn. Đứng trên tế đàn, vòng sáng khép tới bệ đá thì nhấn Space đỡ sét.");
             Row(card, 3, Art.Symbol(Glyph.Sword), "Trấn yêu bảo vệ vườn",
                 "Tránh vùng đỏ, giữ Space để đánh, F hồi máu, V kích trận. Từ cấp 10, đại yêu kéo tới và rơi linh tinh. Không hạ kịp, chúng phá vườn và lò đan. Bị yêu quái hạ, bạn tỉnh lại ở tế đàn và tụt cấp, tu vi càng cao tụt càng nhiều.");
             Row(card, 4, Art.Symbol(Glyph.Sky), "Mùa, thời tiết, ngày đêm",

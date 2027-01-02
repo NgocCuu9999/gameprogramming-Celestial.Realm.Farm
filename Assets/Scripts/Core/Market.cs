@@ -97,7 +97,7 @@ namespace CelestialFarm
 
         public void CheckOrder()
         {
-            if (s.result != SeasonResult.Growing || !s.GoalMet || s.journey.Trial) return;
+            if (s.result != SeasonResult.Growing || !s.GoalMet || s.journey.within) return;
             Earn(Reward(s.order));
             s.AddScore(Praise(s.order));
             s.result = SeasonResult.Won;

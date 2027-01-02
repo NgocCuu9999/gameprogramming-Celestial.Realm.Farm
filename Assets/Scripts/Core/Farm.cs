@@ -22,8 +22,9 @@ namespace CelestialFarm
         public readonly Furnace Furnace;
         public readonly Battle Battle;
         public readonly Ascension Ascension;
+        public readonly Tribulation Tribulation;
         public readonly Alchemy Alchemy;
-        public readonly Companions Pets;
+        public readonly Armoury Armoury;
         public readonly Phenomena Events;
         public readonly Chronicle Chronicle;
         public readonly Raid Raid;
@@ -39,8 +40,9 @@ namespace CelestialFarm
             Furnace = new Furnace(state);
             Battle = new Battle(state, Hero, Sky);
             Ascension = new Ascension(this);
+            Tribulation = new Tribulation(this);
             Alchemy = new Alchemy(state);
-            Pets = new Companions(this);
+            Armoury = new Armoury(state);
             Events = new Phenomena(this);
             Chronicle = new Chronicle(this);
             Raid = new Raid(this);
@@ -53,9 +55,9 @@ namespace CelestialFarm
             State.played += seconds;
             Sky.Tick(seconds);
             Events.Tick(seconds);
-            Pets.Tick(seconds);
             Chronicle.Tick(seconds);
             Ascension.Tick(seconds);
+            Tribulation.Tick(seconds);
             Field.Tick(seconds);
             Field.Cool(seconds * Hero.CooldownFactor * Sky.CooldownFactor);
             Battle.Tick(seconds);
@@ -71,6 +73,12 @@ namespace CelestialFarm
             if (!State.IsPlaying) return Outcome.None;
             if (State.health >= Hero.MaxHealth) return Outcome.FullHealth;
             if (State.pills == 0) return Outcome.NoPill;
+            if (State.journey.Trial)
+            {
+                // Between two bolts there is time for one pill only.
+                if (State.journey.dosed) return Outcome.Cooldown;
+                State.journey.dosed = true;
+            }
             State.pills--;
             Hero.Heal(Hero.MaxHealth * .4f);
             return Outcome.Heal;
@@ -90,7 +98,7 @@ namespace CelestialFarm
         public Outcome Meditate()
         {
             if (!State.IsPlaying) return Outcome.None;
-            if (State.HasFoes || State.journey.Trial || State.journey.raid != RaidPhase.None) return Outcome.Danger;
+            if (State.HasFoes || State.journey.within || State.journey.raid != RaidPhase.None) return Outcome.Danger;
             if (State.restCooldown > 0) return Outcome.Cooldown;
             for (float left = Sky.UntilTurn; left > 0; left -= 5)
             {

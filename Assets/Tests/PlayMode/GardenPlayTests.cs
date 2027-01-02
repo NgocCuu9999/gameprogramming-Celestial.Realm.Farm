@@ -566,7 +566,7 @@ namespace CelestialFarm.Tests
             Assert.IsNull(GameObject.Find("Land for sale"), "No sign when all the land is open");
             S.threatIn = 60;
             Time.timeScale = 6;
-            foreach (var station in game.Stations)
+            foreach (var station in game.Stations.Where(p => !p.Beyond))
             {
                 game.WalkTo(station.Spot);
                 Assert.IsTrue(game.player.WalkingTo, "Way to " + station.Name);
@@ -581,7 +581,7 @@ namespace CelestialFarm.Tests
                 Assert.AreEqual(Stage.Dry, S.plots[i].Stage, "Planted plot " + i + ", stands at " + game.player.Position);
                 S.seeds[S.selected]++;
             }
-            Assert.AreEqual(10, Enum.GetValues(typeof(Place)).Length);
+            Assert.AreEqual(2, game.Stations.Count(p => p.Beyond), "The altar and the way back are reached through the gate only");
             foreach (Place place in Enum.GetValues(typeof(Place))) Assert.IsTrue(game.Stations.Any(s => s.place == place), place.ToString());
         }
 

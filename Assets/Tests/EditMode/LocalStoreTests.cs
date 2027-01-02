@@ -177,6 +177,7 @@ namespace CelestialFarm.Tests
         {
             var old = PracticeGarden.Create(61);
             old.journey.keys = 4;
+            old.journey.mastery = new[] { 1, 2, 7, 3, 4, 5 };
             old.savedUtc = 1000;
             string json = JsonUtility.ToJson(old).Replace("\"version\":" + FarmState.Version, "\"version\":3");
             foreach (string field in new[] { "peak", "broken", "crystals", "gatePills", "raid", "raidLeft", "raidIn", "raids", "raidWins", "furnaceDown", "slayer", "leisure", "fury" })
@@ -196,8 +197,56 @@ namespace CelestialFarm.Tests
             Assert.AreEqual(old.stones, s.stones);
             Assert.AreEqual(old.StockCount, s.StockCount);
             Assert.AreEqual(old.journey.ore, s.journey.ore);
+            Assert.AreEqual(new[] { 1, 2, 3, 4, 5 }, s.journey.mastery, "The treat for beasts is gone, every other recipe keeps its practice");
             store.Save("Cu_3", s, 1001);
             Assert.AreEqual(4, store.Load("Cu_3", 1001, out _).journey.gatePills[3]);
+        }
+
+        // In version 4 spirit beasts lived in the valley, and the lightning of a trial fell into the garden.
+        [TestCase(Festival.Contest, Festival.None, TestName = "SaveOfTheFourthVersion (beast guest)")]
+        [TestCase(Festival.Invasion, Festival.Contest, TestName = "SaveOfTheFourthVersion (contest)")]
+        [TestCase((Festival)7, Festival.Invasion, TestName = "SaveOfTheFourthVersion (invasion)")]
+        public void SaveOfTheFourthVersionOnlyLosesTheBeasts(Festival then, Festival now)
+        {
+            var old = PracticeGarden.Create(20);
+            var j = old.journey;
+            j.mastery = new[] { 1, 2, 7, 3, 4, 5 };
+            j.path = (PathKind)5;
+            j.skills = 15;
+            j.festival = then;
+            j.eventLeft = 20;
+            j.eventsSeen = 127;
+            j.eventBag = 16 | 64 | 2;
+            j.achievements = 1 | 1 << 6 | 1 << 7 | 1 << 8;
+            j.trialRound = 2;
+            j.trialTimer = 1.2f;
+            j.trialHit = true;
+            old.savedUtc = 1000;
+            int pills = j.gatePills[0];
+            string json = JsonUtility.ToJson(old).Replace("\"version\":" + FarmState.Version, "\"version\":4")
+                .Replace("\"discoveries\":", "\"bond\":[3,1,0,0,0,0],\"tame\":3,\"party\":2,\"nectar\":7,\"fed\":4,\"petGuard\":1.5,\"visitor\":2,\"escaped\":12,\"strikeX\":-3.5,\"strikeY\":-2.6,\"discoveries\":");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(store.SavePath("Cu_4"), json);
+            var s = store.Load("Cu_4", 1000, out bool backup);
+            Assert.IsFalse(backup);
+            Assert.IsTrue(s.Valid());
+            Assert.AreEqual(FarmState.Version, s.version);
+            Assert.AreEqual(now, s.journey.festival);
+            Assert.AreEqual(Phenomena.Everything, s.journey.eventsSeen);
+            Assert.AreEqual(2 | 32, s.journey.eventBag, "The guest is gone, the contest and the invasion moved up");
+            Assert.AreEqual(1 | 1 << 8, s.journey.achievements);
+            Assert.AreEqual(PathKind.None, s.journey.path);
+            Assert.AreEqual(0, s.journey.skills);
+            Assert.AreEqual(new[] { 1, 2, 3, 4, 5 }, s.journey.mastery);
+            Assert.IsFalse(s.journey.Trial || s.journey.within);
+            Assert.AreEqual(pills + 1, s.journey.gatePills[0], "The storm in the garden is called off and its pill comes back");
+            Assert.AreEqual(old.level, s.level);
+            Assert.AreEqual(old.stones, s.stones);
+            Assert.AreEqual(old.StockCount, s.StockCount);
+            Assert.AreEqual(old.SeedCount, s.SeedCount);
+            Assert.IsTrue(new Farm(s).Tribulation.Ready, "The gate is open");
+            store.Save("Cu_4", s, 1001);
+            Assert.AreEqual(pills + 1, store.Load("Cu_4", 1001, out _).journey.gatePills[0]);
         }
 
         [Test]

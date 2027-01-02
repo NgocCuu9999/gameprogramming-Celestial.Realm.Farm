@@ -44,9 +44,9 @@ namespace CelestialFarm.Tests
             f.Field.Interact(4);
             Assert.IsTrue(Arrays.Has(s, Formation.Fire));
             FinishChapter(f, 1);
-            BrewByHand(f, Formula.Beast);
+            BrewByHand(f, Formula.Dew);
             FinishChapter(f, 2);
-            f.Pets.Forge(Relic.Sword);
+            f.Armoury.Forge(Relic.Sword);
             var foe = f.Battle.Spawn(Arrays.X(4), Arrays.Y(4), FoeRank.Common);
             Assert.IsTrue(f.Battle.Discharge());
             for (int i = 0; i < 6 && s.HasFoes; i++)
@@ -56,7 +56,8 @@ namespace CelestialFarm.Tests
             }
             Assert.IsFalse(s.HasFoes);
             FinishChapter(f, 3);
-            for (int i = 0; i < 3; i++) f.Pets.Feed(Spirit.Fox);
+            f.Events.Invite();
+            Assert.AreNotEqual(Festival.None, s.journey.festival, "The incense of the first chapters calls a guest");
             FinishChapter(f, 4);
             Assert.GreaterOrEqual(s.journey.cores, 3);
             Assert.AreEqual(5, Reload(f).State.journey.chapter);
@@ -81,25 +82,20 @@ namespace CelestialFarm.Tests
                 Assert.IsTrue(f.Hero.Waiting);
                 Assert.IsFalse(f.Alchemy.Name(Formula.Ascent).EndsWith("Đan Đan"));
                 Assert.AreEqual(pills[gate / 20 - 1], f.Alchemy.Name(Formula.Ascent));
-                f.Ascension.Start();
-                Assert.IsFalse(s.journey.Trial, "The pills of the earlier gates open nothing here");
+                Assert.IsFalse(f.Tribulation.Enter(), "The pills of the earlier gates open nothing here");
                 for (int k = 0; k < 3; k++) s.stock[k] += f.Alchemy.Need(Formula.Ascent, k);
                 s.journey.cores += f.Alchemy.Need(Formula.Ascent, 3);
                 BrewByHand(f, Formula.Ascent);
                 Assert.AreEqual(2, f.Ascension.Pills, "One perfect batch is enough, with a spare one");
-                f.Ascension.Start();
-                Assert.IsTrue(s.journey.Trial);
+                Assert.IsTrue(f.Tribulation.Enter() && f.Tribulation.Start());
                 Assert.AreEqual(1, s.journey.gatePills[gate / 20 - 1]);
-                total += f.Ascension.Waves;
+                total += f.Tribulation.Bolts;
                 f = Reload(f);
                 s = f.State;
-                for (int n = 0; s.journey.Trial && n < 1000; n++)
-                {
-                    s.playerX = s.journey.strikeX < 0 ? 3 : -3;
-                    f.Tick(.05f);
-                }
+                TribulationTests.Withstand(f, .2f);
                 Assert.AreEqual(gate + 1, s.level);
-                Assert.AreEqual(total, s.journey.escaped);
+                Assert.AreEqual(total, s.journey.blocked);
+                Assert.IsTrue(f.Tribulation.Leave());
                 Assert.IsTrue(f.State.Valid());
             }
             Assert.AreEqual(10, f.State.journey.breakthroughs);
@@ -122,12 +118,12 @@ namespace CelestialFarm.Tests
             f.Events.Trade(3);
             Assert.AreEqual(before - Phenomena.Price(3), s.stones);
             Assert.AreEqual(2, s.journey.Gear(relic));
-            for (int i = 0; i < 5; i++) f.Pets.Forge(relic);
+            for (int i = 0; i < 5; i++) f.Armoury.Forge(relic);
             Assert.AreEqual(6, s.journey.Gear(relic));
-            f.Pets.Equip(relic);
+            f.Armoury.Equip(relic);
             Assert.AreEqual(0, s.journey.Gear(relic));
             f = Reload(f);
-            f.Pets.Equip(relic);
+            f.Armoury.Equip(relic);
             Assert.AreEqual(6, f.State.journey.Gear(relic));
             f.Events.Tick(61);
             f.Events.Begin(Festival.Trader);
@@ -190,7 +186,7 @@ namespace CelestialFarm.Tests
         }
 
         [Test]
-        public void CatalystReservesTheBaseRecipeAndFoodNeverShortensMedicine()
+        public void CatalystReservesTheBaseRecipeAndTeaNeverShortensMedicine()
         {
             var s = PracticeGarden.Create(61);
             var f = new Farm(s);

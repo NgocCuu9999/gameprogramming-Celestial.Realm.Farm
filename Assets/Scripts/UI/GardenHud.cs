@@ -33,6 +33,7 @@ namespace CelestialFarm
         LevelBanner banner;
         float toastTime, nextDraw, shownHealth, blink, fitted;
         string lastToast = "";
+        System.Action behind;
 
         public void Init(GardenController controller)
         {
@@ -277,11 +278,13 @@ namespace CelestialFarm
             if (!active) return;
             if (j.Trial)
             {
+                bool now = farm.Tribulation.Closing;
                 alertIcon.sprite = Art.Symbol(Glyph.Storm);
-                headline.text = "Thiên kiếp   ·   Đợt " + j.trialRound + " / " + farm.Ascension.Waves;
-                detail.text = j.trialHit ? "Chuẩn bị đợt tiếp theo" : "Rời khỏi vòng sét!   " + j.trialTimer.ToString("0.0") + " giây";
-                alertBar.Set(j.trialTimer / farm.Ascension.Warning);
-                alertBar.Tint = Ui.Gold;
+                headline.text = "Lôi kiếp   ·   Tia sét " + j.trialRound + " / " + farm.Tribulation.Bolts;
+                detail.text = j.trialHit ? "Nhấn F nếu cần hồi máu trước tia kế tiếp" : j.guard > 0 ? "Khiên đã giơ, đứng vững!" :
+                    j.guardWait > 0 ? "Giơ khiên quá sớm, đang lấy lại sức" : now ? "Đỡ ngay!  Nhấn Space" : "Chờ vòng sáng khép tới bệ đá";
+                alertBar.Set(j.trialHit ? 0 : j.trialTimer / farm.Tribulation.Charge);
+                alertBar.Tint = now ? Ui.Coral : Ui.Gold;
             }
             else if (boss != null)
             {
@@ -323,6 +326,8 @@ namespace CelestialFarm
                 panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, -top);
                 top += panel.sizeDelta.y + 8;
             }
+            // Above the altar the storm has its eye up there, and the abyss below the terrace has room for words.
+            if (game.Away) top = ((RectTransform)root.parent).rect.height - Ui.Height + 664;
             toast.anchoredPosition = new Vector2(toast.anchoredPosition.x, -top);
         }
 
@@ -339,6 +344,8 @@ namespace CelestialFarm
                 case Place.Pavilion: return Art.Symbol(Glyph.Meditate);
                 case Place.Dummy: return Art.Symbol(Glyph.Sword);
                 case Place.Altar: return Art.Symbol(Glyph.Essence);
+                case Place.Gate: case Place.Dais: return Art.Symbol(Glyph.Storm);
+                case Place.Return: return Art.Item(Icon.Sprout);
                 default: return Art.Symbol(Glyph.Monster);
             }
         }
@@ -444,7 +451,15 @@ namespace CelestialFarm
             banner.Show(level, count, fresh);
             StackNotices();
         }
-        public void Blink() => blink = 1;
+
+        // The picture goes dark for a moment. What nobody should see happens in the middle of it.
+        public void Blink(System.Action change = null)
+        {
+            if (Hidden) SetView(ViewMode.Playing);
+            SetDrawer(null);
+            behind = change;
+            blink = 1;
+        }
 
         public void Toast(string message, float seconds = 2.5f)
         {
@@ -488,7 +503,13 @@ namespace CelestialFarm
             if (blink > 0)
             {
                 blink = Mathf.Max(0, blink - Time.deltaTime * .9f);
-                curtain.color = Ui.Alpha(Ui.Deep, Mathf.Sin(blink * Mathf.PI) * .96f);
+                curtain.color = Ui.Alpha(Ui.Deep, Mathf.Min(1, Mathf.Sin(blink * Mathf.PI) * 1.15f));
+                if (blink <= .5f && behind != null)
+                {
+                    var change = behind;
+                    behind = null;
+                    change();
+                }
             }
             if (toastTime <= 0) return;
             toastTime -= Time.deltaTime;

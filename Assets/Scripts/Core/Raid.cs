@@ -30,7 +30,7 @@ namespace CelestialFarm
         public static bool Due(FarmState s) => s.level >= From && s.harvests > 0 && s.journey.raid == RaidPhase.None &&
             s.journey.festival == Festival.None && s.journey.raidIn <= 0;
 
-        bool Clear => S.IsPlaying && S.level >= From && S.harvests > 0 && !J.Trial && !S.HasFoes &&
+        bool Clear => S.IsPlaying && S.level >= From && S.harvests > 0 && !J.within && !S.HasFoes &&
             J.raid == RaidPhase.None && J.festival == Festival.None;
 
         // The hero may challenge them, but not right after the last visit.
@@ -55,7 +55,7 @@ namespace CelestialFarm
 
         public void Tick(float seconds)
         {
-            if (J.Trial) return;
+            if (J.within) return;
             if (J.raid == RaidPhase.None)
             {
                 if (S.level < From || S.harvests == 0 || f.Battle.Quiet) return;

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CelestialFarm
 {
-    // Season colours, day and night, lanterns, rain, snow, leaves, mist, lightning and the storm of a tribulation.
+    // Season colours, day and night, lanterns, rain, snow, leaves, mist and lightning. The altar above the clouds has a sky of its own.
     public sealed class SkyEffects : MonoBehaviour
     {
         struct Fall
@@ -18,18 +18,9 @@ namespace CelestialFarm
         readonly Fall[] falls = new Fall[150];
         readonly List<SpriteRenderer> lights = new List<SpriteRenderer>();
         readonly List<LightSpot> spots = new List<LightSpot>();
-        // Banks of cloud around the window: x and y in halves of the view, then width and height in units.
-        static readonly Vector4[] Banks =
-        {
-            new Vector4(-.86f, .92f, 6.4f, 3.6f), new Vector4(-.34f, 1.0f, 7.2f, 3.3f), new Vector4(.22f, .98f, 6.8f, 3.5f), new Vector4(.80f, .94f, 6.6f, 3.7f),
-            new Vector4(-1.06f, .40f, 4.2f, 3.4f), new Vector4(1.06f, .36f, 4.4f, 3.5f), new Vector4(-.62f, .76f, 4.6f, 2.2f), new Vector4(.52f, .74f, 4.8f, 2.1f),
-            new Vector4(.02f, .84f, 4.4f, 1.9f), new Vector4(-1.10f, -.28f, 3.4f, 2.9f), new Vector4(1.10f, -.30f, 3.5f, 3.0f)
-        };
         const int Trunk = 10, Arm = 3;
-        readonly SpriteRenderer[] fog = new SpriteRenderer[7], flies = new SpriteRenderer[26], banks = new SpriteRenderer[Banks.Length],
-            bolt = new SpriteRenderer[Trunk + 2 * Arm];
+        readonly SpriteRenderer[] fog = new SpriteRenderer[7], flies = new SpriteRenderer[26], bolt = new SpriteRenderer[Trunk + 2 * Arm];
         SpriteRenderer night, flash, halo, lantern;
-        float gloom;
         Transform walker;
         Landscape view;
         Farm farm;
@@ -54,8 +45,6 @@ namespace CelestialFarm
                 bolt[i] = Art.Place(holder, "Lightning", Art.Dot, Vector2.zero, Vector2.one, 3300, Color.clear);
                 bolt[i].sharedMaterial = Art.Paint("Glow");
             }
-            for (int i = 0; i < banks.Length; i++)
-                banks[i] = Art.Place(holder, "Storm cloud", Art.Cloud, Vector2.zero, new Vector2(Banks[i].z, Banks[i].w), 3120 + i, Color.clear);
             foreach (var spot in FindObjectsByType<LightSpot>(FindObjectsSortMode.None))
             {
                 spots.Add(spot);
@@ -72,10 +61,11 @@ namespace CelestialFarm
                 falls[i].at = new Vector2(Random.value, Random.value);
                 falls[i].depth = Random.Range(.65f, 1.25f);
             }
-            shown = farm.Sky.Weather;
-            amount = 1;
-            Refresh(0, true);
+            Settle();
         }
+
+        // After a walk through the gate the new place already has its own light and weather.
+        public void Settle() => Refresh(0, true);
 
         SpriteRenderer Cover(string name, string shader, int order, Color color)
         {
@@ -119,16 +109,17 @@ namespace CelestialFarm
             holder.position = Vector3.zero;
             Vector2 center = view.Center, half = view.HalfView;
             var journey = farm.State.journey;
-            gloom = now ? journey.Trial ? 1 : 0 : Mathf.MoveTowards(gloom, journey.Trial ? 1 : 0, dt * (journey.Trial ? .8f : .5f));
-            // A tribulation brings its own storm and its own darkness, whatever the calendar says.
-            var weather = journey.Trial ? Weather.Storm : sky.Weather;
-            float day = Mathf.Min(sky.Daylight, 1 - .85f * gloom), dark = 1 - day;
+            bool above = journey.within;
+            // Neither the calendar nor the sun counts above the clouds. Rain falls there only while the lightning does.
+            var weather = journey.Trial ? Weather.Storm : above ? Weather.Clear : sky.Weather;
+            float day = above ? .7f : sky.Daylight, dark = 1 - day;
             // One weather fades out before the next one fades in.
-            if (weather != shown) { amount -= dt * (journey.Trial ? 3 : 1); if (amount <= 0) shown = weather; }
+            if (now) { shown = weather; amount = 1; }
+            else if (weather != shown) { amount -= dt * (above ? 3 : 1); if (amount <= 0) shown = weather; }
             else amount = Mathf.Min(1, amount + dt * .7f);
             var goal = Color.Lerp(Color.white, Dark, dark) * Color.Lerp(Color.white, Dusk, Mathf.Clamp01(1 - Mathf.Abs(day - .5f) * 2.4f) * .8f);
             goal *= Color.Lerp(Color.white, Mood(shown), Mathf.Clamp01(amount));
-            if (journey.Trial) goal = new Color(.33f, .36f, .60f);
+            if (above) goal = journey.Trial ? new Color(.74f, .75f, .92f) : Color.white;
             else if (journey.raid == RaidPhase.Fury) goal *= new Color(1, .66f, .66f);
             else if (journey.raid != RaidPhase.None) goal *= new Color(.92f, .76f, .90f);
             else if (journey.festival == Festival.BloodMoon) goal = new Color(.96f, .51f, .52f);
@@ -146,7 +137,7 @@ namespace CelestialFarm
             }
             lantern.transform.position = walker.position + Vector3.up * .3f;
             lantern.color = Ui.Alpha(lantern.color, dark * (.4f + .025f * Mathf.Sin(time * 5.3f)));
-            float glow = dark * (1 - gloom) * (sky.Season == Season.Winter || sky.Raining ? .15f : 1);
+            float glow = above ? 0 : dark * (sky.Season == Season.Winter || sky.Raining ? .15f : 1);
             for (int i = 0; i < flies.Length; i++)
             {
                 float t = time * (.16f + i % 5 * .03f) + i * 7.7f;
@@ -156,37 +147,14 @@ namespace CelestialFarm
                 flies[i].color = Ui.Alpha(flies[i].color, glow * Mathf.Clamp01(Mathf.Sin(time * 1.9f + i * 1.3f)));
             }
             Falling(dt, center, half);
-            float haze = gloom > 0 ? .38f * gloom : shown == Weather.Mist ? .30f * amount : shown == Weather.Snow ? .08f * amount : 0;
+            float haze = above ? .13f : shown == Weather.Mist ? .30f * amount : shown == Weather.Snow ? .08f * amount : 0;
             for (int i = 0; i < fog.Length; i++)
             {
                 float x = Mathf.Repeat(i * 5.3f + time * (.22f + .05f * i) - center.x + half.x + 5, half.x * 2 + 10) - half.x - 5;
                 fog[i].transform.position = new Vector3(center.x + x, center.y - half.y + (i * 1.61f + .7f) % (half.y * 2), 0);
-                fog[i].color = Ui.Alpha(gloom > 0 ? Art.ColorOf("433A6E") : Art.ColorOf("E4F4F2"), haze);
+                fog[i].color = Ui.Alpha(above ? Art.ColorOf("C9C4F4") : Art.ColorOf("E4F4F2"), haze);
             }
-            Clouds(center, half);
             Thunder(dt, center, half);
-        }
-
-        // They roll in from the edges and leave the same way. Around the player they open up, so no warning is ever hidden.
-        void Clouds(Vector2 center, Vector2 half)
-        {
-            float reach = Mathf.SmoothStep(0, 1, gloom);
-            Vector2 hero = (Vector2)walker.position + Vector2.up * .4f;
-            for (int i = 0; i < banks.Length; i++)
-            {
-                banks[i].enabled = reach > 0;
-                if (!banks[i].enabled) continue;
-                var bank = Banks[i];
-                bool side = Mathf.Abs(bank.x) > 1;
-                var away = side ? new Vector2(Mathf.Sign(bank.x) * 5, 0) : new Vector2(Mathf.Sign(bank.x) * 1.5f, 4.5f);
-                var at = center + new Vector2(bank.x * half.x + .45f * Mathf.Sin(time * .31f + i * 1.9f), bank.y * half.y + .12f * Mathf.Sin(time * .53f + i)) + away * (1 - reach);
-                banks[i].transform.position = at;
-                var gap = new Vector2((at.x - hero.x) / bank.z, (at.y - hero.y) / bank.w);
-                float open = Mathf.Clamp01((gap.magnitude - .55f) * 2.4f);
-                var tone = Color.Lerp(Art.ColorOf("17152B"), Art.ColorOf("4A4470"), .28f + .24f * Mathf.Sin(time * .7f + i * 2.3f));
-                if (flashLeft > .2f) tone = Color.Lerp(tone, Art.ColorOf("AEB9F5"), .55f);
-                banks[i].color = Ui.Alpha(tone, .94f * reach * open);
-            }
         }
 
         static Color Mood(Weather w)
@@ -240,10 +208,10 @@ namespace CelestialFarm
             }
         }
 
-        public void BoltAt(Vector2 at)
+        // Without a source the head of the bolt lies outside the window.
+        public void BoltAt(Vector2 at, Vector2? source = null)
         {
-            // The head of the bolt always lies outside the window.
-            var from = new Vector2(at.x + Random.Range(-1.6f, 1.6f), Mathf.Max(view.Center.y + view.HalfView.y + .5f, at.y + 3));
+            var from = source ?? new Vector2(at.x + Random.Range(-1.6f, 1.6f), Mathf.Max(view.Center.y + view.HalfView.y + .5f, at.y + 3));
             Fork(from, at, 0, Trunk, .42f, .11f);
             for (int arm = 0; arm < 2; arm++)
             {
@@ -279,7 +247,7 @@ namespace CelestialFarm
 
         void Thunder(float dt, Vector2 center, Vector2 half)
         {
-            if (!farm.State.journey.Trial && shown == Weather.Storm && amount >= 1 && dt > 0 && (nextBolt -= dt) <= 0)
+            if (!farm.State.journey.within && shown == Weather.Storm && amount >= 1 && dt > 0 && (nextBolt -= dt) <= 0)
             {
                 nextBolt = Random.Range(6f, 12f);
                 BoltAt(OnBolt?.Invoke() ?? center);

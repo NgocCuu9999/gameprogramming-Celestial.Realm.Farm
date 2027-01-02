@@ -32,7 +32,7 @@ namespace CelestialFarm
     {
         // The altar where the fallen wake up, a little below the stones themselves.
         public const float AltarX = -3.2f, AltarY = -5.65f;
-        public const int Version = 4, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
+        public const int Version = 5, MaxStones = 999999999, MaxScore = 2000000000, QuickSlots = 5;
         public int version = Version;
         public Journey journey = new Journey();
         public int[] seeds = new int[Herbs.Count], stock = new int[Herbs.Count], sold = new int[Herbs.Count], grown = new int[Herbs.Count];
@@ -137,7 +137,9 @@ namespace CelestialFarm
             result = j.leisure || GoalMet ? SeasonResult.FreePlay : SeasonResult.Growing;
             j.leisure = false;
             j.slayer = -1;
+            j.within = j.trialHit = j.dosed = false;
             j.trialRound = 0;
+            j.trialTimer = j.guard = j.guardWait = 0;
             j.snare = 0;
             j.festival = Festival.None;
             j.eventLeft = 0;
@@ -167,12 +169,12 @@ namespace CelestialFarm
         public bool Upgrade()
         {
             if (version == Version) return true;
-            if (version == 3)
+            if (version == 3 || version == 4)
             {
                 if (journey == null || journey.keys < 0) return false;
-                journey.Renew(level);
+                if (version == 3) journey.Renew(level);
                 version = Version;
-                return true;
+                return journey.Settle(this);
             }
             if (version == 2)
             {
@@ -248,13 +250,14 @@ namespace CelestialFarm
                 health < 0 || (health == 0) != (result == SeasonResult.Lost) || stones < 0 || stones > MaxStones ||
                 pills < 0 || score < 0 || best < 0 || harvests < 0 || order < 1 || repelled < 0 || savedUtc < 0 || dice == 0 ||
                 !Enum.IsDefined(typeof(Weather), weather) || !InRange(clock, 0, 1e12) || !InRange(weatherLeft, 0, 200) ||
-                !InRange(healing, 0, 100) || !InRange(playerX, -14, 14) || !InRange(playerY, -8, 8) ||
+                !InRange(healing, 0, 100) ||
                 !InRange(played, 0, float.MaxValue) || !InRange(threatIn, 0, 60) || !InRange(grace, 0, 5) ||
                 !InRange(windCooldown, 0, Field.WindDelay) || !InRange(rainCooldown, 0, Field.RainDelay) ||
                 !InRange(sowCooldown, 0, Field.SowDelay) || !InRange(wardCooldown, 0, 3) ||
                 !InRange(springCooldown, 0, Farm.SpringDelay) || !InRange(restCooldown, 0, Farm.RestDelay)) return false;
             var hero = new Cultivator(this);
             if (journey == null || !journey.Valid(this)) return false;
+            if (!(journey.within ? Tribulation.Holds(playerX, playerY) : InRange(playerX, -14, 14) && InRange(playerY, -8, 8))) return false;
             if (health > hero.MaxHealth || hero.SpentPoints + traitPoints != Cultivator.PointsPerLevel * (Peak - 1)) return false;
             foreach (var foe in foes) if (foe == null || !foe.Valid) return false;
             for (int i = 0; i < plots.Length; i++)

@@ -24,7 +24,7 @@ namespace CelestialFarm
         public string DisplayName => session.DisplayName;
         public bool Practice => session.Practice;
         public bool NeedsRescue => Farm.Market.NeedsRescue;
-        public bool Paused => !session || session.Loading || Farm == null || !State.IsPlaying || Panel != Window.None;
+        public bool Paused => !session || session.Loading || Farm == null || !State.IsPlaying || Panel != Window.None || crossing;
 
         const float ReachPlot = 1.27f, SaveEvery = 10, SaveSoon = 1.5f;
         GameSession session;
@@ -49,6 +49,8 @@ namespace CelestialFarm
                 catch (Exception) { session.Travel("MainMenu"); return; }
             }
             Farm = session.Farm;
+            // Nothing is left to do above the clouds when the game was closed right after a trial.
+            if (!Farm.Tribulation.Ready) Farm.Tribulation.Leave();
             if (!State.IsPlaying) { session.Travel("Result"); return; }
             Stations = FindObjectsByType<Station>(FindObjectsSortMode.InstanceID);
             map.Init(State);
@@ -94,7 +96,7 @@ namespace CelestialFarm
             if (!ready || session.Loading) return;
             sinceSave += Time.unscaledDeltaTime;
             if (session.SaveTrouble(out string trouble)) ReportSaveError(trouble);
-            if (!State.IsPlaying || hud.HandleInput(Time.unscaledDeltaTime) || Shortcuts()) return;
+            if (!State.IsPlaying || crossing || hud.HandleInput(Time.unscaledDeltaTime) || Shortcuts()) return;
             float dt = Time.deltaTime;
             if (Paused)
             {
@@ -121,10 +123,16 @@ namespace CelestialFarm
             Hovered = onUi ? -1 : map.At(mouse);
             if (Hovered >= 0 && !State.Unlocked(Hovered)) Hovered = -1;
 
-            var move = Controls.Move;
+            // Nobody leaves the dais during the trial.
+            bool trial = State.journey.Trial;
+            var move = trial ? Vector2.zero : Controls.Move;
             player.SetInput(move);
             if (move.sqrMagnitude > .01f) DropPlans();
-            if (click && !onUi && !hud.DismissMenu()) ClickWorld(mouse);
+            if (click && !onUi && !hud.DismissMenu())
+            {
+                if (trial) Guard();
+                else ClickWorld(mouse);
+            }
             if (Paused) return;
             Arrive();
             Look();
@@ -132,7 +140,7 @@ namespace CelestialFarm
             if (Paused) return;
             State.playerX = player.Position.x;
             State.playerY = player.Position.y;
-            player.bodyArt.color = State.grace > 0 && Mathf.Sin(State.played * 26) > 0 ? Ui.Coral : Color.white;
+            player.bodyArt.color = (State.grace > 0 || shock > 0) && Mathf.Sin(State.played * 26) > 0 ? Ui.Coral : Color.white;
             map.Animate(State.played, Farm.Sky.Weather == Weather.Gale ? 1 : 0, 1 - Farm.Sky.Daylight, player.Position, Ripe);
             Celebrate();
             hud.Tick(dt);
@@ -164,18 +172,19 @@ namespace CelestialFarm
 
         void Keys(bool onUi)
         {
-            if (Controls.Down(KeyCode.E)) ActionAtPlayer();
+            if (!State.journey.Trial && Controls.Down(KeyCode.E)) ActionAtPlayer();
             if (Paused) return;
-            if (Controls.Down(KeyCode.Q)) Wind();
-            if (Controls.Down(KeyCode.R)) Rain();
-            if (Controls.Down(KeyCode.G)) Sow();
             if (Controls.Down(KeyCode.F)) Heal();
-            if (Controls.Down(KeyCode.Space) || Input.GetKey(KeyCode.Space) && State.wardCooldown <= 0) Ward();
-            if (Controls.Down(KeyCode.V)) Discharge();
+            // The sword may be swung by holding the key down. A guard needs the right moment.
+            if (Controls.Down(KeyCode.Space) || !Away && Input.GetKey(KeyCode.Space) && State.wardCooldown <= 0) Ward();
             if (Controls.Down(KeyCode.K)) CastTechnique();
             for (int i = 0; i < QuickBar.Keys.Length; i++)
                 if (Controls.Down(QuickBar.Keys[i])) QuickCast((Rite)i);
-            if (Paused) return;
+            if (Paused || Away) return;
+            if (Controls.Down(KeyCode.Q)) Wind();
+            if (Controls.Down(KeyCode.R)) Rain();
+            if (Controls.Down(KeyCode.G)) Sow();
+            if (Controls.Down(KeyCode.V)) Discharge();
             if (Controls.Down(KeyCode.X)) AskUproot();
             for (int i = 0; i < FarmState.QuickSlots; i++)
                 if (Controls.Down(KeyCode.Alpha1 + i)) Select(i);
@@ -189,8 +198,10 @@ namespace CelestialFarm
         {
             NearStation = null;
             NearbyResident = -1;
-            Nearest = AtMeteor ? -1 : Closest();
-            if (AtMeteor) return;
+            Nearest = AtMeteor || State.journey.Trial ? -1 : Closest();
+            if (AtMeteor || State.journey.Trial) return;
+            // Without a storm to call, the way home is all that is left up there, no matter where the hero stands.
+            if (Away && !Farm.Tribulation.Ready) { NearStation = Array.Find(Stations, s => s.place == Place.Return); return; }
             float best = Nearest >= 0 ? Vector2.Distance(map.Center(Nearest), player.Position) : float.MaxValue;
             foreach (var station in Stations)
                 if (station.Near(player.Position) && station.Distance(player.Position) <= best)
@@ -225,7 +236,7 @@ namespace CelestialFarm
             if (Paused) return;
             DropPlans();
             player.WalkTo(point);
-            fx.Wave(PlayerMotor.Limit(point), Ui.Cream, .3f);
+            fx.Wave(player.Limit(point), Ui.Cream, .3f);
         }
 
         public void ClickWorld(Vector2 point)
@@ -251,7 +262,7 @@ namespace CelestialFarm
                 return;
             }
             int index = map.At(point);
-            if (index < 0) { if (!ClickPet(point)) WalkTo(point); return; }
+            if (index < 0) { WalkTo(point); return; }
             if (!State.Unlocked(index)) { ShowLand(); return; }
             if (CanReach(index))
             {
@@ -288,10 +299,10 @@ namespace CelestialFarm
             Look();
             plan = null;
             if (AtMeteor) { player.Stop(); PickUp(); }
-            else if (NearbyResident >= 0) Meet(NearbyResident);
+            else if (NearbyResident >= 0) Talk(NearbyResident);
             else if (NearStation) { player.Stop(); Use(NearStation); }
             else if (Nearest >= 0) { player.Stop(); DoPlot(Nearest); }
-            else hud.Toast("Hãy đến gần ô đất hoặc một nơi có bảng tên.");
+            else hud.Toast(Away ? "Hãy bước lên bệ đá giữa sân, hoặc qua cổng về vườn." : "Hãy đến gần ô đất hoặc một nơi có bảng tên.");
         }
 
         void Use(Station station)
@@ -310,6 +321,9 @@ namespace CelestialFarm
                     if (!Battlefield.Lure(station.Position)) hud.Toast("Hãy trấn hết yêu quái trong vườn trước.");
                     break;
                 case Place.Altar: Altar(); break;
+                case Place.Gate: EnterGate(); break;
+                case Place.Dais: StepOnDais(); break;
+                case Place.Return: GoHome(); break;
             }
         }
 
@@ -465,8 +479,12 @@ namespace CelestialFarm
         void Announce()
         {
             var now = Farm.Sky;
-            SoundBus.Surround(now.Raining || State.journey.Trial ? Ambience.Rain : now.Night && now.Season != Season.Winter ? Ambience.Crickets : Ambience.None);
-            if (now.Season != season) hud.Toast("Sang mùa " + Herbs.Name(now.Season) + ". Cây mùa " + Herbs.Name(now.Season) + " lớn nhanh hơn 25%.", 3.5f);
+            bool away = Away;
+            SoundBus.Surround(away ? State.journey.Trial ? Ambience.Rain : Ambience.None :
+                now.Raining ? Ambience.Rain : now.Night && now.Season != Season.Winter ? Ambience.Crickets : Ambience.None);
+            // Above the clouds nobody cares for the weather of the garden.
+            if (away) { }
+            else if (now.Season != season) hud.Toast("Sang mùa " + Herbs.Name(now.Season) + ". Cây mùa " + Herbs.Name(now.Season) + " lớn nhanh hơn 25%.", 3.5f);
             else if (now.Weather != weather) hud.Toast(Almanac.Name(now.Weather) + "  ·  " + Almanac.Effect(now.Weather), 3.2f);
             else if (now.Night != night) hud.Toast(now.Night ? "Trời tối. Yêu quái mạnh và hung hơn, thưởng cũng nhiều hơn." : "Trời sáng. Một ngày mới trong cốc.", 3.2f);
             (season, weather, night) = (now.Season, now.Weather, now.Night);
@@ -525,8 +543,9 @@ namespace CelestialFarm
 
         public void Ward()
         {
-            if (Paused || !Battlefield.Strike()) return;
-            dirty = true;
+            if (Paused) return;
+            if (Away) Guard();
+            else if (Battlefield.Strike()) dirty = true;
         }
 
         // After a bump: either the round is lost or it goes on with less health.
@@ -546,7 +565,7 @@ namespace CelestialFarm
                 SoundBus.Play(Cue.Harvest);
                 dirty = true;
             }
-            Tell(Message(result));
+            Tell(result == Outcome.Cooldown ? "Giữa hai tia sét chỉ kịp nuốt một viên đan." : Message(result));
         }
 
         public void Buy(int kind, int amount) => Trade(Farm.Market.Buy(kind, amount), "Đã mua hạt " + Herbs.All[kind].Name + ". Trong giỏ có ", kind);

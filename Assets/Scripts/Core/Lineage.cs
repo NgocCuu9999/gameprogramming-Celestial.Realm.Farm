@@ -18,7 +18,7 @@ namespace CelestialFarm
             "Lá ưa đông lưu giữ hơi lạnh khi tuyết đầu mùa rơi xuống.",
             "Một mầm cây ưa hạ cần hơi nóng của ngày nắng gắt.",
             "Vào kỳ trăng đỏ, đừng vội hái hết những cây đã tưới.",
-            "Một linh thú bé xíu mang phấn hoa bay ngang luống thủy sinh.",
+            "Gió vàng cuối thu lướt ngang mặt nước, mang theo phấn của những đóa hoa xa.",
             "Hãy để hai giống cây bí ẩn khác nhau bén rễ cạnh nhau."
         };
         public static readonly string[] Hints = {
@@ -27,7 +27,7 @@ namespace CelestialFarm
             "Dưỡng cây trong một trận pháp.", "Cho sơn trà mọc cạnh một linh quả.",
             "Tưới Linh Mễ cạnh một cây thủy sinh.", "Ươm cây mùa đông trong tuyết.",
             "Hong cây mùa hạ dưới nắng gắt.", "Giữ một cây qua lúc Huyết Nguyệt.",
-            "Để Linh Phong thụ phấn cho thủy sinh.", "Trồng hai dị chủng khác nhau cạnh nhau."
+            "Để gió lớn thổi phấn qua cây thủy sinh.", "Trồng hai dị chủng khác nhau cạnh nhau."
         };
         public static string Group(int kind) => kind < Herbs.Classic ? "Dược thảo" :
             Groups[Math.Min(3, (kind - Herbs.Classic) / 4)];
@@ -46,7 +46,6 @@ namespace CelestialFarm
         {
             Arrays.Sync(s);
             bool full = sky.Night && sky.DayOfSeason == 2;
-            bool bee = s.journey.With(Spirit.Bee);
             for (int i = 0; i < s.OpenPlots; i++)
             {
                 var p = s.plots[i];
@@ -55,7 +54,7 @@ namespace CelestialFarm
                 if (sky.Weather == Weather.Snow && Herbs.All[p.kind].Season == Season.Winter) p.signs |= 128;
                 if (sky.Weather == Weather.Heat && Herbs.All[p.kind].Season == Season.Summer) p.signs |= 256;
                 if (s.journey.festival == Festival.BloodMoon) p.signs |= 512;
-                if (bee && Water(p.kind)) p.signs |= 1024;
+                if (sky.Weather == Weather.Gale && Water(p.kind)) p.signs |= 1024;
                 Link(p, Beds.At(Beds.X(i) + 1, Beds.Y(i)));
                 Link(p, Beds.At(Beds.X(i), Beds.Y(i) + 1));
             }
@@ -107,8 +106,7 @@ namespace CelestialFarm
             int k = plot.kind;
             var j = s.journey;
             int signs = plot.signs;
-            float chance = .14f + (j.With(Spirit.Bee) ? .18f + Companions.Level(s, Spirit.Bee) * .01f : 0) +
-                (j.Skill(PathKind.Wood, 2) ? .25f : 0) + (j.festival == Festival.Bloom ? .25f : 0);
+            float chance = .14f + (j.Skill(PathKind.Wood, 2) ? .25f : 0) + (j.festival == Festival.Bloom ? .25f : 0);
             if (signs != 0)
             {
                 int eligible = signs & ~j.discoveries;
@@ -125,14 +123,12 @@ namespace CelestialFarm
                 }
             }
             int fortune = (signs != 0 ? 12 : 0) + (j.festival == Festival.Bloom ? 20 : 0) +
-                (j.tea > 0 ? 18 : 0) + (Herbs.All[k].Season == sky.Season ? 6 : 0) +
-                (j.With(Spirit.Bee) ? 8 : 0) + (k >= Herbs.Secret ? 12 : 0);
+                (j.tea > 0 ? 18 : 0) + (Herbs.All[k].Season == sky.Season ? 6 : 0) + (k >= Herbs.Secret ? 12 : 0);
             int roll = s.level == 1 && signs == 0 ? 0 : s.Dice(100) + fortune;
             int grade = roll >= 112 ? 3 : roll >= 91 ? 2 : roll >= 63 ? 1 : 0;
             LastGrade = Math.Max(LastGrade, grade);
             Produce.Add(s, k, amount, grade);
             if (Tea(k)) j.tea = Math.Max(j.tea, 90);
-            if (Fruit(k)) j.nectar += amount;
             if (Water(k)) j.focus = Math.Max(j.focus, 60);
             return grade;
         }

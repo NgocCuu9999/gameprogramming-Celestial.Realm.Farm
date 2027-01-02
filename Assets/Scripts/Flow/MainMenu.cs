@@ -79,9 +79,9 @@ namespace CelestialFarm
             guide = true;
             var panel = Guide.Modal(overlay, "Practice garden", "Chọn vườn mẫu", 1080, 612, CloseGuide);
             string[] names = { "Độ thiên kiếp", "Trấn thủ bốn mùa", "Khai tông lập phái" };
-            string[] notes = { "Dùng Y mở cảnh giới. Di chuyển né ba đợt sét để vào Trúc Cơ.", "Chọn đạo tu, lập trận và mang linh thú đi đánh trấn thủ bằng phím I.", "Mở J, đến Tông môn và giao việc cho ba đệ tử. Dùng Y thử đủ phép." };
+            string[] notes = { "Bước qua Cổng Độ Kiếp phía bắc, đứng trên tế đàn đỡ ba tia sét để vào Trúc Cơ.", "Chọn đạo tu, lập trận và rèn pháp bảo rồi đi đánh trấn thủ bằng phím I.", "Mở J, đến Tông môn và giao việc cho ba đệ tử. Dùng Y thử đủ phép." };
             int[] levels = { 20, 61, 201 };
-            Sprite[] icons = { Art.Symbol(Glyph.Storm), Art.SpiritArt(24), Art.SpiritArt(12) };
+            Sprite[] icons = { Art.Symbol(Glyph.Storm), Art.SpiritArt(24), Art.Symbol(Glyph.Crown) };
             for (int i = 0; i < 3; i++)
             {
                 int level = levels[i], x = 36 + i * 340;

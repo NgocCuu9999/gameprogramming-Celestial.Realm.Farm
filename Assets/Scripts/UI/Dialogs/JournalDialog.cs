@@ -4,22 +4,21 @@ using UnityEngine.UI;
 
 namespace CelestialFarm
 {
-    public enum JourneyTab { Story, Formations, Alchemy, Pets, Relics, Events, Realm, Path, Awards, Sect }
+    public enum JourneyTab { Story, Formations, Alchemy, Relics, Events, Realm, Path, Awards, Sect }
 
     // A shared navigation rail keeps every system one click away. Only the fire gauge is updated per frame.
     public sealed partial class JournalDialog : Dialog
     {
-        static readonly string[] Names = { "Cốt truyện", "Trận pháp", "Luyện đan", "Linh thú", "Pháp bảo", "Thiên biến", "Cảnh giới", "Đạo tu", "Thành tựu", "Tông môn" };
+        static readonly string[] Names = { "Cốt truyện", "Trận pháp", "Luyện đan", "Pháp bảo", "Thiên biến", "Cảnh giới", "Đạo tu", "Thành tựu", "Tông môn" };
         static readonly string[] Hints = {
             "Bạch Mi ghi lại việc bạn làm, kể cả khi bạn chưa mở chương tiếp theo.",
             "Tưới đủ ba ô để nối trận. V kích hoạt Liệt Hỏa và Thiên Lôi. Khóa hàng để giữ khi nhấn Q.",
             "",
-            "Cho ăn dùng một mật linh trước, nếu hết sẽ dùng một dược liệu rẻ nhất.",
             "Mang tối đa 3 pháp bảo. Tìm tinh quặng khi trấn yêu hoặc nhặt thiên thạch.",
             "Kỳ ngộ và đại yêu chỉ đếm giờ khi bạn đang ở vườn. I mở nhanh trang này.",
-            "Mỗi cảnh giới có 9 tầng rồi tới viên mãn. Đầy tu vi và có đúng đan, bạn độ kiếp lên cảnh giới kế tiếp.",
+            "Viên mãn, đầy tu vi và có đúng đan thì Cổng Độ Kiếp mở. Trên tế đàn, nhấn Space đúng lúc để đỡ sét.",
             "Mỗi 5 cấp từ Trúc Cơ được 1 điểm, tối đa 4. Nhấn K để dùng tuyệt kỹ đã học.",
-            "Mỗi thành tựu tặng một lần 3 tinh quặng, 2 mật linh, 1 hương và 500 điểm.",
+            "Mỗi thành tựu tặng một lần 3 tinh quặng, 2 đan hồi phục, 1 hương và 500 điểm.",
             "Khai tông ở cấp 201. Mỗi đệ tử có thể nhận một việc và đổi việc bất kỳ lúc nào."
         };
 
@@ -56,7 +55,6 @@ namespace CelestialFarm
                 case JourneyTab.Story: return Art.Item(Icon.Scroll);
                 case JourneyTab.Formations: return Art.SpiritArt(44);
                 case JourneyTab.Alchemy: return Art.Symbol(Glyph.Cauldron);
-                case JourneyTab.Pets: return Art.SpiritArt(0);
                 case JourneyTab.Relics: return Art.SpiritArt(18);
                 case JourneyTab.Events: return Art.SpiritArt(35);
                 case JourneyTab.Realm: return Art.Symbol(Glyph.Storm);
@@ -78,7 +76,7 @@ namespace CelestialFarm
             {
                 JourneyTab tab = (JourneyTab)i;
                 bool chosen = tab == Page;
-                float y = 115 + i * 62;
+                float y = 115 + i * 69;
                 var button = Ui.Button(card, "Tab " + i, Names[i], 34, y, 222, 53,
                     () => Game.Journal(tab), chosen ? Ui.Dark : Ui.Paper, chosen ? Ui.LightGold : Ui.Dark, 20, TabIcon(i));
                 bool flag = (tab == JourneyTab.Story && Farm.Chronicle.Complete) || (tab == JourneyTab.Events && (J.festival != Festival.None || J.raid != RaidPhase.None || Raid.Bill(S) > 0)) ||
@@ -93,7 +91,6 @@ namespace CelestialFarm
                 case JourneyTab.Story: Story(); break;
                 case JourneyTab.Formations: Formations(); break;
                 case JourneyTab.Alchemy: Workshop(); break;
-                case JourneyTab.Pets: Pets(); break;
                 case JourneyTab.Relics: Relics(); break;
                 case JourneyTab.Events: Events(); break;
                 case JourneyTab.Realm: Realm(); break;
@@ -145,13 +142,13 @@ namespace CelestialFarm
         {
             int n = J.chapter;
             bool final = n >= Chronicle.StoryCount;
-            int portrait = final ? 12 : new[] { 0, 0, 29, 30, 0, 31, 29, 0, 31, 0, 32 }[n];
+            int portrait = final ? 0 : new[] { 0, 0, 29, 30, 0, 31, 29, 0, 31, 0, 32 }[n];
             Paper(0, 0, 990, 294, true);
             Ui.Image(body, "Halo", Art.Circle, 28, 28, 226, 226, Ui.Alpha(Ui.Mint, .14f));
             Picture(Art.SpiritArt(portrait), 39, 31, 205);
             Line(final ? "HỒI KẾT    /    Bạch Mi" : "CHƯƠNG " + (n + 1) + " / 11     ·     " + Chronicle.Speakers[n], 286, 22, 661, 37, 18, true, Ui.Mint);
             Line(final ? "Ngày dược cốc nở hoa" : Chronicle.Titles[n], 286, 62, 665, 53, 32, true, Ui.LightGold);
-            Line(final ? "Từ chín ô đất ngày ấy, giờ đã có người nối nghiệp. Mỗi khi gió về, vẫn nghe tiếng chuông của Bạch Mi dưới tán sen. Bạn có thể tiếp tục chăm vườn và dẫn dắt Linh Dược Tông." :
+            Line(final ? "Từ chín ô đất ngày ấy, giờ đã có người nối nghiệp. Mỗi chiều, Bạch Mi lại ngồi dưới hiên thuốc nhìn sen nở. Bạn có thể tiếp tục chăm vườn và dẫn dắt Linh Dược Tông." :
                 Chronicle.Lines[n], 286, 119, 660, 104, 21, false, Ui.Cream);
             for (int i = 0; i < Chronicle.StoryCount; i++) Ui.Capsule(body, 288 + 59 * i, 253, 49, 8, i < n ? Ui.Gold : i == n ? Ui.Mint : Ui.Teal);
             Paper(0, 308, 990, 110);
@@ -161,7 +158,7 @@ namespace CelestialFarm
                 Act("Advance story", "Nhận thưởng", 704, 336, 258, () => Say(Farm.Chronicle.Advance()), true, true);
             else
             {
-                JourneyTab target = final ? JourneyTab.Sect : new[] { JourneyTab.Story, JourneyTab.Formations, JourneyTab.Alchemy, JourneyTab.Relics, JourneyTab.Pets, JourneyTab.Events, JourneyTab.Realm, JourneyTab.Formations, JourneyTab.Events, JourneyTab.Realm, JourneyTab.Sect }[n];
+                JourneyTab target = final ? JourneyTab.Sect : new[] { JourneyTab.Story, JourneyTab.Formations, JourneyTab.Alchemy, JourneyTab.Relics, JourneyTab.Events, JourneyTab.Events, JourneyTab.Realm, JourneyTab.Formations, JourneyTab.Events, JourneyTab.Realm, JourneyTab.Sect }[n];
                 Act("Story goal", final ? "Tông môn" : n == 0 ? "Đến vườn" : n == 7 ? "Mở Dược Phổ" : Names[(int)target],
                     704, 336, 258, () => { if (n == 0) Close(); else if (n == 7) Game.Show(Window.Herbal); else Go(target); });
             }

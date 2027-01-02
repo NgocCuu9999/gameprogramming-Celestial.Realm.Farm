@@ -2,15 +2,15 @@ using System;
 
 namespace CelestialFarm
 {
-    public enum Medicine { Gate, Healing, Insight, Might, Bloom, Renewal, Beast, Warding, Dew, Gale }
+    public enum Medicine { Gate, Healing, Insight, Might, Bloom, Renewal, Warding, Dew, Gale }
 
     // Finished medicine for those who do not want to brew. Everything has two prices, one in source stones and one in spirit crystals.
     public sealed class Pharmacy
     {
-        public const int Count = 10;
+        public const int Count = 9;
         // Stones in spoils of an ordinary monster, so the prices grow with the income of the level.
-        static readonly float[] Worth = { 24, 0, 8, 6, 8, 12, 5, 6, 7, 7 };
-        static readonly int[] Rarity = { 8, 1, 3, 2, 3, 4, 2, 2, 3, 3 };
+        static readonly float[] Worth = { 24, 0, 8, 6, 8, 12, 6, 7, 7 };
+        static readonly int[] Rarity = { 8, 1, 3, 2, 3, 4, 2, 3, 3 };
         readonly FarmState s;
 
         public Pharmacy(FarmState state) => s = state;
@@ -21,6 +21,9 @@ namespace CelestialFarm
         static bool Basic(Medicine m) => m >= Medicine.Healing && m <= Medicine.Bloom;
         static Brew AsBrew(Medicine m) => m == Medicine.Healing ? Brew.Healing : (Brew)(m - Medicine.Insight);
         static Formula AsFormula(Medicine m) => m == Medicine.Gate ? Formula.Ascent : (Formula)(m - Medicine.Renewal + 1);
+        // What comes out of the two furnaces.
+        public static Medicine Made(Brew brew) => brew == Brew.Healing ? Medicine.Healing : Medicine.Insight + (int)brew;
+        public static Medicine Made(Formula recipe) => recipe == Formula.Ascent ? Medicine.Gate : Medicine.Renewal + ((int)recipe - 1);
 
         public string Name(Medicine m) => Basic(m) ? Furnace.Name(AsBrew(m)) : Alchemy.Name(s, AsFormula(m));
         public string Note(Medicine m)
