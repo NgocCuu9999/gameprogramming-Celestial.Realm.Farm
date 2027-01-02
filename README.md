@@ -1,6 +1,6 @@
 # Linh Dược Cốc · Celestial Realm Farm
 
-Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.85f2. Trồng và lai tạo 227 loài linh dược, xếp cây thành trận pháp, luyện đan, nuôi linh thú, chống đại yêu phá vườn và vượt mười lần thiên kiếp từ Luyện Khí tới Tiên Đế, qua bốn mùa, ngày đêm và tám kiểu thời tiết.
+Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.85f2. Trồng và lai tạo 227 loài linh dược, xếp cây thành trận pháp, luyện đan, rèn pháp bảo, chống đại yêu phá vườn và lên tế đàn đỡ mười lần lôi kiếp từ Luyện Khí tới Tiên Đế, qua bốn mùa, ngày đêm và tám kiểu thời tiết.
 
 ![Toàn cảnh dược cốc với 8 khu đất trong bản chạy Windows](Docs/Images/Valley.jpg)
 
@@ -9,12 +9,12 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 | ![Vườn trồng với thanh sinh lực và các nút thao tác gọn ở mép dưới](Docs/Images/Garden.jpg) | ![Dược Phổ liệt kê linh dược theo phẩm và cấp mở khóa](Docs/Images/Herbal.jpg) | ![Sáu thuộc tính cùng các chỉ số hiện tại](Docs/Images/Stats.jpg) |
 | **Trấn yêu ở Khe Yêu Khí** | **Ban đêm** | **Mùa đông** |
 | ![Yêu quái tinh anh trồi lên từ khe](Docs/Images/Battle.jpg) | ![Đèn lồng và đom đóm trong vườn ban đêm](Docs/Images/Night.jpg) | ![Tuyết phủ khu vườn](Docs/Images/Winter.jpg) |
-| **Trận pháp** | **Luyện đan** | **Thiên kiếp** |
-| ![Ba cây thẳng hàng nối nhau bằng đường sáng](Docs/Images/Arrays.jpg) | ![Giữ kim trong vùng nhiệt xanh khi luyện đan](Docs/Images/Alchemy.jpg) | ![Vòng đỏ báo trước chỗ sét sắp đánh](Docs/Images/Trial.jpg) |
-| **Trấn thủ mùa xuân** | **Sáu linh thú** | **Huyết Nguyệt** |
-| ![Cổ Mộc Vương nhận chiến thư giữa vườn](Docs/Images/Boss.jpg) | ![Bảng nuôi và chọn linh thú đồng hành](Docs/Images/Pets.jpg) | ![Cả vườn nhuộm đỏ trong đêm Huyết Nguyệt](Docs/Images/BloodMoon.jpg) |
-| **Chín tầng và viên mãn** | **Mua đan dược** | **Đại yêu kéo tới** |
-| ![Bảng cảnh giới với chín ô tầng, ô viên mãn và viên đan cần có](Docs/Images/Realm.jpg) | ![Quầy đan dược có giá nguyên thạch và giá linh tinh](Docs/Images/Medicine.jpg) | ![Bầy đại yêu vây quanh nhân vật, thanh giữa đếm ngược tới lúc phá vườn](Docs/Images/Raid.jpg) |
+| **Chín tầng và viên mãn** | **Cổng Độ Kiếp** | **Đỡ lôi kiếp trên tế đàn** |
+| ![Bảng cảnh giới với chín ô tầng, ô viên mãn và viên đan cần có](Docs/Images/Realm.jpg) | ![Cổng đá với xoáy sét tím mở ra ở phía bắc vườn](Docs/Images/Gate.jpg) | ![Nhân vật vận công trên tế đàn khi vòng sáng khép tới bệ đá](Docs/Images/Trial.jpg) |
+| **Trận pháp** | **Luyện đan** | **Mua đan dược** |
+| ![Ba cây thẳng hàng nối nhau bằng đường sáng](Docs/Images/Arrays.jpg) | ![Giữ kim trong vùng nhiệt xanh khi luyện đan](Docs/Images/Alchemy.jpg) | ![Quầy đan dược có giá nguyên thạch và giá linh tinh](Docs/Images/Medicine.jpg) |
+| **Trấn thủ mùa xuân** | **Huyết Nguyệt** | **Đại yêu kéo tới** |
+| ![Cổ Mộc Vương nhận chiến thư giữa vườn](Docs/Images/Boss.jpg) | ![Cả vườn nhuộm đỏ trong đêm Huyết Nguyệt](Docs/Images/BloodMoon.jpg) | ![Bầy đại yêu vây quanh nhân vật, thanh giữa đếm ngược tới lúc phá vườn](Docs/Images/Raid.jpg) |
 | **Vườn bị phá** | **Bị hạ và tụt cấp** | **Tế Đàn Hồi Sinh** |
 | ![Ruộng nứt vỡ, lò đan đổ và lời chế giễu khi đại yêu bỏ đi](Docs/Images/Ruins.jpg) | ![Màn kết quả ghi con yêu quái đã hạ bạn và cảnh giới sau khi tụt](Docs/Images/Fallen.jpg) | ![Nhân vật tỉnh lại giữa tế đàn đang sáng](Docs/Images/Altar.jpg) |
 
@@ -34,23 +34,23 @@ Game nông trại tu tiên 2D trên Windows, viết bằng C# và Unity 6000.0.8
 | Phần | Luật chính |
 |---|---|
 | Linh dược | 227 loài thuộc 5 phẩm. Vườn mới có 3 loài, mỗi lần lên cấp mở thêm loài và tặng 2 hạt. Loài nhanh nhất chín sau 1 phút, loài lâu nhất cần 4 ngày. Cây đã tưới vẫn lớn khi thoát game. |
-| Nhóm cây | Sơn trà giúp dễ lên phẩm chất, linh quả cho mật nuôi thú, thủy sinh tăng tu vi và lớn nhanh dưới mưa. Dược liệu có bốn phẩm chất, phẩm cao bán được tới 220% giá. |
+| Nhóm cây | Sơn trà giúp dễ lên phẩm chất, linh quả hồi 15% sinh lực khi hái, thủy sinh tăng tu vi và lớn nhanh dưới mưa. Dược liệu có bốn phẩm chất, phẩm cao bán được tới 220% giá. |
 | Lai tạo | 12 dị chủng chỉ mọc ra khi trồng đúng cặp cây hoặc gặp đúng thiên tượng. Dược Phổ giữ bóng cây và gợi ý. |
 | Trận pháp | Ba cây thẳng hàng tạo một trong sáu trận: Liệt Hỏa, Thủy Linh, Sinh Mệnh, Thiên Lôi, Tụ Linh, Hộ Sơn. Có thể khóa hàng để giữ trận khi thu hoạch. |
-| Luyện đan | Bốn đan cơ bản và sáu đan nâng cao, trong đó có đan độ kiếp của cảnh giới kế tiếp. Luyện tay bằng cách giữ kim trong vùng nhiệt, mẻ hoàn mỹ cho gấp đôi hiệu quả. |
+| Luyện đan | Bốn đan cơ bản và năm đan nâng cao, trong đó có đan độ kiếp của cảnh giới kế tiếp. Luyện tay bằng cách giữ kim trong vùng nhiệt, mẻ hoàn mỹ cho gấp đôi hiệu quả. |
 | Cấp độ | 201 cấp, từ Luyện Khí đến Tiên Đế. Mỗi cảnh giới có 9 tầng rồi tới viên mãn. Hái cây và diệt yêu quái đều cho tu vi và điểm thưởng, cấp càng cao càng cần nhiều tu vi. Mỗi lần lên cấp nhận 3 điểm thuộc tính, điểm thưởng và hồi đầy sinh lực. |
-| Thiên kiếp | Từ viên mãn phải có đúng đan của cảnh giới kế tiếp, như Trúc Cơ Đan để lên Trúc Cơ, rồi né 3 đến 6 đợt sét. Đan tự luyện hoặc mua ở Dược Các. Vượt qua thì học một thần thông như ngự kiếm, phân thân hay gọi thời tiết. Thất bại chỉ mất viên đan. |
-| Đạo tu | Năm đạo Kiếm, Đan, Mộc, Trận và Ngự Thú, mỗi đạo có một gốc, hai nhánh và một tuyệt kỹ. |
+| Độ kiếp | Từ viên mãn phải có đúng đan của cảnh giới kế tiếp, như Trúc Cơ Đan để lên Trúc Cơ. Đan tự luyện hoặc mua ở Dược Các. Mang đan qua Cổng Độ Kiếp ở phía bắc vườn, bước lên tế đàn trên mây và vận công đỡ 3 đến 6 tia sét. Sét luôn đánh vào người chơi nên phải đỡ đúng lúc, không né được. Vượt qua thì học một thần thông như ngự kiếm, phân thân hay gọi thời tiết. Thất bại chỉ mất viên đan. |
+| Đạo tu | Bốn đạo Kiếm, Đan, Mộc và Trận, mỗi đạo có một gốc, hai nhánh và một tuyệt kỹ. |
 | Thuộc tính | Căn Cốt, Linh Lực, Hộ Thể, Thân Pháp, Ngộ Tính và Linh Căn. Có thể tẩy điểm để chia lại. |
 | Sinh lực | Thanh máu bắt đầu ở 550, tăng theo cấp và Căn Cốt. |
-| Linh thú và pháp bảo | Sáu linh thú có cấp thân mật và dạng tiến hóa. Sáu pháp bảo rèn bằng tinh quặng, mang cùng lúc ba món. |
+| Pháp bảo | Sáu món rèn bằng tinh quặng, mỗi món tối đa bậc 5, mang cùng lúc ba món. |
 | Yêu quái | 12 loài với đòn đánh riêng, 5 bậc từ Ấu đến Yêu Vương. Mỗi con có loài, bậc và sức mạnh ngẫu nhiên, mạnh dần theo cấp người chơi. Mỗi mùa có một trấn thủ để thách đấu. |
 | Đại yêu | Từ cấp 10, cứ 5 đến 6 phút có 4 đến 5 con cao hơn bạn 4 đến 5 cấp kéo tới. Chỉ chúng mới rơi linh tinh. Có 90 giây để hạ hết. Quá hạn thì chúng phá ruộng và lò đan, hồi gần đầy máu và đánh đau hơn 35%. Sau 60 giây nữa chúng bỏ đi kèm lời chế giễu. Sửa vườn tốn nguyên thạch. |
 | Hồi sinh | Bị hạ thì tỉnh lại ở Tế Đàn và tụt cấp, từ 1 cấp ở Luyện Khí tới 10 cấp ở Chân Tiên, tức 5 cảnh giới nhỏ. Có thể rớt về cảnh giới trước và phải độ kiếp lại. |
-| Kỳ ngộ | Bảy sự kiện như Huyết Nguyệt, Thiên Thạch, thương nhân, đại hội luyện đan và ma khí xâm nhập. Có thể thắp hương để gọi sớm. |
+| Kỳ ngộ | Sáu sự kiện như Huyết Nguyệt, Thiên Thạch, thương nhân, đại hội luyện đan và ma khí xâm nhập. Có thể thắp hương để gọi sớm. |
 | Cốt truyện và tông môn | 11 chương, 14 thành tựu và cư dân để trò chuyện. Tiên Đế lập tông môn, giao ba đệ tử chăm vườn, luyện đan hoặc hộ viện. |
 | Thiên thời | Một ngày dài 3 phút, hai ngày là một mùa. Cây đúng mùa lớn nhanh hơn, mưa tự tưới cả vườn, yêu quái ban đêm mạnh hơn và thưởng nhiều hơn. |
-| Khu vườn | Rộng hơn ba màn hình, camera đi theo nhân vật. Có 8 khu đất với 30 ô, lò luyện đan, linh tuyền hồi máu, đình tọa thiền, mộc nhân, khe yêu khí, tế đàn hồi sinh, bảng đơn hàng, bia cảnh giới và hồn thiên nghi. |
+| Khu vườn | Rộng hơn ba màn hình, camera đi theo nhân vật. Có 8 khu đất với 30 ô, lò luyện đan, linh tuyền hồi máu, đình tọa thiền, mộc nhân, khe yêu khí, tế đàn hồi sinh, cổng độ kiếp, bảng đơn hàng, bia cảnh giới và hồn thiên nghi. |
 
 Số liệu và công thức đầy đủ nằm trong [GDD](Docs/GDD.md).
 
@@ -74,7 +74,7 @@ Sau **60 giây** đứng yên và không thao tác, giao diện tự ẩn. Rê c
 | Q · Phong Thuật | Thu mọi cây chín, từ cấp 2 |
 | R · Vũ Thuật | Tưới mọi cây khô, từ cấp 3 |
 | G · Địa Thuật | Gieo hạt đang cầm vào mọi ô trống, từ cấp 5 |
-| Space · Trấn Yêu | Vung kiếm vào yêu quái trong vòng tròn quanh nhân vật |
+| Space · Trấn Yêu | Vung kiếm vào yêu quái trong vòng tròn quanh nhân vật. Trên tế đàn độ kiếp thì vận công đỡ sét, nhấp chuột cũng được |
 | F | Dùng đan, hồi 40% sinh lực |
 | X | Nhổ cây chưa chín |
 | Tab / F2 / P | Mở hoặc thu bảng Thêm, bản đồ, hàng phép. Phím tắt dùng phép vẫn hoạt động khi thu hàng |
@@ -83,7 +83,7 @@ Sau **60 giây** đứng yên và không thao tác, giao diện tự ẩn. Rê c
 | C / L / H | Bảng thuộc tính, thiên thời, cẩm nang |
 | Mũi tên trái phải, lăn chuột khi mở bảng | Lật trang |
 | J | Tiên lộ, mở ở trang cốt truyện |
-| Z / U / N | Trận pháp, lò đan nâng cao, linh thú |
+| Z / U / N | Trận pháp, lò đan nâng cao, pháp bảo |
 | Y / I | Cảnh giới và độ kiếp, kỳ ngộ, đại yêu và trấn thủ |
 | V | Kích hoạt Liệt Hỏa Trận hoặc Thiên Lôi Trận |
 | K | Tuyệt kỹ của đạo tu |
@@ -94,18 +94,19 @@ Sau **60 giây** đứng yên và không thao tác, giao diện tự ẩn. Rê c
 
 **Nhân vật là ảnh tạo bằng AI riêng cho dự án.** Tệp gốc [Hero.png](Assets/Resources/Art/Hero.png) chứa 9 khung trên nền trong suốt. Không có họa sĩ vẽ tay, bản phác thảo, PSD hay tệp Aseprite cho bộ hình này. Bốn hướng di chuyển dùng ba hàng khung hình và lật hướng ngang trong Unity.
 
-**224 linh dược, yêu quái, linh thú, cư dân, muông thú và cảnh vật được vẽ bằng mã nguồn của dự án.** Mỗi hình là một đoạn chương trình Python trong [ArtSource/draw](ArtSource/draw), chạy lại sẽ cho đúng bộ hình đang dùng. Không lấy sprite từ trò chơi khác, ảnh tìm kiếm hay gói asset của tác giả bên ngoài.
+**224 linh dược, yêu quái, trấn thủ, cư dân, muông thú và cảnh vật được vẽ bằng mã nguồn của dự án.** Mỗi hình là một đoạn chương trình Python trong [ArtSource/draw](ArtSource/draw), chạy lại sẽ cho đúng bộ hình đang dùng. Không lấy sprite từ trò chơi khác, ảnh tìm kiếm hay gói asset của tác giả bên ngoài.
 
 | Tài nguyên gốc | Nguồn / người tạo | Căn cứ sử dụng và cách đưa vào game |
 |---|---|---|
 | [Tu sĩ](Assets/Resources/Art/Hero.png) | OpenAI Image Generation, tạo theo mô tả riêng của dự án | Đầu ra AI. Khung nhân vật được xác định trong [Art.cs](Assets/Scripts/Visuals/Art.cs). |
-| [Tranh vườn gốc](ArtSource/Garden-goc.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc. Lớp sương mờ quanh logo được cắt khi nhập vào Unity bằng [ArtImporter.cs](Assets/Editor/ArtImporter.cs). |
+| [Tranh vườn gốc](ArtSource/Garden-goc.png), [bình minh](Assets/Resources/Art/Dawn.png), [logo](Assets/Resources/Art/Logo.png) | OpenAI Image Generation | Đầu ra AI. Bộ ảnh nền và chữ được tạo riêng, giữ nguyên PNG gốc, trừ một hình nhỏ cạnh nhân vật trong tranh bình minh được xóa bằng [retouch.py](ArtSource/draw/retouch.py). Lớp sương mờ quanh logo được cắt khi nhập vào Unity bằng [ArtImporter.cs](Assets/Editor/ArtImporter.cs). |
 | [Vườn trong game](Assets/Resources/Art/Garden.png) | Tranh vườn gốc ở trên, mở rộng bằng mã nguồn riêng của dự án | [widen.py](ArtSource/draw/widen.py) ghép tiếp cỏ, núi và hàng rào từ chính các mảng của tranh gốc. Phần cỏ dùng thuật toán image quilting của Efros và Freeman (2001), tự cài đặt. [garden.py](ArtSource/draw/garden.py) vẽ thêm lối đi, sân đá và viền ruộng. |
-| [Bảng 16 hình](Assets/Resources/Art/Items.png) | OpenAI Image Generation | Đầu ra AI. Bao gồm ba linh dược đầu, túi hạt, Yêu Linh, hồ ly và vật phẩm. |
+| [Bảng 16 hình](Assets/Resources/Art/Items.png) | OpenAI Image Generation | Đầu ra AI. Bao gồm ba linh dược đầu, túi hạt, Yêu Linh và vật phẩm. Một ô không còn dùng được xóa bằng [retouch.py](ArtSource/draw/retouch.py). |
 | 200 linh dược, 12 dáng cây non, 11 yêu quái và 8 loài vật trong [Herbs0](Assets/Resources/Art/Herbs0.png), [Herbs1](Assets/Resources/Art/Herbs1.png), [Herbs2](Assets/Resources/Art/Herbs2.png), [Herbs3](Assets/Resources/Art/Herbs3.png) | Mã nguồn riêng của dự án | Vẽ bằng hàm hình học, xem [plants.py](ArtSource/draw/plants.py), [catalog.py](ArtSource/draw/catalog.py) và [creatures.py](ArtSource/draw/creatures.py). |
 | 24 loài thuộc nhóm sơn trà, linh quả, thủy sinh và dị chủng trong [HerbsValley](Assets/Resources/Art/HerbsValley.png) | Mã nguồn riêng của dự án | Vẽ bằng [valley.py](ArtSource/draw/valley.py). |
-| Linh thú, trấn thủ, cư dân, pháp bảo, hình trận, linh tinh, đan độ kiếp và dụng cụ trong [Spirits](Assets/Resources/Art/Spirits.png) | Mã nguồn riêng của dự án | Vẽ bằng [spirits.py](ArtSource/draw/spirits.py). |
-| [40 biểu tượng](Assets/Resources/Art/Icons.png) và [44 vật trang trí, công trình](Assets/Art/Props) | Mã nguồn riêng của dự án | Vẽ bằng [icons.py](ArtSource/draw/icons.py) và [props.py](ArtSource/draw/props.py). |
+| Trấn thủ, cư dân, pháp bảo, hình trận, linh tinh, đan độ kiếp và dụng cụ trong [Spirits](Assets/Resources/Art/Spirits.png) | Mã nguồn riêng của dự án | Vẽ bằng [spirits.py](ArtSource/draw/spirits.py). |
+| [40 biểu tượng](Assets/Resources/Art/Icons.png) và [47 vật trang trí, công trình](Assets/Art/Props) | Mã nguồn riêng của dự án | Vẽ bằng [icons.py](ArtSource/draw/icons.py) và [props.py](ArtSource/draw/props.py). |
+| [Tế đàn độ kiếp trên mây](Assets/Resources/Art/Summit.png) | Mã nguồn riêng của dự án | Vẽ bằng [summit.py](ArtSource/draw/summit.py). |
 | [Nhạc Thanh Âm](Assets/Resources/Audio/ThanhAm.wav) và [nhạc Thiên Kiếp](Assets/Resources/Audio/ThienKiep.wav) | OpenAI Sound, tạo nhạc không lời từ mô tả | Đầu ra AI. Không dùng bản thu mẫu. Bản Thanh Âm có [tệp dữ liệu đi kèm](ArtSource/ThanhAm.dat). |
 | Tiếng gieo, tưới, kiếm, kỹ năng, mưa, dế đêm và các hiệu ứng khác | Mã nguồn riêng của dự án | Tạo sóng âm bằng C# trong [SoundBus.cs](Assets/Scripts/Visuals/SoundBus.cs), không dùng mẫu âm thanh tải ngoài. |
 | Ô đất, thanh tiến độ, khung bảng, ánh đèn và hạt sáng | Mã nguồn riêng của dự án | Tạo hình bằng thuật toán C# trong [Art.cs](Assets/Scripts/Visuals/Art.cs) và [SoilArt.cs](Assets/Editor/SoilArt.cs). |
@@ -126,7 +127,7 @@ Sau **60 giây** đứng yên và không thao tác, giao diện tự ẩn. Rê c
 
 Dữ liệu nằm ở `%USERPROFILE%\AppData\LocalLow\CelestialRealm\Celestial Realm Farm\Profiles` trên Windows. Mỗi tài khoản có hồ sơ và vườn JSON riêng, kèm bản sao `.bak` của lần lưu hợp lệ trước. Khách dùng `guest.json` chung trên máy. Tùy chọn âm thanh và tự ẩn giao diện được lưu trong PlayerPrefs. Không dùng SQLite, máy chủ, dịch vụ tài khoản trực tuyến hay đồng bộ giữa máy.
 
-Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn của ba phiên bản trước được chuyển sang định dạng mới ngay lần mở đầu, giữ nguyên hạt, cây, nguyên thạch, cấp độ và kỷ lục.
+Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn của bốn phiên bản trước được chuyển sang định dạng mới ngay lần mở đầu, giữ nguyên hạt, cây, nguyên thạch, cấp độ và kỷ lục. Linh thú của các bản đó không còn trong game.
 
 [LocalStore.cs](Assets/Scripts/Data/LocalStore.cs) dùng PBKDF2-HMAC-SHA256, salt ngẫu nhiên 16 byte và 600.000 vòng theo [hướng dẫn lưu mật khẩu OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2). Trên Windows, [PasswordHash.cs](Assets/Scripts/Data/PasswordHash.cs) gọi thư viện mật mã có sẵn của hệ điều hành nên mỗi lần đăng nhập mất khoảng 0,3 giây. Nếu không gọi được thì dùng bản .NET, cho kết quả giống hệt nhưng chậm hơn. Không lưu mật khẩu rõ. Ai có quyền sửa tệp trên máy vẫn có thể sửa tiến độ. Sao lưu cả thư mục Profiles khi chuyển máy.
 
@@ -134,9 +135,9 @@ Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn c
 
 | Thư mục | Vai trò |
 |---|---|
-| [Scripts/Core](Assets/Scripts/Core) | Luật chơi bằng C# thuần, không phụ thuộc Unity: linh dược, lai tạo, trận pháp, lịch, thuộc tính, ruộng, chợ, luyện đan, quầy đan dược, thiên kiếp, linh thú, kỳ ngộ, đại yêu, cốt truyện, chiến đấu và trạng thái được lưu |
+| [Scripts/Core](Assets/Scripts/Core) | Luật chơi bằng C# thuần, không phụ thuộc Unity: linh dược, lai tạo, trận pháp, lịch, thuộc tính, ruộng, chợ, luyện đan, quầy đan dược, độ kiếp, pháp bảo, kỳ ngộ, đại yêu, cốt truyện, chiến đấu và trạng thái được lưu |
 | [Scripts/Data](Assets/Scripts/Data) | Tài khoản, băm mật khẩu, lưu và phục hồi JSON |
-| [Scripts/World](Assets/Scripts/World) | Nhân vật, tìm đường, yêu quái và đòn đánh, ruộng, linh thú, cư dân, muông thú và các nơi sử dụng được |
+| [Scripts/World](Assets/Scripts/World) | Nhân vật, tìm đường, yêu quái và đòn đánh, ruộng, tế đàn độ kiếp, cư dân, muông thú và các nơi sử dụng được |
 | [Scripts/UI](Assets/Scripts/UI) | HUD, hàng thần thông, bản đồ nhỏ, cẩm nang, sổ Tiên lộ và các bảng |
 | [Scripts/Visuals](Assets/Scripts/Visuals) | Camera, hình, ánh sáng, thời tiết, hiệu ứng và âm thanh |
 | [Scripts/Flow](Assets/Scripts/Flow) | Phiên chơi, trình đơn và màn kết quả |
@@ -146,7 +147,7 @@ Game tự lưu sau mỗi thay đổi, khi tạm dừng và khi thoát. Vườn c
 ## Hồ sơ và công cụ
 
 - [GDD ngắn](Docs/GDD.md) · [Kế hoạch 4 tuần](Docs/Ke-hoach-4-tuan.md)
-- [88 tình huống thử](Docs/TestCases.md) · [125 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [51 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
+- [88 tình huống thử](Docs/TestCases.md) · [144 bài kiểm thử luật và dữ liệu](Assets/Tests/EditMode) · [54 bài kiểm thử cảnh, vật lý và giao diện](Assets/Tests/PlayMode)
 - [Màn hình chợ](Docs/Images/Market.jpg) · [Tệp hướng dẫn đi kèm bản Windows](Docs/Choi-game.txt)
 
 Đóng cửa sổ Editor đang mở dự án này và để Unity Hub chạy với giấy phép hợp lệ. Dùng PowerShell từ thư mục dự án để chạy kiểm thử và build Windows.
@@ -168,7 +169,7 @@ python -m pip install numpy pillow
 python ArtSource\draw\make.py
 ```
 
-Có thể vẽ riêng từng phần bằng `make.py herbs`, `extra`, `companions`, `icons`, `props` hoặc `garden`. Phần `extra` là 24 loài mới, `companions` là linh thú, cư dân và pháp bảo. Vị trí cảnh vật đặt trong [GardenScene.cs](Assets/Editor/GardenScene.cs). Lệnh `Tools\Unity.ps1 -Action Prepare` dựng lại cả ba cảnh từ mã và ghi đè những gì đã sửa tay trong cảnh.
+Có thể vẽ riêng từng phần bằng `make.py herbs`, `extra`, `figures`, `icons`, `props`, `garden` hoặc `summit`. Phần `extra` là 24 loài mới, `figures` là trấn thủ, cư dân và pháp bảo, `summit` là tế đàn trên mây. Vị trí cảnh vật đặt trong [GardenScene.cs](Assets/Editor/GardenScene.cs). Lệnh `Tools\Unity.ps1 -Action Prepare` dựng lại cả ba cảnh từ mã và ghi đè những gì đã sửa tay trong cảnh.
 
 ### Đóng gói và quay demo
 
@@ -182,4 +183,4 @@ powershell.exe -ExecutionPolicy Bypass -File .\Tools\Capture.ps1 -Mode Tour
 powershell.exe -ExecutionPolicy Bypass -File .\Tools\Encode.ps1 -FFmpeg "ffmpeg.exe"
 ```
 
-Gallery xuất 93 ảnh các trạng thái của game, chia thành bảy phần. Dùng `-Parts hud` để chụp riêng giao diện vườn, `-Parts demons` để chụp riêng đại yêu và tế đàn. Dùng `-Parts idle -Name Idle` để kiểm tra tự ẩn sau một phút thực, cây tiếp tục lớn và rê chuột hiện giao diện. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng, `-Parts journey,wonders` để chỉ chụp một số phần, `-AtOnce 2` để giảm số cửa sổ chạy cùng lúc. Tour ghi hình và âm thanh của một tài khoản mới từ đăng ký tới cấp 2, sau đó giới thiệu các vườn mẫu qua bốn mùa, trận pháp, luyện đan, thiên kiếp, trấn thủ, tông môn, bảy kỳ ngộ, đại yêu và tế đàn hồi sinh. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.
+Gallery xuất 94 ảnh các trạng thái của game, chia thành bảy phần. Dùng `-Parts hud` để chụp riêng giao diện vườn, `-Parts demons` để chụp riêng đại yêu và tế đàn. Dùng `-Parts idle -Name Idle` để kiểm tra tự ẩn sau một phút thực, cây tiếp tục lớn và rê chuột hiện giao diện. Thêm `-Width 1024 -Height 768 -Name Gallery43` để chụp ở kích thước khác vào thư mục riêng, `-Parts journey,wonders` để chỉ chụp một số phần, `-AtOnce 2` để giảm số cửa sổ chạy cùng lúc. Tour ghi hình và âm thanh của một tài khoản mới từ đăng ký tới cấp 2, sau đó giới thiệu các vườn mẫu qua bốn mùa, trận pháp, luyện đan, tế đàn độ kiếp, trấn thủ, tông môn, sáu kỳ ngộ, đại yêu và tế đàn hồi sinh. Chỉ bước ghép MP4 cần FFmpeg với bộ mã hóa H.264 và AAC. Ảnh trong README là khung hình từ bản chạy. Đóng game trước khi build hoặc quay lại.

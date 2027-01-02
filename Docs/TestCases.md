@@ -51,26 +51,26 @@ Có thể thử bằng tài khoản mới hoặc vườn khách trống. Không 
 | TC43 | Từ cấp 5, gặp ít nhất 5 yêu quái. Chạy ra xa để chúng khuất màn hình, mở bản đồ bằng F2. | Loài, cấp, bậc, cỡ người và lượng máu khác nhau. Bậc cao cho nhiều tu vi và điểm hơn. Mũi tên đỏ ở mép màn hình và bản đồ nhỏ chỉ đúng hướng yêu quái. |
 | TC44 | Gieo và tưới một loài cần từ 10 phút trở lên, thoát game rồi mở lại sau một lúc. | Tiến độ tăng đúng bằng thời gian thật đã qua. Thời gian còn lại hiển thị theo phút, giờ hoặc ngày. |
 | TC45 | Mở một vườn đã lưu bằng phiên bản cũ có 5 trái tim. | Vườn mở được, giữ nguyên hạt, cây, nguyên thạch, ruộng và kỷ lục. Sinh lực chuyển sang thanh máu. |
-| TC46 | Mở một vườn lưu bằng bản có 203 loài, chưa có Tiên lộ, rồi một vườn lưu bằng bản chưa có đại yêu. | Cấp, thuộc tính, cây đang trồng, hạt, dược liệu, nguyên thạch và kỷ lục giữ nguyên. Vườn chưa có Tiên lộ bắt đầu từ chương 1, có sẵn Bạch Mi. Đan đột phá cũ thành đan độ kiếp của cửa đang đứng trước. |
+| TC46 | Mở một vườn lưu bằng bản có 203 loài, chưa có Tiên lộ, rồi một vườn lưu bằng bản còn linh thú. | Cấp, thuộc tính, cây đang trồng, hạt, dược liệu, nguyên thạch và kỷ lục giữ nguyên. Vườn chưa có Tiên lộ bắt đầu từ chương 1. Đan đột phá cũ thành đan độ kiếp của cửa đang đứng trước. Linh thú không còn xuất hiện, các phần khác của Tiên lộ giữ nguyên. |
 
 ## Tiên lộ
 
-Các ca có ghi *vườn mẫu* thử được ngay bằng nút Thử vườn mẫu ở trình đơn. Vườn mẫu cấp 20 dành cho thiên kiếp, cấp 61 cho đạo tu, linh thú và trấn thủ, cấp 201 cho thần thông và tông môn.
+Các ca có ghi *vườn mẫu* thử được ngay bằng nút Thử vườn mẫu ở trình đơn. Vườn mẫu cấp 20 dành cho độ kiếp, cấp 61 cho đạo tu, pháp bảo và trấn thủ, cấp 201 cho thần thông và tông môn.
 
 | ID | Điều kiện và thao tác | Kết quả mong đợi |
 |---|---|---|
-| TC47 | Hái cây đầu tiên, nhấn J, nhận thưởng chương 1. Bấm lần lượt mười mục bên trái, thử các phím Z, U, N, I, Y. | Mục tiêu chương 1 đã xong. Nhận 30 nguyên thạch, 2 tinh quặng, 1 nén hương, 100 điểm và hai hạt giống đúng một lần. Mỗi mục có nội dung riêng, mỗi phím mở đúng mục. Esc quay lại vườn. |
+| TC47 | Hái cây đầu tiên, nhấn J, nhận thưởng chương 1. Bấm lần lượt chín mục bên trái, thử các phím Z, U, N, I, Y. | Mục tiêu chương 1 đã xong. Nhận 30 nguyên thạch, 2 tinh quặng, 1 nén hương, 100 điểm và hai hạt giống đúng một lần. Mỗi mục có nội dung riêng, mỗi phím mở đúng mục. Esc quay lại vườn. |
 | TC48 | Trong vườn mới, gieo Hỏa Linh Chi vào ô bên trái cây sen ở giữa rồi tưới cả hàng. | Ba ô nối nhau bằng đường sáng, có thông báo trận đã sáng. Mục Trận pháp ghi Liệt Hỏa đang hoạt động. |
 | TC49 | Khóa một hàng trận có cây chín, nhấn Q. Mở khóa rồi nhấn Q khi kỹ năng hồi xong. | Lần đầu hàng đã khóa giữ nguyên, các cây khác được thu. Lần sau hàng đó cũng được thu. |
 | TC50 | Có Liệt Hỏa Trận. Nhấn V khi vườn yên tĩnh, rồi nhấn khi yêu quái trong vòng 5 bước quanh tâm trận. | Lần đầu có lời nhắc và không mất lượt. Lần sau nổ lửa, yêu quái mất máu, ô V đếm ngược 12 giây. |
 | TC51 | Tưới Hỏa Linh Chi cạnh Bích Tâm Liên, hái một trong hai cây khi chín. | Lần đầu chắc chắn nhận 2 hạt Âm Dương Liên và có thông báo. Dược Phổ mục Dị chủng hiện tên, hình và số liệu. |
 | TC52 | Từ cấp 2, hái nhiều cây, uống Ngọc Lộ hoặc hái sơn trà rồi hái tiếp. | Phẩm chất hiện trên đầu ô vừa hái khi từ Trung trở lên. Dược Phổ ghi số lượng từng phẩm. Hái sau sơn trà hay ra phẩm cao hơn. |
-| TC53 | Nhấn U, chọn Ngự Linh Hoàn khi có 2 Bạch Linh Thảo và 1 Hỏa Linh Chi. Giữ và thả Space để kim nằm trong vùng xanh tới hết giờ. | Kim lên khi giữ, xuống khi thả. Vùng xanh dời lên ở nửa sau. Mẻ thường cho 3 mật linh, mẻ hoàn mỹ cho 6. Nguyên liệu bị trừ đúng một lần. |
+| TC53 | Nhấn U, chọn Ngọc Lộ khi có 2 Bạch Linh Thảo và 2 Bích Tâm Liên. Giữ và thả Space để kim nằm trong vùng xanh tới hết giờ. | Kim lên khi giữ, xuống khi thả. Vùng xanh dời lên ở nửa sau. Mẻ thường có tác dụng 3 phút, mẻ hoàn mỹ 6 phút. Nguyên liệu bị trừ đúng một lần. |
 | TC54 | Nhóm lửa rồi bấm Hủy mẻ đan. Nhóm lại và để kim ngoài vùng xanh tới hết giờ. | Hủy thì không mất gì. Để hỏng thì mất nguyên liệu và báo mẻ hỏng, không nhận đan. |
 | TC55 | Luyện tay thành công 3 lần cùng một công thức, sau đó bấm Luyện tự động. | Nút tự động chỉ sáng sau 3 lần. Mẻ tự động xong ngay và là đan thường. |
-| TC56 | Nhấn N, cho Bạch Mi ăn khi có và khi không có mật linh. | Mật linh cộng 12 thân mật, dược liệu rẻ nhất cộng 5. Đủ 20 điểm thì lên một cấp. Hết cả hai thì có lời nhắc. |
-| TC57 | Đủ yêu đan, kết khế ước thêm một linh thú rồi chọn đồng hành. | Trừ đúng giá ghi trên nút. Linh thú đi theo nhân vật trong vườn. Khi chưa học Song thú, thú mới thay chỗ thú cũ. |
-| TC58 | Mục Pháp bảo, rèn Thanh Vân Kiếm bằng 2 tinh quặng, xem công kích trước và sau. Rèn đủ bốn món rồi thử mang hết. | Công kích tăng 8%. Chỉ mang được ba món, món thứ tư báo cần tháo bớt. |
+| TC56 | Trong vườn mới, tới Cổng Độ Kiếp ở phía bắc và nhấn E. Thử lại ở vườn mẫu cấp 20 sau khi dụ một yêu quái ở Khe Yêu Khí. | Cổng chưa mở. Thông báo nêu đúng điều còn thiếu, như chưa viên mãn hoặc còn yêu quái. Nhân vật ở lại trong vườn. |
+| TC57 | Vườn mẫu cấp 20, nhấn Y, chọn Đến Cổng Độ Kiếp. Qua cổng, đi quanh sân rồi trở lại cổng và nhấn E. | Nhân vật tự đi tới cổng. Màn hình tối đi rồi hiện tế đàn trên mây. Không bước ra khỏi mép sân được. Qua cổng lần nữa thì đứng trước cổng trong vườn, đan còn nguyên. |
+| TC58 | Nhấn N mở Pháp bảo, rèn Thanh Vân Kiếm bằng 2 tinh quặng, xem công kích trước và sau. Rèn đủ bốn món rồi thử mang hết. | Công kích tăng 8%. Chỉ mang được ba món, món thứ tư báo cần tháo bớt. |
 | TC59 | Hái cây đầu tiên rồi chơi tiếp khoảng 65 giây. Mở một bảng khi kỳ ngộ đang diễn ra. | Thanh ở giữa mép trên ghi tên và thời gian còn lại. Đồng hồ kỳ ngộ dừng khi mở hộp thoại, tiếp tục chạy khi chỉ mở Thêm. |
 | TC60 | Gặp Thiên Thạch, đi tới tảng đá rồi nhấn E. Nhấn thêm lần nữa. | Thấy đá rơi trước khi nhặt được. Nhận 6 tinh quặng và 1 nén hương đúng một lần. |
 | TC61 | Gặp thương nhân, nói chuyện với Vân Du, mua từng món khi thiếu và khi đủ nguyên thạch. | Vân Du chỉ có mặt trong thời gian kỳ ngộ. Mỗi món mua được một lần, thiếu tiền thì không mua được. |
@@ -78,15 +78,15 @@ Các ca có ghi *vườn mẫu* thử được ngay bằng nút Thử vườn m�
 | TC63 | Gặp Ma Khí Xâm Nhập, hạ ba yêu quái trong 85 giây. | Yêu quái đến nối tiếp nhau, nhạc chiến đấu nổi lên. Hạ con thứ ba thì nhận 4 tinh quặng, 1 nén hương, 150 nguyên thạch và 500 điểm. |
 | TC64 | Từ cấp 5 hoặc vườn mẫu cấp 61, nhấn I rồi gọi trấn thủ của mùa. Hạ xong thử gọi lại. | Thanh máu của trấn thủ hiện ở đầu màn hình. Còn nửa máu thì cuồng nộ. Thắng nhận 8 tinh quặng, 1 đan độ kiếp của cửa đang đứng trước, 1 nén hương. Cùng mùa không gọi lại được. |
 | TC65 | Gặp vài loài yêu quái, đứng yên rồi thử chạy ra khỏi vùng báo trước. | Mỗi loài có đòn khác nhau. Ra khỏi vùng trước khi hết giờ thì không mất máu. Tơ, sóng và băng làm đi chậm trong chốc lát. |
-| TC66 | Vườn mẫu cấp 20, nhấn Y, bắt đầu độ kiếp và chạy khỏi từng vòng sét. | Cần 1 Trúc Cơ Đan và không còn yêu quái. Trời tối, có 3 đợt sét. Ra khỏi vòng thì không mất máu. Vượt qua thì lên Trúc Cơ tầng 1, cấp 21, và học Ngự kiếm. |
-| TC67 | Vườn mẫu cấp 20, nhổ cây giữa của Nam Uyển để tắt Hộ Sơn Trận, độ kiếp rồi đứng yên. | Mỗi tia sét lấy khoảng 40% sinh lực. Khi hết máu vẫn ở Luyện Khí viên mãn, còn một phần ba sinh lực, mất đúng một viên đan và có thể thử lại. Sét không làm tụt cấp. |
-| TC68 | Trong tài khoản đã tới cấp 20, bắt đầu độ kiếp, thoát game giữa chừng rồi mở lại. | Trận độ kiếp tiếp tục ở đúng đợt, vòng sét ở đúng chỗ cũ. Không mất thêm đan. |
+| TC66 | Vườn mẫu cấp 20, qua cổng, bước lên bệ đá và nhấn E. Nhấn Space mỗi khi vòng sáng vừa khép tới bệ đá. | Trừ 1 Trúc Cơ Đan. Có 3 tia sét, tia nhanh tia chậm. Đỡ được thì mất ít máu, đỡ ở khoảnh khắc cuối thì hiện Hoàn hảo và không mất máu. Sau tia cuối lên Trúc Cơ tầng 1, cấp 21, học Ngự kiếm và được đưa về vườn. |
+| TC67 | Vườn mẫu cấp 20, nhổ cây giữa của Nam Uyển để tắt Hộ Sơn Trận, độ kiếp mà không đỡ. Lần sau nhấn Space ngay khi vòng sáng vừa hiện. | Sét luôn đánh trúng, mỗi tia lấy khoảng 50% sinh lực. Vận công quá sớm cũng mất chừng ấy. Khi hết máu vẫn ở Luyện Khí viên mãn, còn một phần ba sinh lực, mất đúng một viên đan và có thể thử lại. Sét không làm tụt cấp. |
+| TC68 | Trong tài khoản đã tới cấp 20, bắt đầu độ kiếp, thoát game giữa chừng rồi mở lại. | Nhân vật vẫn đứng trên tế đàn. Đúng tia sét đó tụ lại từ đầu, kịp thời gian để đỡ. Không mất thêm đan. |
 | TC69 | Vườn mẫu cấp 61, chọn một đạo, học gốc, một nhánh rồi tuyệt kỹ. Nhấn K giữa vườn, sau đó đổi đạo. | Chưa có nhánh thì không học được tuyệt kỹ. K có hiệu lực 20 giây và hồi 55 giây. Đổi đạo trừ một Chuyển Đạo Đan và trả lại điểm. |
 | TC70 | Vườn mẫu cấp 201, bật loa, mở hàng phép bằng P, nhấn lần lượt 6 7 8 9 0 - = [ ]. Thu hàng rồi thử dùng phím tắt. Ở vườn cấp thấp, nhấn phím 6. | Mỗi phím dùng đúng thần thông, ô tương ứng đếm ngược. Phím 9 mở bảng chọn thời tiết, phím = cần một cây vừa nhổ, phím [ cần có yêu quái. Nhiều tiếng cùng lúc không bị rè. Cấp thấp thì có lời nhắc cảnh giới cần đạt. |
 | TC71 | Tới gần Đan sư Liễu, Lão thợ rèn, Kiếm khách Vân và nhấn E hoặc nhấp chuột. | Tên và phím E hiện trên đầu người gần nhất. Bảng trò chuyện có nút mở lò đan, rèn pháp bảo hoặc chọn đạo tu. |
 | TC72 | Vườn mẫu cấp 201, vào Tông môn, khai tông, nhận ba đệ tử, giao ba việc khác nhau và chờ 30 giây. | Đệ tử tới đứng ở chỗ làm. Sau mỗi đợt có hạt được gieo, cây lớn thêm, đan tăng 3 khi đủ 2 Bạch Linh Thảo. Hạt cuối cùng luôn được giữ. |
 | TC73 | Chơi vườn mẫu, bấm Đặt lại vườn mẫu, rời đi rồi vào Chơi khách. | Vườn mẫu trở về ban đầu và không lưu. Vườn khách và các tài khoản không đổi. |
-| TC74 | Mục Thành tựu, nhận thưởng khi chưa đủ và khi đã đủ điều kiện. | 14 thành tựu trên hai trang. Chưa đủ thì nút mờ. Nhận 3 tinh quặng, 1 nén hương, 2 mật linh và 500 điểm đúng một lần. |
+| TC74 | Mục Thành tựu, nhận thưởng khi chưa đủ và khi đã đủ điều kiện. | 14 thành tựu trên hai trang. Chưa đủ thì nút mờ. Nhận 3 tinh quặng, 1 nén hương, 2 viên đan hồi phục và 500 điểm đúng một lần. |
 
 ## Giao diện trong vườn
 
@@ -103,8 +103,8 @@ Thử nhanh bằng vườn mẫu. Cấp 20 đang ở Luyện Khí viên mãn, c�
 | ID | Điều kiện và thao tác | Kết quả mong đợi |
 |---|---|---|
 | TC78 | Nhấn Y ở vườn mẫu cấp 20 rồi cấp 61. Xem chân dung ở góc trên trái. | Bảng có chín ô tầng và ô Viên mãn. Cấp 20 sáng hết, ghi Luyện Khí viên mãn. Cấp 61 ghi Nguyên Anh tầng 1 và chỉ sáng ô 1. Tên dưới chân dung khớp với bảng. |
-| TC79 | Ở vườn mẫu cấp 20, nhấn M, mở quầy Đan dược. Mua một Trúc Cơ Đan bằng nguyên thạch và một viên bằng linh tinh. Mua tiếp tới khi hết linh tinh. | Trừ 610 nguyên thạch ở lần đầu, 8 linh tinh ở lần sau, mỗi lần thêm đúng một viên. Khi thiếu thì nút mờ, số tiền không âm. Mười loại đan đều có hai giá. |
-| TC80 | Đã viên mãn và đầy tu vi nhưng không có đan, nhấn Y. Sau đó luyện hoặc mua rồi thử lại. | Nút độ kiếp mờ, bảng ghi thiếu đan nào, có nút Luyện đan và Mua đan. Có đan thì bắt đầu được, mỗi lần thử trừ một viên. |
+| TC79 | Ở vườn mẫu cấp 20, nhấn M, mở quầy Đan dược. Mua một Trúc Cơ Đan bằng nguyên thạch và một viên bằng linh tinh. Mua tiếp tới khi hết linh tinh. | Trừ 610 nguyên thạch ở lần đầu, 8 linh tinh ở lần sau, mỗi lần thêm đúng một viên. Khi thiếu thì nút mờ, số tiền không âm. Chín loại đan đều có hai giá. |
+| TC80 | Đã viên mãn và đầy tu vi nhưng không có đan, nhấn Y. Sau đó luyện hoặc mua rồi thử lại. | Nút Đến Cổng Độ Kiếp mờ, bảng ghi tên đan và số viên đang có, có nút Luyện đan và Mua đan. Có đan thì nút sáng, cổng mở được. Mỗi lần thử trừ một viên. |
 | TC81 | Từ cấp 10, chờ đại yêu hoặc nhấn I rồi chọn Khiêu chiến ngay. | Trời sẫm lại, thanh giữa mép trên đếm ngược 12 giây. Sau đó 4 hoặc 5 con kéo tới, cấp cao hơn bạn 4 hoặc 5. Không có yêu quái thường hay kỳ ngộ xen vào. |
 | TC82 | Hạ hết cả bầy trong 90 giây. | Mỗi con rơi 1 đến 3 linh tinh, con cuối thưởng thêm 3. Vườn và lò không hư hại. Đồng hồ chuyển sang chờ đợt sau. |
 | TC83 | Để hết 90 giây khi còn đại yêu. | Lò bị phá nếu con cầm đầu còn sống, mỗi con còn lại phá một ô có cây. Chúng hồi gần đầy máu, đỏ lên và đánh đau hơn. Thanh giữa đếm ngược 60 giây. Có lời trêu chọc. |
@@ -116,6 +116,6 @@ Thử nhanh bằng vườn mẫu. Cấp 20 đang ở Luyện Khí viên mãn, c�
 
 ## Chạy tự động
 
-- [EditMode](../Assets/Tests/EditMode) có 125 bài kiểm tra luật chơi, 227 loài, cấp độ, tên tầng và viên mãn, số cấp mất khi ngã, thuộc tính, yêu quái, đại yêu, sửa vườn, quầy đan dược, lịch và thời tiết, trận pháp, lai tạo, luyện đan, thiên kiếp, đạo tu, linh thú, kỳ ngộ, tông môn, giao dịch, mức âm, tên tài khoản, xác thực, nâng cấp vườn cũ và phục hồi dữ liệu hỏng bằng thư mục tạm.
-- [PlayMode](../Assets/Tests/PlayMode) có 51 bài nạp Scene và Prefab thật, chạy bước vật lý, bấm nút qua các sự kiện Unity, giả lập phím bấm, đi bộ tới mọi nơi và mọi khu đất, trò chuyện với cư dân, độ kiếp, đón bảy kỳ ngộ, chống đại yêu qua từng giai đoạn, hồi sinh ở tế đàn, đi hết cốt truyện, dò chữ tràn khung trên mọi bảng, đo vị trí các bảng ở 8 cỡ cửa sổ, kiểm tra chọn ô đất, thu gọn và tự ẩn sau 60 giây, kiểm tra chuyển cảnh, lưu tải và báo lỗi khi không ghi được. Các ca này không thay thế thử bàn phím, chuột và âm thanh trên máy đích.
+- [EditMode](../Assets/Tests/EditMode) có 144 bài kiểm tra luật chơi, 227 loài, cấp độ, tên tầng và viên mãn, số cấp mất khi ngã, thuộc tính, yêu quái, đại yêu, sửa vườn, quầy đan dược, lịch và thời tiết, trận pháp, lai tạo, luyện đan, đỡ lôi kiếp, đạo tu, pháp bảo, kỳ ngộ, tông môn, giao dịch, mức âm, tên tài khoản, xác thực, nâng cấp vườn cũ và phục hồi dữ liệu hỏng bằng thư mục tạm.
+- [PlayMode](../Assets/Tests/PlayMode) có 54 bài nạp Scene và Prefab thật, chạy bước vật lý, bấm nút qua các sự kiện Unity, giả lập phím bấm, đi bộ tới mọi nơi và mọi khu đất, trò chuyện với cư dân, qua Cổng Độ Kiếp và đỡ sét trên tế đàn, đón sáu kỳ ngộ, chống đại yêu qua từng giai đoạn, hồi sinh ở tế đàn, đi hết cốt truyện, dò chữ tràn khung trên mọi bảng, đo vị trí các bảng ở 8 cỡ cửa sổ, kiểm tra chọn ô đất, thu gọn và tự ẩn sau 60 giây, kiểm tra chuyển cảnh, lưu tải và báo lỗi khi không ghi được. Các ca này không thay thế thử bàn phím, chuột và âm thanh trên máy đích.
 - [Hướng dẫn chạy công cụ](../README.md) có lệnh Test, PlayTest và Build. Kết quả tự động và thử tay được ghi riêng. Không coi kết quả trên máy phát triển là kết quả máy thứ hai.
